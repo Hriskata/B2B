@@ -308,14 +308,44 @@
     z-index: 0;
   }
 
-  /* --- Header product menu (catalog-menu.tsx) --- */
+  /* --- Header product menu (catalog-menu.tsx) ---
+     All colours live here, not in utilities: utilities would win over these
+     rules (later layer) and the hover and current-page colours would be lost. */
+  .catalog-menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    list-style: none;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: color 200ms;
+  }
+  .catalog-menu-trigger::-webkit-details-marker {
+    display: none;
+  }
+  .catalog-menu-trigger:hover,
+  .catalog-menu[open] > .catalog-menu-trigger {
+    color: var(--text-primary);
+  }
+  .catalog-menu-chevron {
+    transition: transform 200ms;
+  }
+  .catalog-menu[open] .catalog-menu-chevron {
+    transform: rotate(180deg);
+  }
   .catalog-menu-link {
     display: block;
     border-radius: var(--radius-sm);
     padding: var(--space-2) var(--space-3);
     font-size: 0.875rem;
     line-height: 1.4;
-    transition: background-color 150ms, color 150ms;
+    color: var(--text-secondary);
+    transition:
+      background-color 200ms,
+      color 200ms;
+  }
+  .catalog-menu-link-strong {
+    color: var(--text-primary);
   }
   .catalog-menu-link:hover {
     background: var(--surface-raised);
@@ -323,6 +353,13 @@
   }
   .catalog-menu-link[aria-current="page"] {
     color: var(--ember-300);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .catalog-menu-trigger,
+    .catalog-menu-chevron,
+    .catalog-menu-link {
+      transition: none;
+    }
   }
 
   /* --- Inputs --- */

@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 export type CatalogMenuLink = { href: string; label: string };
 
-// "Products" in the header: a button that opens a list with all products
-// first, then the product series. A disclosure (button + list of links), not
-// an ARIA menu: Tab moves through the links as usual; arrow keys move too.
-// It closes on Escape (focus back on the button), on a click outside, when a
-// link is chosen and when the page changes.
+// "Products" in the header: all products first, then the product series.
+// Built on <details>/<summary>, so it opens and closes in the browser even
+// before the JavaScript has loaded (or without it), like the admin menu.
+// JavaScript adds: closing on Escape (focus back on "Products" when it was in
+// the menu), on a click outside, when a link is chosen and when the page
+// changes; up and down arrows move between the links.
 export function CatalogMenu({
   label,
   listLabel,
@@ -22,29 +23,28 @@ export function CatalogMenu({
   all: CatalogMenuLink;
   groups: CatalogMenuLink[];
 }) {
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const id = useId();
+  const root = useRef<HTMLDetailsElement>(null);
   const pathname = usePathname();
 
+  const close = () => {
+    if (root.current) root.current.open = false;
+  };
+
   // A new page closes the list (also after the browser's back button).
-  const [seenPath, setSeenPath] = useState(pathname);
-  if (pathname !== seenPath) {
-    setSeenPath(pathname);
-    setOpen(false);
-  }
+  useEffect(() => {
+    close();
+  }, [pathname]);
 
   useEffect(() => {
-    if (!open) return;
     const onPointer = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
+      if (root.current?.open && !root.current.contains(e.target as Node)) close();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        button.current?.focus();
-      }
+      const el = root.current;
+      if (e.key !== "Escape" || !el?.open) return;
+      const inside = el.contains(document.activeElement);
+      close();
+      if (inside) el.querySelector("summary")?.focus();
     };
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
@@ -52,14 +52,17 @@ export function CatalogMenu({
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, []);
 
-  // Closes when focus leaves the whole menu (Tab past the last link).
+  // Tab past the last link closes the list. Only a move to another element
+  // counts: a click on the list itself must not close it before the link's
+  // click arrives (outside clicks are handled above).
   const onBlur = (e: React.FocusEvent) => {
-    if (!root.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+    const next = e.relatedTarget as Node | null;
+    if (next && !root.current?.contains(next)) close();
   };
 
-  // Up and down arrows move between the links; Down on the button opens the
+  // Up and down arrows move between the links; Down on "Products" opens the
   // list and goes to the first one.
   const links = () => Array.from(root.current?.querySelectorAll<HTMLAnchorElement>("[data-menu-link]") ?? []);
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -67,15 +70,15 @@ export function CatalogMenu({
     const items = links();
     const at = items.indexOf(document.activeElement as HTMLAnchorElement);
     if (at === -1) {
-      if (e.key !== "ArrowDown") return;
+      if (e.key !== "ArrowDown" || !root.current) return;
       e.preventDefault();
-      setOpen(true);
-      requestAnimationFrame(() => links()[0]?.focus());
+      root.current.open = true;
+      items[0]?.focus();
       return;
     }
     e.preventDefault();
     const next = e.key === "ArrowDown" ? Math.min(at + 1, items.length - 1) : at - 1;
-    if (next < 0) button.current?.focus();
+    if (next < 0) root.current?.querySelector("summary")?.focus();
     else items[next].focus();
   };
 
@@ -85,8 +88,8 @@ export function CatalogMenu({
         href={link.href}
         data-menu-link
         aria-current={pathname === link.href ? "page" : undefined}
-        onClick={() => setOpen(false)}
-        className={`catalog-menu-link ${strong ? "text-primary" : "text-secondary"}`}
+        onClick={close}
+        className={strong ? "catalog-menu-link catalog-menu-link-strong" : "catalog-menu-link"}
       >
         {link.label}
       </Link>
@@ -94,36 +97,28 @@ export function CatalogMenu({
   );
 
   return (
-    <div ref={root} className="sm:relative" onBlur={onBlur} onKeyDown={onKeyDown}>
-      <button
-        ref={button}
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((o) => !o)}
-        className="t-small inline-flex items-center gap-1"
-      >
+    <details ref={root} className="catalog-menu sm:relative" onBlur={onBlur} onKeyDown={onKeyDown}>
+      <summary className="catalog-menu-trigger t-small">
         {label}
-        <svg
-          aria-hidden
-          viewBox="0 0 12 12"
-          className={`h-3.5 w-3.5 shrink-0 transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
-        >
-          <path d="M3 4.75 6 7.75l3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <svg aria-hidden viewBox="0 0 12 12" className="catalog-menu-chevron h-3.5 w-3.5 shrink-0">
+          <path
+            d="M3 4.75 6 7.75l3-3"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
-      </button>
-      <div
-        id={id}
-        hidden={!open}
-        // On a phone the list spans the header width (the <nav> is the
-        // positioned parent); from 640 px it drops down under the button.
-        className="panel absolute inset-x-4 top-full z-50 mt-1 p-2 sm:inset-x-auto sm:left-0 sm:mt-3 sm:w-72"
-      >
+      </summary>
+      {/* On a phone the list spans the header width (the <nav> is the
+          positioned parent); from 640 px it drops down under "Products". */}
+      <div className="card card-sm absolute inset-x-4 top-full z-50 mt-1 p-2 sm:inset-x-auto sm:left-0 sm:mt-3 sm:w-72">
         <ul className="flex flex-col">{item(all, true)}</ul>
         <ul aria-label={listLabel} className="mt-1 flex flex-col border-t border-line pt-1">
           {groups.map((g) => item(g))}
         </ul>
       </div>
-    </div>
+    </details>
   );
 }
