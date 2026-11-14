@@ -126,7 +126,17 @@ export const bg = {
     yes: "Да",
     no: "Не",
     onRequest: "По запитване",
-    onRequestRows: ["Материал и цвят", "Размери и тегло", "Загуби (IL/RL)"],
+    onRequestRows: ["Материал", "Размери и тегло", "Загуби (IL/RL)"],
+    // Same for every model (PDF catalog); see src/lib/catalog-facts.ts.
+    common: {
+      coating: "Покритие",
+      coatingPowder: "Прахово боядисване",
+      colour: "Цвят",
+      colourBlack: "Черен",
+      temperature: "Температура",
+      temperatureRange: (min: string, max: string) => `от ${min} до ${max}`,
+      compliance: "Съответствие",
+    },
     polishLabel: "Варианти на полиране и влакно",
     caption: "Спецификации",
     portsUnit: "порта",

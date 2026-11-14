@@ -1,5 +1,6 @@
 import type { PublicProduct } from "@/lib/catalog";
 import { getDict, type Lang } from "@/i18n";
+import { commonSpecRows } from "@/lib/catalog-facts";
 import { formatFibers } from "@/lib/product-options";
 import { seriesName } from "@/lib/series";
 
@@ -50,6 +51,8 @@ export function ProductSpecs({
   add(t.splice, p.splice === null ? null : p.splice ? t.yes : t.no);
   // Shown only when the front door exists; "unknown" and "no" show nothing.
   add(t.frontDoor, p.frontDoor === true ? t.yes : null);
+  // The same for every model in the owner's catalog.
+  for (const [label, value] of commonSpecRows(lang)) add(label, value);
 
   return (
     <>

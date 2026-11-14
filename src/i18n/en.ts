@@ -127,7 +127,17 @@ export const en: Dict = {
     yes: "Yes",
     no: "No",
     onRequest: "On request",
-    onRequestRows: ["Material and colour", "Dimensions and weight", "Losses (IL/RL)"],
+    onRequestRows: ["Material", "Dimensions and weight", "Losses (IL/RL)"],
+    // Same for every model (PDF catalog); see src/lib/catalog-facts.ts.
+    common: {
+      coating: "Coating",
+      coatingPowder: "Powder",
+      colour: "Colour",
+      colourBlack: "Black",
+      temperature: "Temperature",
+      temperatureRange: (min: string, max: string) => `${min} to ${max}`,
+      compliance: "Compliance",
+    },
     polishLabel: "Polish and fiber options",
     caption: "Specifications",
     portsUnit: "ports",
