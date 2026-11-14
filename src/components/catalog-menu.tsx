@@ -30,8 +30,12 @@ export function CatalogMenu({
     if (root.current) root.current.open = false;
   };
 
-  // A new page closes the list (also after the browser's back button).
+  // A new page closes the list (also after the browser's back button). Not on
+  // the first run: a list opened before the JavaScript loaded stays open.
+  const shownPath = useRef(pathname);
   useEffect(() => {
+    if (shownPath.current === pathname) return;
+    shownPath.current = pathname;
     close();
   }, [pathname]);
 
