@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { firstInquiryYear, inquiryStats, type StatsPeriod } from "@/lib/admin/inquiries";
 import { requireAdmin } from "@/lib/auth/current";
+import { sortForMetric, StatsChart, type StatsMetric } from "./stats-chart";
 
 export const metadata: Metadata = { title: "Статистика (админ)" };
 
@@ -44,6 +45,10 @@ function readPeriod(params: Record<string, string | string[] | undefined>): Stat
   return { kind: "month", year: now.year, month: now.month };
 }
 
+function readMetric(params: Record<string, string | string[] | undefined>): StatsMetric {
+  return params.metric === "units" ? "units" : "inquiries";
+}
+
 function title(period: StatsPeriod): string {
   if (period.kind === "all") return "за целия период";
   if (period.kind === "year") return `за ${period.year} г.`;
@@ -67,7 +72,9 @@ export default function AdminStatisticsPage({ searchParams }: PageProps<"/admin/
 
 async function Content({ searchParams }: { searchParams: PageProps<"/admin/statistics">["searchParams"] }) {
   await requireAdmin();
-  const period = readPeriod(await searchParams);
+  const params = await searchParams;
+  const period = readPeriod(params);
+  const metric = readMetric(params);
   const now = today();
   const [stats, firstYear] = await Promise.all([inquiryStats(period), firstInquiryYear()]);
   const years: number[] = [];
@@ -76,11 +83,24 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stati
     period.kind === "month"
       ? `${period.year}-${String(period.month).padStart(2, "0")}`
       : `${now.year}-${String(now.month).padStart(2, "0")}`;
+  // The chosen measure stays when the period changes, and the other way round.
+  const metricParam = metric === "units" ? "&metric=units" : "";
   const tabs = [
-    { kind: "month", label: "Месец", href: "/admin/statistics?period=month" },
-    { kind: "year", label: "Година", href: "/admin/statistics?period=year" },
-    { kind: "all", label: "Общо", href: "/admin/statistics?period=all" },
+    { kind: "month", label: "Месец", href: `/admin/statistics?period=month${metricParam}` },
+    { kind: "year", label: "Година", href: `/admin/statistics?period=year${metricParam}` },
+    { kind: "all", label: "Общо", href: `/admin/statistics?period=all${metricParam}` },
   ] as const;
+  const periodQuery =
+    period.kind === "all"
+      ? "period=all"
+      : period.kind === "year"
+        ? `period=year&year=${period.year}`
+        : `period=month&month=${monthValue}`;
+  const metrics = [
+    { key: "inquiries", label: "Запитвания", href: `/admin/statistics?${periodQuery}` },
+    { key: "units", label: "Поискани бройки", href: `/admin/statistics?${periodQuery}&metric=units` },
+  ] as const;
+  const rows = sortForMetric(stats.products, metric);
 
   return (
     <>
@@ -100,6 +120,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stati
       {period.kind === "month" && (
         <form method="get" className="mb-6 flex flex-wrap items-end gap-2">
           <input type="hidden" name="period" value="month" />
+          {metric === "units" && <input type="hidden" name="metric" value="units" />}
           <div className="flex flex-col gap-1">
             <label htmlFor="f-month" className="text-sm font-medium">
               Месец
@@ -114,6 +135,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stati
       {period.kind === "year" && (
         <form method="get" className="mb-6 flex flex-wrap items-end gap-2">
           <input type="hidden" name="period" value="year" />
+          {metric === "units" && <input type="hidden" name="metric" value="units" />}
           <div className="flex flex-col gap-1">
             <label htmlFor="f-year" className="text-sm font-medium">
               Година
@@ -137,32 +159,54 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stati
         Общо запитвания: <strong className="text-primary">{stats.totalInquiries.toLocaleString("bg-BG")}</strong>
       </p>
 
-      {stats.products.length === 0 ? (
+      {rows.length === 0 ? (
         <p>Няма продукти.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[28rem] border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-line">
-                <th className="py-2 pr-3">Продукт</th>
-                <th className="py-2 pr-3 text-right">Запитвания</th>
-                <th className="py-2 text-right">Поискани бройки</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stats.products.map((p) => (
-                <tr key={p.productId} className="border-b border-line">
-                  <td className="py-2 pr-3">
-                    {p.name}
-                    {!p.published && <span className="ml-2 text-secondary">(скрит)</span>}
-                  </td>
-                  <td className="py-2 pr-3 text-right tabular-nums">{p.inquiries.toLocaleString("bg-BG")}</td>
-                  <td className="py-2 text-right tabular-nums">{p.units.toLocaleString("bg-BG")}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <nav aria-label="Показател" className="mb-3 flex flex-wrap gap-2">
+            {metrics.map((m) => (
+              <Link
+                key={m.key}
+                href={m.href}
+                aria-current={metric === m.key ? "page" : undefined}
+                className={`pill ${metric === m.key ? "border-line-ember bg-raised text-primary" : ""}`}
+              >
+                {m.label}
+              </Link>
+            ))}
+          </nav>
+          {stats.totalInquiries === 0 && (
+            <p className="mb-3 text-sm text-secondary">Няма запитвания за този период.</p>
+          )}
+          <StatsChart rows={rows} metric={metric} />
+
+          <details className="mt-6">
+            <summary className="cursor-pointer text-sm text-secondary">Таблица</summary>
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full min-w-[28rem] border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-line">
+                    <th className="py-2 pr-3">Продукт</th>
+                    <th className="py-2 pr-3 text-right">Запитвания</th>
+                    <th className="py-2 text-right">Поискани бройки</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((p) => (
+                    <tr key={p.productId} className="border-b border-line">
+                      <td className="py-2 pr-3">
+                        {p.name}
+                        {!p.published && <span className="ml-2 text-secondary">(скрит)</span>}
+                      </td>
+                      <td className="py-2 pr-3 text-right tabular-nums">{p.inquiries.toLocaleString("bg-BG")}</td>
+                      <td className="py-2 text-right tabular-nums">{p.units.toLocaleString("bg-BG")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </>
       )}
     </>
   );

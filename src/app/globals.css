@@ -362,6 +362,101 @@
     }
   }
 
+  /* --- Admin statistics bar chart (admin/statistics/stats-chart.tsx) ---
+     One measure, one colour (the accent). Thin bars with a rounded end, a
+     recessive track, values in text colours. On a phone the name sits above
+     the bar; from 640 px name, bar and value share one row. */
+  .stats-chart-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .stats-chart-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "label label"
+      "bar value";
+    align-items: center;
+    column-gap: var(--space-3);
+    row-gap: var(--space-1);
+    padding: var(--space-2) var(--space-2);
+    border-radius: var(--radius-sm);
+    transition: background-color 200ms;
+  }
+  @media (min-width: 640px) {
+    .stats-chart-row {
+      grid-template-columns: minmax(10rem, 18rem) 1fr 5rem;
+      grid-template-areas: "label bar value";
+    }
+  }
+  .stats-chart-row:hover {
+    background: var(--surface-card);
+  }
+  .stats-chart-label {
+    grid-area: label;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+  .stats-chart-track {
+    grid-area: bar;
+    display: block;
+    height: 14px;
+    border-radius: 0 4px 4px 0;
+    background: var(--surface-raised);
+  }
+  .stats-chart-bar {
+    display: block;
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+    background: var(--ember-500);
+    transition: background-color 200ms;
+  }
+  .stats-chart-row:hover .stats-chart-bar {
+    background: var(--ember-300);
+  }
+  .stats-chart-value {
+    grid-area: value;
+    text-align: right;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+  .stats-chart-tip {
+    position: absolute;
+    right: var(--space-2);
+    bottom: calc(100% - var(--space-1));
+    z-index: 10;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 150ms;
+  }
+  @media (min-width: 640px) {
+    /* Over the end of the track, so it never hides a value. */
+    .stats-chart-tip {
+      right: calc(5rem + var(--space-3) + var(--space-2));
+    }
+  }
+  .stats-chart-row:hover .stats-chart-tip {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stats-chart-row,
+    .stats-chart-bar,
+    .stats-chart-tip {
+      transition: none;
+    }
+  }
+
   /* --- Inputs --- */
   .input {
     width: 100%;
