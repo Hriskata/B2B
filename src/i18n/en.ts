@@ -68,12 +68,12 @@ export const en: Dict = {
       "Shuttered adapters (with a protective shutter)",
       "Pre-loaded, pre-routed pigtails",
       "Compliance: RoHS, REACH",
-      "Operating temperature: −20 to +60 °C",
-      "Powder-coated finish",
+      "Temperature: −20 °C to +60 °C",
+      "Powder coating, black",
       "Applications: DCI, BEF, ENI, MDA",
     ],
     commonNote:
-      "Data is taken from the manufacturer's catalogue. Material, colour, dimensions, weight and losses are available on request.",
+      "Data is taken from the manufacturer's catalogue. Material, dimensions, weight and losses are available on request.",
     back: "← Back to the catalogue",
   },
   catalog: {
@@ -127,7 +127,17 @@ export const en: Dict = {
     yes: "Yes",
     no: "No",
     onRequest: "On request",
-    onRequestRows: ["Material and colour", "Dimensions and weight", "Losses (IL/RL)"],
+    onRequestRows: ["Material", "Dimensions and weight", "Losses (IL/RL)"],
+    // Same for every model (PDF catalog); see src/lib/catalog-facts.ts.
+    common: {
+      coating: "Coating",
+      coatingPowder: "Powder coating",
+      colour: "Color",
+      colourBlack: "Black",
+      temperature: "Temperature",
+      temperatureRange: (min: string, max: string) => `${min} to ${max}`,
+      compliance: "Compliance",
+    },
     polishLabel: "Polish and fiber options",
     caption: "Specifications",
     portsUnit: "ports",
@@ -165,8 +175,8 @@ export const en: Dict = {
       items: {
         housing: {
           name: "Housing",
-          short: "Steel / aluminium with a powder coating, black.",
-          more: "The catalogue is inconsistent about the material (the table says aluminium, the product pages say steel and aluminium). Dimensions and weight: on request.",
+          short: "Powder coating, black.",
+          more: "Material, dimensions and weight: on request.",
         },
         adapters: {
           name: "SC adapters",
