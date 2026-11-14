@@ -14,6 +14,8 @@ export const en: Dict = {
   },
   switchTo: { label: "Български", short: "BG", ariaLabel: "Превключване към български" },
   header: {
+    allProducts: "All products",
+    seriesList: "Series",
     products: "Products",
     about: "About us",
     contacts: "Contact",

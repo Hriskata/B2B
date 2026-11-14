@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { logoutAction } from "@/app/(bg)/(auth)/login/actions";
 import { getCurrentUser } from "@/lib/auth/current";
 import { getDict, localePath, type Lang } from "@/i18n";
+import { SERIES_KEYS } from "@/lib/series";
+import { CatalogMenu } from "./catalog-menu";
 import { LanguageSwitch } from "./language-switch";
 
 // Sign-in, registration and the forms behind them exist only in Bulgarian for
@@ -12,17 +14,35 @@ export function SiteHeader({ lang }: { lang: Lang }) {
   return (
     <header className="border-b border-line bg-base">
       {/* Smaller gaps under 640 px, so the header fits a 320 px phone. */}
-      <nav className="mx-auto flex w-full max-w-[1120px] items-center justify-between gap-2 px-4 py-3 sm:gap-4">
-        <div className="flex items-center gap-3 sm:gap-5">
+      <nav className="relative mx-auto flex w-full max-w-[1120px] items-center justify-between gap-2 px-4 py-3 sm:gap-3 md:gap-4">
+        <div className="flex items-center gap-2.5 sm:gap-4 md:gap-5">
           <Link
             href={localePath(lang, "/")}
             className="t-card-title text-primary hover:text-primary"
           >
             ODFFiber
           </Link>
-          <Link href={localePath(lang, "/products")} className="t-small">
-            {t.products}
-          </Link>
+          {/* The menu reads the current address. Most pages have it in their
+              HTML (it opens without JavaScript, see catalog-menu.tsx); on a
+              product page it streams in, and until then "Products" is a plain
+              link to the catalog. */}
+          <Suspense
+            fallback={
+              <Link href={localePath(lang, "/products")} className="t-small">
+                {t.products}
+              </Link>
+            }
+          >
+            <CatalogMenu
+              label={t.products}
+              listLabel={t.seriesList}
+              all={{ href: localePath(lang, "/products"), label: t.allProducts }}
+              groups={SERIES_KEYS.map((key) => ({
+                href: localePath(lang, `/series/${key}`),
+                label: getDict(lang).series[key],
+              }))}
+            />
+          </Suspense>
           <Link
             href={localePath(lang, "/about")}
             className="t-small hidden sm:inline"
@@ -42,7 +62,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
             {t.faq}
           </Link>
         </div>
-        <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3 md:gap-4">
           <Suspense fallback={null}>
             <LanguageSwitch lang={lang} />
           </Suspense>
@@ -64,7 +84,7 @@ async function AuthLinks({ lang }: { lang: Lang }) {
   if (!user) {
     return (
       <div className="flex items-center gap-2 text-sm">
-        <Link href="/login" className="btn btn-secondary">
+        <Link href="/login" className="btn btn-secondary whitespace-nowrap">
           {t.login}
         </Link>
         <Link
