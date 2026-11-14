@@ -62,7 +62,7 @@ async function main() {
     scan(page.url, page.body);
   }
 
-  for (const path of ["/sitemap.xml", "/robots.txt"]) {
+  for (const path of ["/sitemap.xml", "/robots.txt", "/llms.txt"]) {
     const doc = await get(path);
     if (doc.res.status !== 200) throw new Error(`GET ${path} returned ${doc.res.status}`);
     scan(doc.url, doc.body);

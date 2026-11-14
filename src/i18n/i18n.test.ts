@@ -93,8 +93,13 @@ describe("product text", () => {
     expect(productDescription({ ...base, ports: null }, "en")).toBe("Български текст.");
   });
 
-  it("describes MPO ports only when there are some", () => {
-    expect(describeProductEn({ ...base, mpoPorts: 2 })).toContain(", 2 MPO ports");
+  it("names the LC and the MPO ports of an LC/MPO panel, and MPO only when there are some", () => {
+    expect(describeProductEn({ ...base, connector: "LC/MPO", mpoPorts: 2 })).toBe(
+      "Optical distribution frame (ODF), 1RU: 12 LC ports, 2 MPO ports / 24 fibers.",
+    );
+    expect(describeProductEn({ ...base, connector: "MPO", ports: 12, mpoPorts: 12 })).toBe(
+      "Optical distribution frame (ODF), 1RU: 12 MPO ports / 24 fibers.",
+    );
     expect(describeProductEn(base)).not.toContain("MPO");
   });
 });

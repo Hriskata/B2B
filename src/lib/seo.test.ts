@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { formatMoney } from "./money";
-import { breadcrumbJsonLd, organizationJsonLd, productJsonLd, serializeJsonLd } from "./seo";
+import {
+  breadcrumbJsonLd,
+  itemListJsonLd,
+  organizationJsonLd,
+  productJsonLd,
+  productProperties,
+  serializeJsonLd,
+} from "./seo";
 
 const product = { slug: "produkt-1", name: "Продукт 1", description: "Описание." };
 
@@ -98,5 +105,55 @@ describe("breadcrumbJsonLd", () => {
       [2, "Модел", "https://x.bg/products/m"],
     ]);
     expect(JSON.stringify(data)).not.toMatch(/price|offers/i);
+  });
+});
+
+describe("product facts for machines", () => {
+  const labels = {
+    connector: "Connector", ports: "Ports", mpoPorts: "MPO ports", fibers: "Fibers", height: "Height",
+    polish: "Polish", temperature: "Temperature", coating: "Coating", compliance: "Compliance",
+  };
+  const common = { temperatureC: { min: -20, max: 60 }, coating: "Powder coating", compliance: ["RoHS", "REACH"] };
+  const p = { connector: "SC", ports: 24, mpoPorts: null, fibers: 24, maxFibersVariant: 96, rackUnits: 1, polish: ["SM/UPC", "SM/APC"] };
+
+  it("gives the spec numbers, a fiber range as min/max and the common facts", () => {
+    const props = productProperties(p, labels, common);
+    const by = Object.fromEntries(props.map((x) => [x.name, x]));
+    expect(by.Ports).toMatchObject({ "@type": "PropertyValue", value: 24 });
+    expect(by.Fibers).toMatchObject({ minValue: 24, maxValue: 96 });
+    expect(by.Fibers).not.toHaveProperty("value");
+    expect(by.Height).toMatchObject({ value: 1, unitText: "RU" });
+    expect(by.Polish).toMatchObject({ value: "SM/UPC, SM/APC" });
+    expect(by.Temperature).toMatchObject({ minValue: -20, maxValue: 60, unitCode: "CEL" });
+    expect(by.Compliance).toMatchObject({ value: "RoHS, REACH" });
+    expect(by).not.toHaveProperty("MPO ports");
+    expect(JSON.stringify(props)).not.toMatch(/price|offers|EUR|€|material|alumin|steel/i);
+  });
+
+  it("leaves out what is not known and gives one number without a larger variant", () => {
+    const props = productProperties({ ...p, connector: null, ports: null, maxFibersVariant: null, polish: [] }, labels, common);
+    const names = props.map((x) => x.name);
+    expect(names).not.toContain("Connector");
+    expect(names).not.toContain("Ports");
+    expect(names).not.toContain("Polish");
+    expect(props.find((x) => x.name === "Fibers")).toMatchObject({ value: 24 });
+  });
+
+  it("puts colour and the facts on the product", () => {
+    const data = productJsonLd({ ...product, color: "Black", properties: productProperties(p, labels, common) }, "https://shop.example.bg");
+    expect(data).toMatchObject({ color: "Black" });
+    expect(data.additionalProperty?.length).toBeGreaterThan(5);
+    expect(JSON.stringify(data)).not.toMatch(/offers|price|EUR|Offer/i);
+  });
+});
+
+describe("itemListJsonLd", () => {
+  it("lists the models in order with absolute links", () => {
+    const data = itemListJsonLd("Products", [
+      { name: "A", url: "https://shop.example.bg/products/a" },
+      { name: "B", url: "https://shop.example.bg/products/b" },
+    ]);
+    expect(data).toMatchObject({ "@type": "ItemList", name: "Products", numberOfItems: 2 });
+    expect(data.itemListElement[1]).toEqual({ "@type": "ListItem", position: 2, name: "B", url: "https://shop.example.bg/products/b" });
   });
 });

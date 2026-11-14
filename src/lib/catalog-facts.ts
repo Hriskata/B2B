@@ -14,6 +14,17 @@ export const COMMON_SPECS = {
   compliance: ["RoHS", "REACH"],
 } as const;
 
+// The same facts for structured data, in the page language.
+export function commonSpecData(lang: Lang) {
+  const t = getDict(lang).specs.common;
+  return {
+    temperatureC: COMMON_SPECS.temperatureC,
+    coating: t.coatingPowder,
+    colour: t.colourBlack,
+    compliance: COMMON_SPECS.compliance,
+  };
+}
+
 // Table rows [label, value] in the page language.
 export function commonSpecRows(lang: Lang): [string, string][] {
   const t = getDict(lang).specs.common;

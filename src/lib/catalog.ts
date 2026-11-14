@@ -94,6 +94,18 @@ export async function getPublicProduct(slug: string): Promise<PublicProduct | nu
   return rows[0] ? toPublic(rows[0]) : null;
 }
 
+// When each published product page last changed (for sitemap.xml). Price
+// changes are not here: prices live in their own table and are not public.
+export async function listProductDates(): Promise<{ slug: string; updatedAt: Date }[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("products");
+  return getDb()
+    .select({ slug: tables.products.slug, updatedAt: tables.products.updatedAt })
+    .from(tables.products)
+    .where(eq(tables.products.published, true));
+}
+
 export type PriceInfo = { amountCents: number; currency: string; formatted: string };
 
 // NOT cached and NOT for public pages: called only for a logged-in customer,

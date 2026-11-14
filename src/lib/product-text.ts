@@ -5,6 +5,18 @@ import { formatFibers } from "./product-options";
 // Plain digits in titles (no thousands space): "1152", "24–96".
 const TITLE_NUMBERS = new Intl.NumberFormat("en", { useGrouping: false });
 
+// The ports of a model in words: an LC/MPO panel has LC ports plus a number
+// of MPO ports; any other model has one kind (an MPO panel's MPO count is its
+// port count, not said twice). Used by the descriptions, the image alt text
+// and /llms.txt, so they never disagree.
+export function portMix(p: { connector: string | null; mpoPorts: number | null }): {
+  connector: string | null;
+  mpo: number | null;
+} {
+  const mixed = p.connector === "LC/MPO" && p.mpoPorts ? p.mpoPorts : null;
+  return { connector: mixed ? "LC" : p.connector, mpo: mixed };
+}
+
 // Short factual English text built only from the numbers in the data (the
 // Bulgarian one is made the same way at import).
 export function describeProductEn(p: {
@@ -15,8 +27,9 @@ export function describeProductEn(p: {
   rackUnits: number | null;
 }): string | null {
   if (p.connector === null || p.ports === null || p.fibers === null || p.rackUnits === null) return null;
-  const mpo = p.mpoPorts ? `, ${p.mpoPorts} MPO ports` : "";
-  return `Optical distribution frame (ODF), ${p.rackUnits}RU: ${p.ports} ${p.connector} ports${mpo} / ${p.fibers} fibers.`;
+  const { connector, mpo: mixed } = portMix(p);
+  const mpo = mixed ? `, ${mixed} MPO ports` : "";
+  return `Optical distribution frame (ODF), ${p.rackUnits}RU: ${p.ports} ${connector} ports${mpo} / ${p.fibers} fibers.`;
 }
 
 // Bulgarian: the stored description. English: the owner's English text if
@@ -53,9 +66,7 @@ export function productTitle(p: PublicProduct, lang: Lang): string {
 export function productImageAlt(p: PublicProduct, lang: Lang): string {
   const name = p.sku ? `${p.name} (${p.sku})` : p.name;
   if (p.ports === null || p.rackUnits === null || !p.connector) return name;
-  // An LC/MPO panel has LC ports plus a number of MPO ports.
-  const mixed = p.connector === "LC/MPO" && p.mpoPorts ? p.mpoPorts : null;
-  const connector = mixed ? "LC" : p.connector;
+  const { connector, mpo: mixed } = portMix(p);
   return lang === "bg"
     ? `${name} – оптичен панел (ODF), ${p.rackUnits}RU, ${p.ports} ${connector} порта${mixed ? `, ${mixed} MPO порта` : ""}`
     : `${name} – optical distribution frame (ODF), ${p.rackUnits}RU, ${p.ports} ${connector} ports${mixed ? `, ${mixed} MPO ports` : ""}`;
