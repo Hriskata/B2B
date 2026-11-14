@@ -15,8 +15,12 @@ export function describeProductEn(p: {
   rackUnits: number | null;
 }): string | null {
   if (p.connector === null || p.ports === null || p.fibers === null || p.rackUnits === null) return null;
-  const mpo = p.mpoPorts ? `, ${p.mpoPorts} MPO ports` : "";
-  return `Optical distribution frame (ODF), ${p.rackUnits}RU: ${p.ports} ${p.connector} ports${mpo} / ${p.fibers} fibers.`;
+  // An LC/MPO panel has LC ports plus MPO ports (as in productImageAlt); an
+  // MPO panel's MPO count is its port count, not said twice.
+  const mixed = p.connector === "LC/MPO" && p.mpoPorts ? p.mpoPorts : null;
+  const connector = mixed ? "LC" : p.connector;
+  const mpo = mixed ? `, ${mixed} MPO ports` : "";
+  return `Optical distribution frame (ODF), ${p.rackUnits}RU: ${p.ports} ${connector} ports${mpo} / ${p.fibers} fibers.`;
 }
 
 // Bulgarian: the stored description. English: the owner's English text if

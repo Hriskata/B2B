@@ -13,7 +13,11 @@ vi.mock("@/lib/catalog", () => ({
   listPublicProducts: vi.fn(async () => [
     { ...base, slug: "hds-odf-002-sc24", sku: "HDS-ODF-002-SC24" },
     // No render on disk: the page is listed without a picture.
-    { ...base, slug: "bez-snimka", sku: "NO-SUCH-MODEL" },
+    { ...base, slug: "bez-snimka", sku: "NO-SUCH-MODEL", series: "uds" },
+  ]),
+  listProductDates: vi.fn(async () => [
+    { slug: "hds-odf-002-sc24", updatedAt: new Date("2026-11-10T08:00:00Z") },
+    { slug: "bez-snimka", updatedAt: new Date("2026-11-12T08:00:00Z") },
   ]),
 }));
 
@@ -32,5 +36,15 @@ describe("sitemap", () => {
     expect(byUrl.get("http://localhost:3200/")).not.toHaveProperty("images");
     expect(byUrl.get("http://localhost:3200/en/series/hds")).not.toHaveProperty("images");
     expect(JSON.stringify(entries)).not.toMatch(/price|offers|EUR|€/i);
+  });
+
+  it("dates a product by its row, the catalog and a series by their newest model", async () => {
+    const byUrl = new Map((await sitemap()).map((e) => [e.url, e]));
+    expect(byUrl.get("http://localhost:3200/products/hds-odf-002-sc24")?.lastModified).toEqual(new Date("2026-11-10T08:00:00Z"));
+    expect(byUrl.get("http://localhost:3200/en/products")?.lastModified).toEqual(new Date("2026-11-12T08:00:00Z"));
+    expect(byUrl.get("http://localhost:3200/series/hds")?.lastModified).toEqual(new Date("2026-11-10T08:00:00Z"));
+    // A series without models and the pages with fixed text have no date.
+    expect(byUrl.get("http://localhost:3200/series/mpo")).not.toHaveProperty("lastModified");
+    expect(byUrl.get("http://localhost:3200/about")).not.toHaveProperty("lastModified");
   });
 });

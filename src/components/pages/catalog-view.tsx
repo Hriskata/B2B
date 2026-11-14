@@ -7,6 +7,8 @@ import { ProductCard } from "@/components/product-card";
 import { getDict, localePath, type Lang } from "@/i18n";
 import { listPublicProducts } from "@/lib/catalog";
 import { applyFilters, parseFilters } from "@/lib/catalog-filter";
+import { pageUrl } from "@/lib/page-meta";
+import { itemListJsonLd, serializeJsonLd } from "@/lib/seo";
 import { SERIES_KEYS, seriesName } from "@/lib/series";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -72,6 +74,19 @@ async function Catalog({
           <ProductCard key={product.slug} product={product} lang={lang} />
         ))}
       </ul>
+      {/* Every published model (not only the filtered ones), for search
+          engines and AI answers. Escaped by serializeJsonLd; no price. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            itemListJsonLd(
+              t.title,
+              all.map((p) => ({ name: p.name, url: pageUrl(lang, `/products/${p.slug}`) })),
+            ),
+          ),
+        }}
+      />
     </PricesProvider>
   );
 }

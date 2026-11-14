@@ -12,7 +12,8 @@ import { getEnv } from "@/lib/env";
 import { alternatesFor, pageUrl } from "@/lib/page-meta";
 import { productImageSrc } from "@/lib/product-image-file";
 import { productDescription, productImageAlt, productTitle } from "@/lib/product-text";
-import { breadcrumbJsonLd, productJsonLd, serializeJsonLd } from "@/lib/seo";
+import { commonSpecData } from "@/lib/catalog-facts";
+import { breadcrumbJsonLd, productJsonLd, productProperties, serializeJsonLd } from "@/lib/seo";
 
 type Params = Promise<{ slug: string }>;
 
@@ -121,6 +122,22 @@ export async function ProductView({
                   sku: product.sku,
                   image: productImageSrc(product.sku),
                   brand: SITE.name,
+                  color: commonSpecData(lang).colour,
+                  properties: productProperties(
+                    product,
+                    {
+                      connector: t.specs.connector,
+                      ports: t.specs.ports,
+                      mpoPorts: t.specs.mpoPorts,
+                      fibers: t.specs.fibers,
+                      height: t.specs.height,
+                      polish: t.specs.polishLabel,
+                      temperature: t.specs.common.temperature,
+                      coating: t.specs.common.coating,
+                      compliance: t.specs.common.compliance,
+                    },
+                    commonSpecData(lang),
+                  ),
                 },
                 getEnv().APP_URL,
                 lang,

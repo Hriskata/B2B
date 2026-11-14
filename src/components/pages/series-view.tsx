@@ -9,7 +9,7 @@ import { ProductCard } from "@/components/product-card";
 import { getDict, localePath, type Lang } from "@/i18n";
 import { listPublicProducts } from "@/lib/catalog";
 import { alternatesFor, pageUrl, siteOgImages } from "@/lib/page-meta";
-import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, itemListJsonLd, serializeJsonLd } from "@/lib/seo";
 import { seriesName } from "@/lib/series";
 
 type Params = Promise<{ key: string }>;
@@ -110,6 +110,19 @@ async function Models({ seriesKey, lang }: { seriesKey: string; lang: Lang }) {
           ))}
         </ul>
       </PricesProvider>
+      {/* The models of the series, for search engines and AI answers.
+          Escaped by serializeJsonLd; no price. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            itemListJsonLd(
+              seriesName(seriesKey, lang) ?? seriesKey,
+              products.map((p) => ({ name: p.name, url: pageUrl(lang, `/products/${p.slug}`) })),
+            ),
+          ),
+        }}
+      />
     </>
   );
 }
