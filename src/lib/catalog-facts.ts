@@ -1,12 +1,14 @@
 import { getDict, type Lang } from "@/i18n";
 
 // Specifications that are the same for every model, from the icons at the
-// bottom of each product page of the owner's PDF catalog (pages 7-31, all 25
-// models, read 14.11.2026): compliance RoHS, REACH; coating powder; colour
+// bottom of each product page of the owner's PDF catalog (printed pages 07-31,
+// PDF pages 8-32, all 25 models, read 14.11.2026): compliance RoHS, REACH; coating powder; colour
 // black; temperature -20 °C to +60 °C. The material ("Steel I Alu") is not
 // shown: it is unclear whether a panel is aluminium or steel, a question for
 // the owner (docs/TODO-DATA.md); until then the row stays "on request".
-// If a model ever differs, these become product fields.
+// They are shown for EVERY product, also one an admin adds later: if a model
+// ever differs (an accessory, another housing), these become product fields.
+// The series page lists the same facts as text (series.common in src/i18n).
 export const COMMON_SPECS = {
   temperatureC: { min: -20, max: 60 },
   compliance: ["RoHS", "REACH"],

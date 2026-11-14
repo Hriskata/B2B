@@ -10,8 +10,8 @@ describe("specifications common to every model (PDF catalog)", () => {
       ["Съответствие", "RoHS, REACH"],
     ]);
     expect(commonSpecRows("en")).toEqual([
-      ["Coating", "Powder"],
-      ["Colour", "Black"],
+      ["Coating", "Powder coating"],
+      ["Color", "Black"],
       ["Temperature", "−20 °C to +60 °C"],
       ["Compliance", "RoHS, REACH"],
     ]);
