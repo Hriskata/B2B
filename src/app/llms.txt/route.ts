@@ -4,12 +4,20 @@ import { listPublicProducts } from "@/lib/catalog";
 import { commonSpecRows } from "@/lib/catalog-facts";
 import { getEnv } from "@/lib/env";
 import { formatFibers } from "@/lib/product-options";
+import { portMix } from "@/lib/product-text";
 import { SERIES_KEYS } from "@/lib/series";
 import { SITE } from "@/lib/site";
 
+// Catalog text typed by an admin: no brackets (they would break a Markdown
+// link) and no line breaks.
+function plainText(text: string): string {
+  return text.replace(/[[\]()]/g, " ").replace(/\s+/g, " ").trim();
+}
+
 // /llms.txt: a short plain-text map of the site for AI assistants (a proposed
-// convention, llmstxt.org). Built only from public catalog data and the
-// dictionaries, in English with links to both languages. Never a price.
+// convention, llmstxt.org). Built only from public catalog data (published
+// models) and the dictionaries, in English with links to both languages.
+// Never a price.
 export async function GET() {
   await connection();
   const root = getEnv().APP_URL.replace(/\/$/, "");
@@ -19,16 +27,18 @@ export async function GET() {
   const nf = new Intl.NumberFormat("en", { useGrouping: false });
   const products = await listPublicProducts();
 
-  const facts = (p: (typeof products)[number]) =>
-    [
-      p.ports !== null && p.connector ? `${nf.format(p.ports)} ${p.connector} ports` : null,
-      p.mpoPorts !== null && p.connector === "LC/MPO" ? `${nf.format(p.mpoPorts)} MPO ports` : null,
+  const facts = (p: (typeof products)[number]) => {
+    const ports = portMix(p);
+    return [
+      p.ports !== null && ports.connector ? `${nf.format(p.ports)} ${ports.connector} ports` : null,
+      ports.mpo !== null ? `${nf.format(ports.mpo)} MPO ports` : null,
       p.fibers !== null ? `${formatFibers(p, nf)} fibers` : null,
       p.rackUnits !== null ? `${p.rackUnits}RU` : null,
       p.polish.length ? `polish: ${p.polish.join(", ")}` : null,
     ]
       .filter(Boolean)
       .join(", ");
+  };
 
   const lines = [
     `# ${SITE.name}`,
@@ -40,12 +50,12 @@ export async function GET() {
     "## Series",
     ...SERIES_KEYS.map((key) => {
       const count = products.filter((p) => p.series === key).length;
-      return `- [${en.series[key]}](${url(`/series/${key}`)}): ${count} ${count === 1 ? "model" : "models"}`;
+      return `- [${plainText(en.series[key])}](${url(`/series/${key}`)}): ${count} ${count === 1 ? "model" : "models"}`;
     }),
     "",
     "## Models",
     ...products.map((p) => {
-      const name = p.sku ? `${p.name} (${p.sku})` : p.name;
+      const name = p.sku ? `${plainText(p.name)}, ${plainText(p.sku)}` : plainText(p.name);
       const f = facts(p);
       return `- [${name}](${url(`/products/${p.slug}`)})${f ? `: ${f}` : ""}`;
     }),
@@ -66,7 +76,8 @@ export async function GET() {
   return new Response(lines.join("\n"), {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, max-age=3600",
+      // Short, so an unpublished model leaves shared caches soon.
+      "Cache-Control": "public, max-age=300",
     },
   });
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createProduct } from "@/test/catalog-factories";
-import { getPricesForSlugs, getPublicProduct, isValidSlug, listPublicProducts } from "./catalog";
+import { getPricesForSlugs, getPublicProduct, isValidSlug, listProductDates, listPublicProducts } from "./catalog";
 
 const describeDb = describe.skipIf(!process.env.TEST_DATABASE_URL);
 
@@ -26,6 +26,17 @@ describeDb("public catalog data", () => {
     const list = await listPublicProducts();
 
     expect(list.map((p) => p.slug)).toEqual(["a", "b"]);
+  });
+
+  it("dates only published products (sitemap)", async () => {
+    await createProduct({ slug: "a" });
+    await createProduct({ slug: "hidden", published: false });
+
+    const dates = await listProductDates();
+
+    expect(dates.map((d) => d.slug)).toEqual(["a"]);
+    expect(dates[0].updatedAt).toBeInstanceOf(Date);
+    expect(Object.keys(dates[0]).sort()).toEqual(["slug", "updatedAt"]);
   });
 
   it("never carries any price data", async () => {
