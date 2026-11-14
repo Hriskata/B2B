@@ -13,6 +13,8 @@ export const bg = {
   },
   switchTo: { label: "English", short: "EN", ariaLabel: "Switch to English" },
   header: {
+    allProducts: "Всички продукти",
+    seriesList: "Серии",
     products: "Продукти",
     about: "За нас",
     contacts: "Контакти",

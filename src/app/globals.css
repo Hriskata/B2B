@@ -308,6 +308,23 @@
     z-index: 0;
   }
 
+  /* --- Header product menu (catalog-menu.tsx) --- */
+  .catalog-menu-link {
+    display: block;
+    border-radius: var(--radius-sm);
+    padding: var(--space-2) var(--space-3);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    transition: background-color 150ms, color 150ms;
+  }
+  .catalog-menu-link:hover {
+    background: var(--surface-raised);
+    color: var(--text-primary);
+  }
+  .catalog-menu-link[aria-current="page"] {
+    color: var(--ember-300);
+  }
+
   /* --- Inputs --- */
   .input {
     width: 100%;
