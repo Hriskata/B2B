@@ -1,5 +1,5 @@
-// Amounts are stored as integer cents of a currency (EUR by default). The
-// shown format (with or without VAT, wording) is an open decision.
+// Amounts are stored as integer cents of a currency (EUR by default). Used by
+// the admin portal only: no price is shown on the site (decided 24.11.2026).
 
 // locale: the page language ("bg-BG" shows 12,50 €, "en-GB" shows €12.50).
 export function formatMoney(amountCents: number, currency: string, locale = "bg-BG"): string {
