@@ -4,7 +4,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { PricesProvider } from "@/components/prices";
 import { ProductCard } from "@/components/product-card";
 import { getDict, localePath, type Lang } from "@/i18n";
 import { listPublicProducts } from "@/lib/catalog";
@@ -103,13 +102,11 @@ async function Models({ seriesKey, lang }: { seriesKey: string; lang: Lang }) {
           units.map((u) => `${u}RU`).join(", "),
         )}
       </p>
-      <PricesProvider slugs={products.map((p) => p.slug)}>
-        <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((product) => (
-            <ProductCard key={product.slug} product={product} lang={lang} />
-          ))}
-        </ul>
-      </PricesProvider>
+      <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {products.map((product) => (
+          <ProductCard key={product.slug} product={product} lang={lang} />
+        ))}
+      </ul>
       {/* The models of the series, for search engines and AI answers.
           Escaped by serializeJsonLd; no price. */}
       <script

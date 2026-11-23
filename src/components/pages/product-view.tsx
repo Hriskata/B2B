@@ -3,7 +3,6 @@ import { SITE } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { Price, PricesProvider } from "@/components/prices";
 import { ProductImage } from "@/components/product-image";
 import { ProductSpecs } from "@/components/product-specs";
 import { getDict, localePath, type Lang } from "@/i18n";
@@ -77,16 +76,7 @@ export async function ProductView({
             {productDescription(product, lang)}
           </p>
           <ProductSpecs product={product} lang={lang} />
-          <PricesProvider slugs={[product.slug]}>
-            <div className="card card-pad card-highlight">
-              <Price
-                slug={product.slug}
-                lang={lang}
-                className="text-lg [&_strong]:text-3xl [&_strong]:font-medium [&_strong]:tracking-tight [&_strong]:text-primary"
-              />
-              <p className="mt-2 text-sm text-secondary">{t.price.note}</p>
-            </div>
-          </PricesProvider>
+          <p className="text-sm text-secondary">{t.product.inquiryNote}</p>
           {/* Adds the model to the inquiry list on /inquiry (Bulgarian only for now). */}
           <Link
             href={`/inquiry?product=${encodeURIComponent(product.slug)}`}

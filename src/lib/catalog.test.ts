@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createProduct } from "@/test/catalog-factories";
-import { getPricesForSlugs, getPublicProduct, isValidSlug, listProductDates, listPublicProducts } from "./catalog";
+import { getPublicProduct, isValidSlug, listProductDates, listPublicProducts } from "./catalog";
 
 const describeDb = describe.skipIf(!process.env.TEST_DATABASE_URL);
 
@@ -65,24 +65,7 @@ describeDb("public catalog data", () => {
   });
 });
 
-describeDb("price lookup", () => {
-  it("returns prices for published products only", async () => {
-    await createProduct({ slug: "a", amountCents: 1250 });
-    await createProduct({ slug: "hidden", published: false, amountCents: 999 });
-
-    const prices = await getPricesForSlugs(["a", "hidden", "missing"]);
-
-    expect(Object.keys(prices)).toEqual(["a"]);
-    expect(prices.a).toMatchObject({ amountCents: 1250, currency: "EUR" });
-    expect(prices.a.formatted).toMatch(/12,50/);
-  });
-
-  it("skips products that have no price yet", async () => {
-    await createProduct({ slug: "a", amountCents: null });
-
-    expect(await getPricesForSlugs(["a"])).toEqual({});
-  });
-
+describeDb("price storage", () => {
   it("rejects non-positive prices in the database", async () => {
     await expect(createProduct({ slug: "a", amountCents: 0 })).rejects.toThrow();
   });

@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { PublicProduct } from "@/lib/catalog";
 import { getDict, localePath, type Lang } from "@/i18n";
 import { productDescription } from "@/lib/product-text";
-import { Price } from "./prices";
 import { ProductImage } from "./product-image";
 import { specSummary } from "./product-specs";
 
@@ -33,11 +32,6 @@ export function ProductCard({
         <p className="text-sm text-secondary">
           {specSummary(product, lang) ?? productDescription(product, lang)}
         </p>
-        <Price
-          slug={product.slug}
-          lang={lang}
-          className="mt-auto pt-2 text-sm"
-        />
       </div>
     </li>
   );

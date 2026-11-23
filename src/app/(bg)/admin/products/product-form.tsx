@@ -159,7 +159,7 @@ export function ProductForm({
         disabled={!canEdit}
         inputMode="text"
         required={false}
-        hint="Например 12,50. Оставете празно, ако още няма цена."
+        hint="Например 12,50. Оставете празно, ако още няма цена. Цената не се показва в сайта (решение от 24.11.2026), вижда се само тук."
         state={state}
         maxLength={12}
       />
