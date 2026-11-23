@@ -74,16 +74,12 @@ async function main() {
     throw new Error(`Sitemap lists ${listed} products, the catalog shows ${links.length}.`);
   }
 
-  // The price endpoint must refuse a guest with no price data.
+  // The price endpoint was removed (24.11.2026): it must not answer at all.
   const slugs = links.map((l) => `slug=${l.split("/").pop()}`).join("&");
   const api = await get(`/api/prices?${slugs}`);
   scan(api.url, api.body);
-  if (api.res.status !== 401) {
-    findings.push({ url: api.url, pattern: `expected 401 for a guest, got ${api.res.status}`, sample: api.body.slice(0, 80) });
-  }
-  const cacheControl = api.res.headers.get("cache-control") ?? "";
-  if (!/no-store/.test(cacheControl) || !/private/.test(cacheControl)) {
-    findings.push({ url: api.url, pattern: "price endpoint is cacheable", sample: `Cache-Control: ${cacheControl}` });
+  if (api.res.status !== 404) {
+    findings.push({ url: api.url, pattern: `expected 404 (endpoint removed), got ${api.res.status}`, sample: api.body.slice(0, 80) });
   }
 
   console.log(`Checked ${checked.length} responses, ${links.length} products, as a guest at ${BASE}.`);

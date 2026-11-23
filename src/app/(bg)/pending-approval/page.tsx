@@ -17,7 +17,7 @@ export default function PendingApprovalPage() {
         <p className="text-secondary">
           Данните на фирмата ще бъдат прегледани от нашия екип. Ще получите
           имейл, когато прегледът приключи. След одобрението ще можете да
-          влезете и да виждате цените.
+          влезете и да изпращате запитвания.
         </p>
         <p>
           <Link href="/" className="underline">

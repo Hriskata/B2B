@@ -1,12 +1,11 @@
 import "server-only";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb, tables } from "@/db";
-import { formatMoney } from "./money";
 
 // PUBLIC catalog data. These functions are cached and shared by every visitor,
 // so they must never read prices: they select explicit columns of `products`
-// only (prices are a separate table, see getPricesForSlugs).
+// only (prices are a separate table, used only by the admin portal).
 
 export type ProductSpecs = {
   sku: string | null;
@@ -104,31 +103,4 @@ export async function listProductDates(): Promise<{ slug: string; updatedAt: Dat
     .select({ slug: tables.products.slug, updatedAt: tables.products.updatedAt })
     .from(tables.products)
     .where(eq(tables.products.published, true));
-}
-
-export type PriceInfo = { amountCents: number; currency: string; formatted: string };
-
-// NOT cached and NOT for public pages: called only for a logged-in customer,
-// from the no-store price endpoint.
-export async function getPricesForSlugs(slugs: string[]): Promise<Record<string, PriceInfo>> {
-  if (slugs.length === 0) return {};
-  const rows = await getDb()
-    .select({
-      slug: tables.products.slug,
-      amountCents: tables.productPrices.amountCents,
-      currency: tables.productPrices.currency,
-    })
-    .from(tables.products)
-    .innerJoin(tables.productPrices, eq(tables.productPrices.productId, tables.products.id))
-    .where(and(inArray(tables.products.slug, slugs), eq(tables.products.published, true)));
-  return Object.fromEntries(
-    rows.map((r) => [
-      r.slug,
-      {
-        amountCents: r.amountCents,
-        currency: r.currency,
-        formatted: formatMoney(r.amountCents, r.currency),
-      },
-    ]),
-  );
 }

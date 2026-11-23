@@ -2,7 +2,6 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { CatalogFiltersForm } from "@/components/catalog-filters";
-import { PricesProvider } from "@/components/prices";
 import { ProductCard } from "@/components/product-card";
 import { getDict, localePath, type Lang } from "@/i18n";
 import { listPublicProducts } from "@/lib/catalog";
@@ -63,7 +62,7 @@ async function Catalog({
   const filters = parseFilters(await searchParams);
   const products = applyFilters(all, filters);
   return (
-    <PricesProvider slugs={products.map((p) => p.slug)}>
+    <>
       <CatalogFiltersForm filters={filters} lang={lang} />
       <p className="mb-4 text-sm text-secondary" aria-live="polite">
         {t.shown(products.length, all.length)}
@@ -87,7 +86,7 @@ async function Catalog({
           ),
         }}
       />
-    </PricesProvider>
+    </>
   );
 }
 
