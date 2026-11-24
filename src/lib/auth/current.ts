@@ -2,7 +2,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { getDb, tables } from "@/db";
-import { can, type Permission } from "../permissions";
+import { can, canManageAccess, type Permission } from "../permissions";
 import { readSession, type SessionStage } from "./session";
 
 // These are the only ways server code learns who is logged in. Every page and
@@ -41,6 +41,7 @@ export async function getCurrentAdmin(stage: SessionStage = "full") {
     id: admin.id,
     email: admin.email,
     role: admin.role,
+    kind: admin.kind,
     totpEnabled: !!admin.totpEnabledAt,
     mustChangePassword: admin.passwordMustChange,
   };
@@ -70,4 +71,11 @@ export async function authorize(permission: Permission) {
   return can(admin.role, permission)
     ? ({ ok: true, admin } as const)
     : ({ ok: false } as const);
+}
+
+// For Server Actions that change the rights of other admins: an owner with
+// the editor role (see canManageAccess). Same contract as authorize().
+export async function authorizeOwner() {
+  const admin = await requireAdmin();
+  return canManageAccess(admin) ? ({ ok: true, admin } as const) : ({ ok: false } as const);
 }
