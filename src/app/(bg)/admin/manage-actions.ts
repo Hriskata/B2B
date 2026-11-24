@@ -9,7 +9,6 @@ import {
   createAdminAccount,
   resendAdminInvite,
   resetAdminTwoFactor,
-  setAdminKind,
 } from "@/lib/admin/admins";
 import { decideInquiry } from "@/lib/admin/inquiries";
 import { setCompanyBlocked, setUserBlocked } from "@/lib/admin/accounts";
@@ -291,9 +290,7 @@ export async function setAdminKindAction(formData: FormData): Promise<void> {
   if (!auth.ok) return;
   const kind = field(formData, "kind");
   if (kind !== "support" && kind !== "owner") return;
-  // Not your own type: a sole owner must not remove their own access page.
-  if (field(formData, "adminId") === auth.admin.id) return;
-  await setAdminKind({ id: auth.admin.id, email: auth.admin.email }, field(formData, "adminId"), kind);
+  await changeAdminAccess({ id: auth.admin.id, email: auth.admin.email }, field(formData, "adminId"), { kind });
   refresh();
 }
 

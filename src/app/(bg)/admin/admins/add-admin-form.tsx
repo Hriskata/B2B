@@ -58,7 +58,7 @@ export function AddAdminForm({ canAddOwner }: { canAddOwner: boolean }) {
         </select>
         <p id="f-kind-hint" className="text-sm text-secondary">
           Само собствениците получават имейл при ново запитване и виждат страницата „Права на достъп“.{" "}
-          {canAddOwner ? "" : "Нов собственик може да добави само собственик."}
+          {canAddOwner ? "" : "Нов собственик може да добави само собственик с роля „Преглед и редакция“."}
         </p>
         {state.fieldErrors?.kind && (
           <p role="alert" className="text-sm text-ember-300">

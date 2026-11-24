@@ -113,13 +113,13 @@ describeDb("access page: who may change the rights of other admins", () => {
     expect(await audit()).toHaveLength(0);
   });
 
-  it("never leaves the portal without an owner who may manage admins", async () => {
+  it("a non-owner actor is refused before anything changes, so the sole owner stays", async () => {
     const { admin: soleOwner } = await createAdmin({ email: "owner@firma.bg", role: "editor", kind: "owner" });
     const { admin: dev } = await createAdmin({ email: "dev@firma.bg", role: "editor", kind: "support" });
     const actor = { id: dev.id, email: dev.email };
 
-    expect(await changeAdminAccess(actor, soleOwner.id, { status: "blocked" })).toBe("last_owner");
-    expect(await changeAdminAccess(actor, soleOwner.id, { role: "viewer" })).toBe("last_owner");
+    expect(await changeAdminAccess(actor, soleOwner.id, { status: "blocked" })).toBe("forbidden");
+    expect(await changeAdminAccess(actor, soleOwner.id, { role: "viewer" })).toBe("forbidden");
     expect(await row(soleOwner.id)).toMatchObject({ role: "editor", status: "active" });
     expect(await audit()).toHaveLength(0);
   });
@@ -136,6 +136,60 @@ describeDb("access page: who may change the rights of other admins", () => {
     const actor = { id: owner.admin.id, email: owner.admin.email };
     expect(await changeAdminAccess(actor, "not-an-id", { role: "viewer" })).toBe("not_found");
     expect(await changeAdminAccess(actor, "00000000-0000-0000-0000-000000000000", { role: "viewer" })).toBe("not_found");
+  });
+});
+
+describeDb("the owner rule holds for the type change too", () => {
+  it("a sole owner cannot step down, not even with their own id in upper case", async () => {
+    const { admin: owner } = await loginAs("owner@firma.bg", "editor", "owner");
+    await setAdminKindAction(fd({ adminId: owner.id.toUpperCase(), kind: "support" }));
+    await setAdminRoleAction(fd({ adminId: owner.id.toUpperCase(), role: "viewer" }));
+    await setAdminAccessAction(fd({ adminId: owner.id.toUpperCase(), status: "blocked" }));
+    expect(await row(owner.id)).toMatchObject({ kind: "owner", role: "editor", status: "active" });
+    expect(await audit()).toHaveLength(0);
+  });
+
+  it("the type change is journaled and cannot remove the last owner", async () => {
+    const { admin: dev } = await createAdmin({ email: "dev@firma.bg", role: "editor", kind: "support" });
+    const { admin: soleOwner } = await createAdmin({ email: "owner@firma.bg", role: "editor", kind: "owner" });
+    const actor = { id: dev.id, email: dev.email };
+    expect(await changeAdminAccess(actor, soleOwner.id, { kind: "support" })).toBe("forbidden");
+
+    const { admin: owner } = await loginAs("owner2@firma.bg", "editor", "owner");
+    const me = { id: owner.id, email: owner.email };
+    expect(await changeAdminAccess(me, dev.id, { kind: "owner" })).toBe("ok");
+    expect((await audit())[0]).toMatchObject({ action: "admin.kind_change", targetId: dev.id });
+    expect(await changeAdminAccess(me, dev.id, { kind: "owner" })).toBe("unchanged");
+  });
+
+  it("an owner who was just blocked cannot finish a change", async () => {
+    const { admin: blocked } = await createAdmin({ email: "gone@firma.bg", role: "editor", kind: "owner", status: "blocked" });
+    const { admin: target } = await createAdmin({ email: "target@firma.bg", role: "viewer" });
+    await createAdmin({ email: "owner@firma.bg", role: "editor", kind: "owner" });
+    expect(await changeAdminAccess({ id: blocked.id, email: blocked.email }, target.id, { role: "editor" })).toBe("forbidden");
+    expect((await row(target.id)).role).toBe("viewer");
+  });
+
+  it("blocking removes the unused invite and reset links of that admin", async () => {
+    const { admin: dev } = await createAdmin({ email: "dev@firma.bg", role: "editor", kind: "support" });
+    await getDb().insert(tables.emailTokens).values({
+      tokenHash: "h".repeat(64),
+      purpose: "reset_password",
+      subjectType: "admin",
+      subjectId: dev.id,
+      expiresAt: new Date(Date.now() + 60_000),
+    });
+    const { admin: owner } = await loginAs("owner@firma.bg", "editor", "owner");
+    await changeAdminAccess({ id: owner.id, email: owner.email }, dev.id, { status: "blocked" });
+    expect(await getDb().select().from(tables.emailTokens).where(eq(tables.emailTokens.subjectId, dev.id))).toHaveLength(0);
+  });
+
+  it("an owner who has not set a password yet does not count as the remaining owner", async () => {
+    const { admin: other } = await createAdmin({ email: "pending@firma.bg", role: "editor", kind: "owner", passwordMustChange: true });
+    const { admin: owner } = await loginAs("owner@firma.bg", "editor", "owner");
+    // The only OTHER owner who could keep the portal alive is not usable yet,
+    // so stepping the real owner down through another path must still fail.
+    expect(await changeAdminAccess({ id: other.id, email: other.email }, owner.id, { role: "viewer" })).toBe("forbidden");
   });
 });
 

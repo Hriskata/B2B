@@ -96,10 +96,14 @@ async function Content() {
                       </form>
                     </details>
                   ) : (
-                    <form action={setAdminAccessAction}>
+                    <form action={setAdminAccessAction} className="flex flex-col gap-2 text-sm">
                       <input type="hidden" name="adminId" value={a.id} />
                       <input type="hidden" name="status" value="active" />
-                      <button type="submit" className="btn btn-secondary">
+                      <p className="text-secondary">
+                        Ще има отново ролята, която е имал: {a.role === "editor" ? "преглед и редакция" : "само преглед"}.
+                        Старите връзки за парола не важат; при нужда му изпратете нова покана.
+                      </p>
+                      <button type="submit" className="btn btn-secondary w-fit">
                         Върни достъпа
                       </button>
                     </form>

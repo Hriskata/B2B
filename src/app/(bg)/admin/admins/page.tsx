@@ -30,7 +30,8 @@ export default function AdminAdminsPage() {
   );
 }
 
-// New admins are added here (role "Преглед и редакция" only): they get an
+// New admins are added here (role "Преглед и редакция" only; a new owner only by an
+// owner): they get an
 // emailed link to set their own password, which can be sent again while they
 // have none. The admin:create script still works too.
 async function Content() {
@@ -68,7 +69,7 @@ async function Content() {
               </p>
               <p className="text-sm text-secondary">
                 {KIND_LABEL[a.kind]} · {ROLE_LABEL[a.role]} ·{" "}
-                {a.status === "active" ? "Активен" : "Блокиран"} · 2FA:{" "}
+                {a.status === "active" ? "Активен" : "Достъпът е спрян"} · 2FA:{" "}
                 {a.totpEnabledAt ? "включена" : "не е настроена"}
                 {a.passwordMustChange && " · още не е задал собствена парола"}
               </p>
@@ -86,8 +87,8 @@ async function Content() {
                   <input type="hidden" name="kind" value={a.kind === "owner" ? "support" : "owner"} />
                   <button type="submit" className="underline">
                     {a.kind === "owner"
-                      ? "Направи „Поддръжка на сайта“ (без имейли за запитвания)"
-                      : "Направи „Собственик“ (получава имейли за запитвания)"}
+                      ? "Направи „Поддръжка на сайта“ (без имейли за запитвания и без „Права на достъп“)"
+                      : "Направи „Собственик“ (получава имейли за запитвания и вижда „Права на достъп“)"}
                   </button>
                 </form>
               )}
