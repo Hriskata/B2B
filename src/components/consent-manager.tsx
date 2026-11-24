@@ -6,6 +6,8 @@ import { getDict, localePath, type Lang } from "@/i18n";
 import {
   CONSENT_COOKIE,
   CONSENT_MAX_AGE_SECONDS,
+  GA_SCRIPT_ID,
+  hasSensitiveQuery,
   isAnalyticsCookieName,
   readConsentFromCookieString,
   serializeConsent,
@@ -14,7 +16,7 @@ import {
 } from "@/lib/consent";
 
 const OPEN_EVENT = "b2b:open-cookie-settings";
-const SCRIPT_ID = "ga-script";
+const SCRIPT_ID = GA_SCRIPT_ID;
 
 declare global {
   interface Window {
@@ -99,6 +101,9 @@ export function ConsentManager({
 
   useEffect(() => {
     if (!ready) return;
+    // A page with a one-time token in its address: analytics neither starts nor
+    // is switched off here (the visitor's choice is unchanged).
+    if (hasSensitiveQuery(window.location.search)) return;
     if (shouldLoadAnalytics(choice, measurementId))
       loadAnalytics(measurementId!);
     else unloadAnalytics(measurementId);

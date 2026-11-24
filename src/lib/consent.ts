@@ -3,6 +3,15 @@
 // ONLY after the visitor chose "accept".
 
 export const CONSENT_COOKIE = "b2b_consent";
+// The id of the analytics <script> element: present only after consent.
+export const GA_SCRIPT_ID = "ga-script";
+
+// Reset, verification and invitation links carry a one-time token in the
+// address. Google Analytics sends the full address of the page, so on such a
+// page it must not start at all (a token in a report is a token in a log).
+export function hasSensitiveQuery(search: string): boolean {
+  return /(^|[?&])token=/i.test(search);
+}
 // Bump when the cookie policy changes in a way that needs a new decision:
 // everyone is then asked again.
 export const CONSENT_VERSION = "v1";

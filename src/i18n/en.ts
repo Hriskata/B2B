@@ -140,8 +140,19 @@ export const en: Dict = {
     metaDescription:
       "High-density optical distribution frames (ODF). Catalogue, specifications and quote requests for businesses.",
     lead: "High-density optical distribution frames (ODF) for data centers.",
-    browse: "Browse products",
-    quote: "Request a quote",
+    headline: "High-density fiber optic panels for data centers",
+    subtitle: "A catalogue with specifications for businesses. The price is agreed through an inquiry.",
+    ctaInquiry: "Send an inquiry",
+    ctaCatalog: "Browse the catalogue",
+    heroAlt: "Rendering of the UDS-ODF-003-LC432 panel",
+    howTitle: "How it works",
+    how: [
+      ["Choose models", "Browse the catalogue and add models to your inquiry, with settings and quantities."],
+      ["Register your company", "An inquiry is sent by a registered company. Registration is for businesses only."],
+      ["Send the inquiry", "The price and the payment (by bank transfer, outside the site) are agreed with you after the inquiry."],
+    ] as [string, string][],
+    howQuestions: "Questions?",
+    faqLink: "Questions and answers",
     note: "For businesses only. The price is agreed through an inquiry.",
     stats: {
       models: "models in the catalogue",
@@ -205,9 +216,8 @@ export const en: Dict = {
       ["BEF", "Building entrance facility"],
       ["ENI", "Building entrance facility"],
     ],
-    ctaTitle: "Looking for a specific model?",
-    ctaText: "Log in to your company account, choose a model and send an inquiry.",
-    ctaRegister: "Register your company",
+    ctaTitle: "Send an inquiry for a model from the catalogue",
+    ctaText: "An inquiry is sent by a registered company. If your company has no account yet, you will register it first.",
     ctaLogin: "Log in",
   },
   about: {
@@ -231,7 +241,7 @@ export const en: Dict = {
     draft: "Sample content. The questions will be extended and approved by the site owner.",
     pending: "INFORMATION PENDING from the owner.",
     items: {
-      who: ["Who can register?", "Bulgarian companies only. Registration asks for the company name, company ID (EIK), email and a password."],
+      who: ["Who can register?", "Companies from any country. Registration asks for the country, the company name and number, an email and a password. Bulgarian companies are approved automatically after a check in the register; when the check is not possible, and for foreign companies, the registration is reviewed by hand."],
       prices: ["Where can I see the prices?", "There are no prices on the site. You send an inquiry and the price is agreed."],
       buy: ["How do I buy?", "There is no cart or payment on the site. You send an inquiry and the price is agreed."],
       pay: ["How do I pay?", "By bank transfer outside the site, once the price is agreed."],
