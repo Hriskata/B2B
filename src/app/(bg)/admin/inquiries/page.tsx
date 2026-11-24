@@ -21,7 +21,7 @@ const when = new Intl.DateTimeFormat("bg-BG", {
 // of this. Everything the customer typed is shown as plain text.
 export default function AdminInquiriesPage() {
   return (
-    <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-[var(--page-max)] flex-1 px-4 py-8">
       <h1 className="mb-2">Запитвания</h1>
       <p className="mb-6 text-sm text-secondary">
         Последните 200 запитвания, най-новите отгоре. Собствениците получават имейл за всяко ново

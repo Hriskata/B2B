@@ -5,6 +5,9 @@
    The site is dark only. */
 
 :root {
+  /* Width of the page content (header, pages, footer): it is 84% of the
+     screen (at least 1120 px, at most 1760 px), so a wide monitor is not left with empty margins. */
+  --page-max: clamp(1120px, 84vw, 1760px);
   /* Surfaces, lowest to highest */
   --bg-base: #0a0604;
   --bg-section: #120b07;
@@ -145,13 +148,13 @@
 @layer components {
   /* --- Type scale --- */
   .t-display-xl {
-    font-size: clamp(2.5rem, 1.4rem + 4.6vw, 4rem);
+    font-size: clamp(2.5rem, 1.4rem + 4.6vw, 5rem);
     line-height: 1.05;
     font-weight: 400;
     letter-spacing: -0.03em;
   }
   .t-display-l {
-    font-size: clamp(2rem, 1.2rem + 3.4vw, 2.75rem);
+    font-size: clamp(2rem, 1.2rem + 3.4vw, 3.5rem);
     line-height: 1.1;
     font-weight: 400;
     letter-spacing: -0.025em;

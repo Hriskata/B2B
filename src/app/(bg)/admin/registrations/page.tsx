@@ -61,7 +61,7 @@ const NOTICES = new Map<string, string>([
 
 export default function AdminRegistrationsPage() {
   return (
-    <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-[var(--page-max)] flex-1 px-4 py-8">
       <h1 className="mb-2">Чакащи регистрации</h1>
       <p className="mb-6 text-sm text-secondary">
         Регистрации, които чакат ръчен преглед. При одобрение клиентът може да

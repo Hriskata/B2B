@@ -123,7 +123,7 @@ export function ConsentManager({
       aria-label={t.region}
       className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-section p-4"
     >
-      <div className="mx-auto flex max-w-[1120px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex max-w-[var(--page-max)] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm">
           {t.text}{" "}
           <Link href={localePath(lang, "/cookies")} className="underline">

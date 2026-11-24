@@ -54,7 +54,7 @@ export async function SeriesView({
   if (!name) notFound();
 
   return (
-    <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-8 sm:py-12">
+    <main className="mx-auto w-full max-w-[var(--page-max)] flex-1 px-4 py-8 sm:py-12">
       <Link href={localePath(lang, "/products")} className="text-sm underline">
         {t.back}
       </Link>

@@ -57,17 +57,17 @@ export async function ProductView({
   const t = getDict(lang);
 
   return (
-    <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-8 sm:py-12">
+    <main className="mx-auto w-full max-w-[var(--page-max)] flex-1 px-4 py-8 sm:py-12">
       <Link href={localePath(lang, "/products")} className="text-sm underline">
         {t.product.back}
       </Link>
       <article className="mt-6 grid gap-6 md:grid-cols-2 md:gap-10">
-        {/* Half of the 1120 px page from 768 px up (two columns), else full width. */}
+        {/* Half of the page (84% of the screen, 1120 to 1760 px) from 768 px up, else full width. */}
         <ProductImage
           sku={product.sku}
           alt={productImageAlt(product, lang)}
           priority
-          sizes="(min-width: 1120px) 540px, (min-width: 768px) 50vw, 100vw"
+          sizes="(min-width: 2100px) 880px, (min-width: 1334px) 42vw, (min-width: 1120px) 540px, (min-width: 768px) 50vw, 100vw"
           placeholder={t.product.photoPlaceholder}
         />
         <div className="flex flex-col gap-4">

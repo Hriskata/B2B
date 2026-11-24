@@ -21,7 +21,7 @@ const STATUS_LABEL = {
 
 export default function AdminCustomersPage() {
   return (
-    <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-[var(--page-max)] flex-1 px-4 py-8">
       <h1 className="mb-6">Клиенти и фирми</h1>
       <Suspense>
         <Content />

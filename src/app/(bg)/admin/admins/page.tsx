@@ -21,7 +21,7 @@ const KIND_LABEL = {
 
 export default function AdminAdminsPage() {
   return (
-    <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-[var(--page-max)] flex-1 px-4 py-8">
       <h1 className="mb-6">Администратори</h1>
       <Suspense>
         <Content />

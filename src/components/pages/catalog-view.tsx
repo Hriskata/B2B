@@ -21,7 +21,7 @@ export function CatalogView({
 }) {
   const t = getDict(lang).catalog;
   return (
-    <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-8 sm:py-12">
+    <main className="mx-auto w-full max-w-[var(--page-max)] flex-1 px-4 py-8 sm:py-12">
       <section className="mb-8 max-w-2xl sm:mb-12">
         <h1>{t.title}</h1>
         <p className="mt-3 text-lg text-secondary">{t.intro}</p>

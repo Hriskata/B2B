@@ -14,7 +14,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
   return (
     <header className="border-b border-line bg-base">
       {/* Smaller gaps under 640 px, so the header fits a 320 px phone. */}
-      <nav className="relative mx-auto flex w-full max-w-[1120px] items-center justify-between gap-2 px-4 py-3 sm:gap-3 md:gap-4">
+      <nav className="relative mx-auto flex w-full max-w-[var(--page-max)] items-center justify-between gap-2 px-4 py-3 sm:gap-3 md:gap-4">
         <div className="flex items-center gap-2.5 sm:gap-4 md:gap-5">
           <Link
             href={localePath(lang, "/")}

@@ -57,7 +57,7 @@ function title(period: StatsPeriod): string {
 
 export default function AdminStatisticsPage({ searchParams }: PageProps<"/admin/statistics">) {
   return (
-    <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-[var(--page-max)] flex-1 px-4 py-8">
       <h1 className="mb-2">Статистика</h1>
       <p className="mb-6 text-sm text-secondary">
         Колко запитвания има за всеки продукт и колко бройки са поискани. Продукт се брои веднъж
