@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TrackOnMount } from "@/components/track-link";
 import { ClearInquiryList } from "./clear-list";
 
 export const metadata: Metadata = {
@@ -13,6 +14,7 @@ export default function InquirySentPage() {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:py-12">
       <ClearInquiryList />
+      <TrackOnMount event="inquiry_submitted" />
       <h1>Запитването е изпратено</h1>
       <p className="mt-4">Благодарим ви. Получихме запитването ви и ще се свържем с вас.</p>
       <p className="mt-6">

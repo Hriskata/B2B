@@ -1,7 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ProductShowcase } from "@/components/showcase/product-showcase";
+import { TrackLink } from "@/components/track-link";
 import { getDict, localePath, type Lang } from "@/i18n";
 import { listPublicProducts } from "@/lib/catalog";
 import { getEnv } from "@/lib/env";
@@ -17,26 +19,42 @@ export function HomeView({ lang }: { lang: Lang }) {
   const t = getDict(lang).home;
   return (
     <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-8 sm:py-12">
-      {/* Hero: a panel with the ember glow along its bottom edge. */}
-      <section className="panel panel-glow px-6 pb-40 pt-16 text-center sm:px-12 sm:pb-52 sm:pt-24">
-        <h1 className="t-display-xl mx-auto max-w-3xl text-primary">
-          {SITE.name}
+      {/* Hero: a panel with the ember glow along its bottom edge. The goal of
+          the page is an inquiry; a guest who follows the main button is asked
+          to register first (see /inquiry). */}
+      <section className="panel panel-glow px-6 pb-40 pt-14 text-center sm:px-12 sm:pb-52 sm:pt-20">
+        <p className="t-label text-ember-300">{SITE.name}</p>
+        <h1 className="t-display-l mx-auto mt-3 max-w-3xl text-primary">
+          {t.headline}
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-secondary">
-          {t.lead}
+          {t.subtitle}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link
+          <TrackLink href="/inquiry" place="hero" cta="inquiry" className="btn btn-primary">
+            {t.ctaInquiry}
+          </TrackLink>
+          <TrackLink
             href={localePath(lang, "/products")}
-            className="btn btn-primary"
+            place="hero"
+            cta="catalog"
+            className="btn btn-secondary"
           >
-            {t.browse}
-          </Link>
-          <Link href="/inquiry" className="btn btn-secondary">
-            {t.quote}
-          </Link>
+            {t.ctaCatalog}
+          </TrackLink>
         </div>
-        <p className="mx-auto mt-4 max-w-xl text-sm text-secondary">{t.note}</p>
+        {/* A rendering, not a photo of an installation (alt text says so). */}
+        <div className="image-tile relative z-10 mx-auto mt-10 max-w-xl p-3 sm:p-4">
+          <Image
+            src="/images/products/uds-odf-003-lc432.webp"
+            alt={t.heroAlt}
+            width={1200}
+            height={659}
+            priority
+            sizes="(min-width: 640px) 576px, 90vw"
+            className="h-auto w-full"
+          />
+        </div>
       </section>
 
       <Suspense fallback={<div className="mt-8 h-24" aria-hidden />}>
@@ -55,6 +73,30 @@ export function HomeView({ lang }: { lang: Lang }) {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="mt-16 sm:mt-24">
+        <h2 className="t-display-l mb-8 text-center text-primary">{t.howTitle}</h2>
+        <ol className="grid gap-4 sm:grid-cols-3">
+          {t.how.map(([title, text], index) => (
+            <li key={title} className="card card-pad">
+              <div className="t-price">{index + 1}</div>
+              <h3 className="mt-2 text-primary">{title}</h3>
+              <p className="mt-1 text-sm text-secondary">{text}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-8 flex flex-col items-center gap-3 text-center">
+          <TrackLink href="/inquiry" place="how-it-works" cta="inquiry" className="btn btn-primary">
+            {t.ctaInquiry}
+          </TrackLink>
+          <p className="text-sm text-secondary">
+            {t.howQuestions}{" "}
+            <Link href={localePath(lang, "/faq")} className="underline">
+              {t.faqLink}
+            </Link>
+          </p>
+        </div>
       </section>
 
       <Suspense>
@@ -100,12 +142,12 @@ export function HomeView({ lang }: { lang: Lang }) {
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-secondary">{t.ctaText}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/register" className="btn btn-primary">
-            {t.ctaRegister}
-          </Link>
-          <Link href="/login" className="btn btn-secondary">
+          <TrackLink href="/inquiry" place="final" cta="inquiry" className="btn btn-primary">
+            {t.ctaInquiry}
+          </TrackLink>
+          <TrackLink href="/login" place="final" cta="login" className="btn btn-secondary">
             {t.ctaLogin}
-          </Link>
+          </TrackLink>
         </div>
       </section>
 

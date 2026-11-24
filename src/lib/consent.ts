@@ -3,6 +3,8 @@
 // ONLY after the visitor chose "accept".
 
 export const CONSENT_COOKIE = "b2b_consent";
+// The id of the analytics <script> element: present only after consent.
+export const GA_SCRIPT_ID = "ga-script";
 // Bump when the cookie policy changes in a way that needs a new decision:
 // everyone is then asked again.
 export const CONSENT_VERSION = "v1";

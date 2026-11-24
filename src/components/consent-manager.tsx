@@ -6,6 +6,7 @@ import { getDict, localePath, type Lang } from "@/i18n";
 import {
   CONSENT_COOKIE,
   CONSENT_MAX_AGE_SECONDS,
+  GA_SCRIPT_ID,
   isAnalyticsCookieName,
   readConsentFromCookieString,
   serializeConsent,
@@ -14,7 +15,7 @@ import {
 } from "@/lib/consent";
 
 const OPEN_EVENT = "b2b:open-cookie-settings";
-const SCRIPT_ID = "ga-script";
+const SCRIPT_ID = GA_SCRIPT_ID;
 
 declare global {
   interface Window {

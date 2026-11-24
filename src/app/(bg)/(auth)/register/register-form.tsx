@@ -10,7 +10,9 @@ import {
   useTransition,
 } from "react";
 import { Field, FormMessage } from "@/components/form-parts";
+import { TrackOnMount } from "@/components/track-link";
 import { Turnstile } from "@/components/turnstile";
+import { trackEvent } from "@/lib/analytics-events";
 import { DEFAULT_COUNTRY, ruleFor, type CountryOption } from "@/lib/company-number";
 import { initialFormState, type FormState } from "@/lib/form-state";
 import { PASSWORD_RULES_TEXT } from "@/lib/password-policy";
@@ -63,7 +65,12 @@ export function RegisterForm({
   }
 
   if (state.status === "success") {
-    return <FormMessage state={state} />;
+    return (
+      <>
+        <TrackOnMount event="registration_completed" />
+        <FormMessage state={state} />
+      </>
+    );
   }
 
   const rule = ruleFor(country);
@@ -75,6 +82,7 @@ export function RegisterForm({
       const result = await checkRegisterStepOneAction(stepOneState, data);
       setStepOneState(result);
       if (result.status === "success") {
+        trackEvent("registration_started");
         setStepChanges((n) => n + 1);
         setStep(2);
       }
