@@ -62,7 +62,11 @@ describe("switchHref", () => {
     ["en", "/en", "/"],
     ["en", "/en/products", "/products"],
     ["en", "/en/series/mpo", "/series/mpo"],
-    ["bg", "/login", "/en"],
+    ["bg", "/login", "/en/login"],
+    ["bg", "/register", "/en/register"],
+    ["bg", "/inquiry/sent", "/en/inquiry/sent"],
+    ["en", "/en/login", "/login"],
+    ["en", "/en/inquiry", "/inquiry"],
     ["bg", "/admin/products", "/en"],
   ] as const)("%s %s -> %s", (lang, path, expected) => {
     expect(switchHref(lang, path)).toBe(expected);

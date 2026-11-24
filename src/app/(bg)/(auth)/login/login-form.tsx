@@ -3,13 +3,17 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Field, FormMessage, SubmitButton } from "@/components/form-parts";
+import { getFormText } from "@/i18n/forms";
+import { localePath, type Lang } from "@/i18n";
 import { initialFormState } from "@/lib/form-state";
 import { loginAction } from "./actions";
 
-export function LoginForm({ notice }: { notice?: string }) {
+export function LoginForm({ notice, lang = "bg" }: { notice?: string; lang?: Lang }) {
   const [state, action] = useActionState(loginAction, initialFormState);
+  const t = getFormText(lang);
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
+      <input type="hidden" name="lang" value={lang} />
       {notice && state.status === "idle" && (
         <p
           role="status"
@@ -21,7 +25,7 @@ export function LoginForm({ notice }: { notice?: string }) {
       <FormMessage state={state} />
       <Field
         name="email"
-        label="Имейл"
+        label={t.email}
         type="email"
         autoComplete="email"
         state={state}
@@ -29,19 +33,19 @@ export function LoginForm({ notice }: { notice?: string }) {
       />
       <Field
         name="password"
-        label="Парола"
+        label={t.password}
         type="password"
         autoComplete="current-password"
         state={state}
         maxLength={128}
       />
-      <SubmitButton>Вход</SubmitButton>
+      <SubmitButton pendingText={t.wait}>{t.login.submit}</SubmitButton>
       <p className="flex flex-col gap-1 text-sm">
-        <Link href="/forgot-password" className="underline">
-          Забравена парола
+        <Link href={localePath(lang, "/forgot-password")} className="underline">
+          {t.login.forgot}
         </Link>
-        <Link href="/register" className="underline">
-          Нямате профил? Регистрация
+        <Link href={localePath(lang, "/register")} className="underline">
+          {t.login.noAccount}
         </Link>
       </p>
     </form>

@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { emailForCustomerResetToken, resetCustomerPassword } from "@/lib/auth/customer";
+import { localizeState, readLang } from "@/i18n/forms";
+import { localePath } from "@/i18n";
 import { failure, MESSAGES, type FormState } from "@/lib/form-state";
 import { validatePassword } from "@/lib/password";
 import { getClientIp } from "@/lib/client-ip";
@@ -12,6 +14,11 @@ export async function resetPasswordAction(
   prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  const lang = readLang(formData);
+  return localizeState(lang, await resetPassword(prev, formData, lang));
+}
+
+async function resetPassword(prev: FormState, formData: FormData, lang: "bg" | "en"): Promise<FormState> {
   const token = field(formData, "token");
   const password = field(formData, "password");
   const confirm = field(formData, "confirm");
@@ -35,5 +42,5 @@ export async function resetPasswordAction(
   if (!(await resetCustomerPassword(token, password))) {
     return failure(prev, "Връзката е невалидна или е изтекла. Поискайте нова.");
   }
-  redirect("/login?notice=password-reset");
+  redirect(`${localePath(lang, "/login")}?notice=password-reset`);
 }

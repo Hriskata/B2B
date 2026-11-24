@@ -6,6 +6,7 @@ import { notifyAdminsOfPendingRegistration } from "../admin/registrations";
 import { checkCompany } from "../company-check";
 import { isRealAnswer, registryFields } from "../company-check/registry-fields";
 import { sendMail } from "../mail/send";
+import type { Lang } from "../../i18n";
 import { alreadyRegisteredMail, resetPasswordMail, verifyEmailMail } from "../mail/templates";
 import { hashPassword, verifyAgainstDummy, verifyPassword } from "../password";
 import { hit, isLimited, LIMITS, reset } from "../rate-limit";
@@ -33,6 +34,8 @@ export type RegisterInput = {
   email: string;
   password: string;
   ip: string;
+  // The language of the page the form was on: the emails follow it.
+  lang?: Lang;
 };
 
 // Status once the email is confirmed (also restored by unblocking). A
@@ -97,10 +100,10 @@ export async function registerCustomer(
       }
       const token = await createEmailToken("verify_email", "user", existing.id);
       after(() =>
-        sendMail(verifyEmailMail(input.email, token, TOKEN_TTL_SECONDS.verify_email / 3600)),
+        sendMail(verifyEmailMail(input.email, token, TOKEN_TTL_SECONDS.verify_email / 3600, input.lang)),
       );
     } else if (existing.status === "active" || existing.status === "pending_review") {
-      after(() => sendMail(alreadyRegisteredMail(input.email)));
+      after(() => sendMail(alreadyRegisteredMail(input.email, input.lang)));
     }
     // Blocked and rejected accounts get no mail (assumption, see docs/PLAN.md 2А).
     return "ok";
@@ -151,7 +154,7 @@ export async function registerCustomer(
       return createEmailToken("verify_email", "user", user.id, tx);
     });
     after(() =>
-      sendMail(verifyEmailMail(input.email, token, TOKEN_TTL_SECONDS.verify_email / 3600)),
+      sendMail(verifyEmailMail(input.email, token, TOKEN_TTL_SECONDS.verify_email / 3600, input.lang)),
     );
   } catch (error) {
     // Lost a race with a parallel registration of the same email: same outcome.
@@ -242,7 +245,7 @@ export async function loginCustomer(
 }
 
 // Always behaves the same from the outside: the caller shows one message.
-export async function requestCustomerPasswordReset(email: string, ip: string): Promise<void> {
+export async function requestCustomerPasswordReset(email: string, ip: string, lang: Lang = "bg"): Promise<void> {
   const allowed =
     (await hit(`reset:email:${email}`, LIMITS.resetRequestPerEmail)) &&
     (await hit(`reset:ip:${ip}`, LIMITS.resetRequestPerIp));
@@ -255,7 +258,7 @@ export async function requestCustomerPasswordReset(email: string, ip: string): P
 
   const token = await createEmailToken("reset_password", "user", user.id);
   await sendMail(
-    resetPasswordMail(email, token, TOKEN_TTL_SECONDS.reset_password / 60, "user"),
+    resetPasswordMail(email, token, TOKEN_TTL_SECONDS.reset_password / 60, "user", lang),
   );
 }
 

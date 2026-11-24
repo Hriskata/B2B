@@ -3,11 +3,11 @@
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/lib/form-state";
 
-export function SubmitButton({ children }: { children: React.ReactNode }) {
+export function SubmitButton({ children, pendingText = "Моля, изчакайте…" }: { children: React.ReactNode; pendingText?: string }) {
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending} className="btn btn-primary">
-      {pending ? "Моля, изчакайте…" : children}
+      {pending ? pendingText : children}
     </button>
   );
 }

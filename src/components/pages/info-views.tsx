@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PendingLegal } from "@/components/pending-legal";
-import { getDict, type Lang } from "@/i18n";
+import { getDict, localePath, type Lang } from "@/i18n";
 import { SITE } from "@/lib/site";
 
 // "About", "Contact", "FAQ" and the legal pages, in both languages. Texts
@@ -71,7 +71,7 @@ export function FaqView({ lang }: { lang: Lang }) {
       a: (
         <>
           {t.forgotBefore}
-          <Link href="/forgot-password" className="underline">
+          <Link href={localePath(lang, "/forgot-password")} className="underline">
             {t.forgotLink}
           </Link>
           {t.forgotAfter}

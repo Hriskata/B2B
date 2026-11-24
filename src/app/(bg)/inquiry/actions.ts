@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth/current";
 import { isValidSlug } from "@/lib/catalog";
+import { localizeState, readLang } from "@/i18n/forms";
+import { localePath, type Lang } from "@/i18n";
 import { failure, MESSAGES, type FormState } from "@/lib/form-state";
 import { INQUIRY_LIMITS, submitInquiry } from "@/lib/inquiries";
 import { field, firstErrors } from "@/lib/validation";
@@ -62,8 +64,13 @@ function parseItems(raw: string) {
 // is the same whatever the status of the company: the customer only learns
 // that the inquiry was sent.
 export async function submitInquiryAction(prev: FormState, formData: FormData): Promise<FormState> {
+  const lang = readLang(formData);
+  return localizeState(lang, await submit(prev, formData, lang));
+}
+
+async function submit(prev: FormState, formData: FormData, lang: Lang): Promise<FormState> {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) redirect(localePath(lang, "/login"));
 
   const raw = {
     contactName: field(formData, "contactName"),
@@ -111,5 +118,5 @@ export async function submitInquiryAction(prev: FormState, formData: FormData): 
       values,
     });
   }
-  redirect("/inquiry/sent");
+  redirect(localePath(lang, "/inquiry/sent"));
 }

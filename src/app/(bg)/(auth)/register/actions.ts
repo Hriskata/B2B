@@ -5,6 +5,7 @@ import { registerCustomer } from "@/lib/auth/customer";
 import { verifyCaptchaFromForm } from "@/lib/captcha";
 import { getClientIp } from "@/lib/client-ip";
 import { isCountryCode, parseCompanyNumber } from "@/lib/company-number";
+import { localizeState, readLang } from "@/i18n/forms";
 import { failure, MESSAGES, success, type FormState } from "@/lib/form-state";
 import { validatePassword } from "@/lib/password";
 import {
@@ -51,6 +52,10 @@ export async function checkRegisterStepOneAction(
   prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  return localizeState(readLang(formData), await stepOne(prev, formData));
+}
+
+async function stepOne(prev: FormState, formData: FormData): Promise<FormState> {
   const raw = readStepOne(formData);
   // Only non-secret values go back into the form.
   const values = { fullName: raw.fullName, email: raw.email };
@@ -62,6 +67,11 @@ export async function checkRegisterStepOneAction(
 }
 
 export async function registerAction(prev: FormState, formData: FormData): Promise<FormState> {
+  const lang = readLang(formData);
+  return localizeState(lang, await register(prev, formData, lang));
+}
+
+async function register(prev: FormState, formData: FormData, lang: "bg" | "en"): Promise<FormState> {
   const stepOne = readStepOne(formData);
   const country = field(formData, "country");
   const companyName = field(formData, "companyName");
@@ -82,7 +92,7 @@ export async function registerAction(prev: FormState, formData: FormData): Promi
   if (!isCountryCode(country)) {
     fieldErrors.country = "Изберете държава.";
   } else {
-    const number = parseCompanyNumber(country, companyNumber);
+    const number = parseCompanyNumber(country, companyNumber, lang);
     if (number.ok) storedNumber = number.value;
     else fieldErrors.companyNumber = number.message;
   }
@@ -103,6 +113,7 @@ export async function registerAction(prev: FormState, formData: FormData): Promi
     companyName: name.data,
     companyNumber: storedNumber,
     ip,
+    lang,
   });
   if (result === "rate_limited") {
     return failure(prev, MESSAGES.rateLimited, { values });

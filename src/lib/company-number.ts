@@ -100,6 +100,39 @@ const EU_VAT: Record<string, EuRule & { prefix: string }> = {
   SK: { prefix: "SK", pattern: /^\d{10}$/, hint: "SK и 10 цифри" },
 };
 
+// English hints for the EU VAT rules above, by country code (the same facts
+// as the Bulgarian hints; a test checks that no country is missing).
+export const EU_VAT_HINT_EN: Record<string, string> = {
+  AT: "ATU and 8 digits",
+  BE: "BE and 10 digits, starting with 0 or 1",
+  CY: "CY, 8 digits and a letter",
+  CZ: "CZ and 8, 9 or 10 digits",
+  DE: "DE and 9 digits",
+  DK: "DK and 8 digits",
+  EE: "EE and 9 digits",
+  GR: "EL and 9 digits",
+  ES: "ES and 9 characters; the first and the last may be letters, but not both digits",
+  FI: "FI and 8 digits",
+  FR: "FR, 2 letters or digits and 9 digits",
+  HR: "HR and 11 digits",
+  HU: "HU and 8 digits",
+  IE: "IE and 8 or 9 characters",
+  IT: "IT and 11 digits",
+  LT: "LT and 9 or 12 digits",
+  LU: "LU and 8 digits",
+  LV: "LV and 11 digits",
+  MT: "MT and 8 digits",
+  NL: "NL and 12 characters, the 10th is B (for example NL123456789B01)",
+  PL: "PL and 10 digits",
+  PT: "PT and 9 digits",
+  RO: "RO and 2 to 10 digits",
+  SE: "SE and 12 digits",
+  SI: "SI and 8 digits",
+  SK: "SK and 10 digits",
+};
+
+export type NumberLang = "bg" | "en";
+
 export type NumberKind = "eik" | "vat" | "ein" | "registration";
 
 export type CompanyNumberRule = {
@@ -109,17 +142,22 @@ export type CompanyNumberRule = {
   maxLength: number;
 };
 
-export function ruleFor(country: string): CompanyNumberRule {
+export function ruleFor(country: string, lang: NumberLang = "bg"): CompanyNumberRule {
+  const en = lang === "en";
   if (country === "BG") {
     // Room for separators and a BG prefix; the server checks the real length.
-    return { kind: "eik", label: "ЕИК", hint: "9 или 13 цифри.", maxLength: 24 };
+    return en
+      ? { kind: "eik", label: "EIK (Bulgarian company number)", hint: "9 or 13 digits.", maxLength: 24 }
+      : { kind: "eik", label: "ЕИК", hint: "9 или 13 цифри.", maxLength: 24 };
   }
   const eu = EU_VAT[country];
   if (eu) {
     return {
       kind: "vat",
-      label: "ДДС номер",
-      hint: `${eu.hint}. Кодът на държавата (${eu.prefix}) може да не се въвежда.`,
+      label: en ? "VAT number" : "ДДС номер",
+      hint: en
+        ? `${EU_VAT_HINT_EN[country]}. The country code (${eu.prefix}) may be left out.`
+        : `${eu.hint}. Кодът на държавата (${eu.prefix}) може да не се въвежда.`,
       maxLength: 30,
     };
   }
@@ -127,14 +165,16 @@ export function ruleFor(country: string): CompanyNumberRule {
     return {
       kind: "ein",
       label: "EIN (Employer Identification Number)",
-      hint: "9 цифри във формат XX-XXXXXXX.",
+      hint: en ? "9 digits in the format XX-XXXXXXX." : "9 цифри във формат XX-XXXXXXX.",
       maxLength: 14,
     };
   }
   return {
     kind: "registration",
-    label: "Регистрационен номер на фирмата",
-    hint: "Номерът от търговския регистър на вашата държава: от 2 до 30 букви (латиница) и цифри.",
+    label: en ? "Company registration number" : "Регистрационен номер на фирмата",
+    hint: en
+      ? "The number from your country's company register: 2 to 30 letters (Latin) and digits."
+      : "Номерът от търговския регистър на вашата държава: от 2 до 30 букви (латиница) и цифри.",
     maxLength: 40,
   };
 }
@@ -164,11 +204,12 @@ function matchWithOptionalPrefix(
 // - EU: the full VAT number with its prefix (for example DE123456789);
 // - US: the nine EIN digits;
 // - other countries: letters and digits only, upper case.
-export function parseCompanyNumber(country: string, input: string): ParseResult {
+export function parseCompanyNumber(country: string, input: string, lang: NumberLang = "bg"): ParseResult {
   const value = compact(input);
-  const rule = ruleFor(country);
-  const wrong = { ok: false as const, message: `Невалиден формат. ${rule.hint}` };
-  if (value.length === 0) return { ok: false, message: `Въведете ${rule.label}.` };
+  const rule = ruleFor(country, lang);
+  const en = lang === "en";
+  const wrong = { ok: false as const, message: en ? `Invalid format. ${rule.hint}` : `Невалиден формат. ${rule.hint}` };
+  if (value.length === 0) return { ok: false, message: en ? `Enter the ${rule.label}.` : `Въведете ${rule.label}.` };
 
   switch (rule.kind) {
     case "eik": {

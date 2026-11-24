@@ -31,7 +31,7 @@ export function HomeView({ lang }: { lang: Lang }) {
           {t.subtitle}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <TrackLink href="/inquiry" place="hero" cta="inquiry" className="btn btn-primary">
+          <TrackLink href={localePath(lang, "/inquiry")} place="hero" cta="inquiry" className="btn btn-primary">
             {t.ctaInquiry}
           </TrackLink>
           <TrackLink
@@ -88,7 +88,7 @@ export function HomeView({ lang }: { lang: Lang }) {
           ))}
         </ol>
         <div className="mt-8 flex flex-col items-center gap-3 text-center">
-          <TrackLink href="/inquiry" place="how-it-works" cta="inquiry" className="btn btn-primary">
+          <TrackLink href={localePath(lang, "/inquiry")} place="how-it-works" cta="inquiry" className="btn btn-primary">
             {t.ctaInquiry}
           </TrackLink>
           <p className="text-sm text-secondary">
@@ -143,10 +143,10 @@ export function HomeView({ lang }: { lang: Lang }) {
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-secondary">{t.ctaText}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <TrackLink href="/inquiry" place="final" cta="inquiry" className="btn btn-primary">
+          <TrackLink href={localePath(lang, "/inquiry")} place="final" cta="inquiry" className="btn btn-primary">
             {t.ctaInquiry}
           </TrackLink>
-          <TrackLink href="/login" place="final" cta="login" className="btn btn-secondary">
+          <TrackLink href={localePath(lang, "/login")} place="final" cta="login" className="btn btn-secondary">
             {t.ctaLogin}
           </TrackLink>
         </div>

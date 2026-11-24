@@ -359,3 +359,43 @@ describeDb("sending an inquiry", () => {
     expect(await inquiryRows()).toHaveLength(10);
   });
 });
+
+describeDb("English inquiry", () => {
+  const CYRILLIC = /[Ѐ-ӿ]/;
+
+  it("a guest is sent to the English login; a Bulgarian guest to the Bulgarian one", async () => {
+    cookieJar.clear();
+    expect(await send(form({ lang: "en" }))).toBe("/en/login");
+    cookieJar.clear();
+    expect(await send(form())).toBe("/login");
+  });
+
+  it("answers in English and redirects to the English confirmation page", async () => {
+    await createProduct({ slug: "produkt-1" });
+    await loginCustomer();
+    expect(await send(form({ lang: "en", contactName: "John Smith", phone: "+49 30 1234567" }))).toBe("/en/inquiry/sent");
+    expect(await inquiryRows()).toHaveLength(1);
+  });
+
+  it("refusals are in English", async () => {
+    await createProduct({ slug: "produkt-1" });
+    await loginCustomer();
+    const run = async (data: FormData) => {
+      let state;
+      await redirectedTo(async () => {
+        state = await submitInquiryAction(initialFormState, data);
+      });
+      return state as unknown as Awaited<ReturnType<typeof submitInquiryAction>>;
+    };
+    const en = { lang: "en", contactName: "John Smith" };
+    const noItems = await run(form(en, []));
+    expect(CYRILLIC.test(JSON.stringify(noItems))).toBe(false);
+    expect(noItems.fieldErrors?.items).toMatch(/^Add at least one product/);
+
+    const noPhone = await run(form({ ...en, phone: "abc" }));
+    expect(CYRILLIC.test(JSON.stringify(noPhone))).toBe(false);
+
+    const gone = await run(form(en, [{ slug: "not-in-catalog", quantity: 1 }]));
+    expect(CYRILLIC.test(JSON.stringify(gone))).toBe(false);
+  });
+});

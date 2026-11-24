@@ -1,5 +1,7 @@
 import "server-only";
 import { getEnv } from "../env";
+import type { Lang } from "../../i18n";
+import { localePath } from "../../i18n";
 import { choiceText } from "../product-options";
 import type { Mail } from "./send";
 
@@ -10,7 +12,22 @@ function link(path: string, token: string): string {
   return `${getEnv().APP_URL.replace(/\/$/, "")}${path}?token=${encodeURIComponent(token)}`;
 }
 
-export function verifyEmailMail(to: string, token: string, hours: number): Mail {
+export function verifyEmailMail(to: string, token: string, hours: number, lang: Lang = "bg"): Mail {
+  if (lang === "en") {
+    return {
+      to,
+      subject: "Confirm your email address",
+      text: [
+        "Hello,",
+        "",
+        "We received a registration request with this email address. To complete it, open the link:",
+        link(localePath("en", "/verify-email"), token),
+        "",
+        `The link is valid for ${hours} hours and can be used only once.`,
+        "If you did not make this request, simply ignore this message.",
+      ].join("\n"),
+    };
+  }
   return {
     to,
     subject: "Потвърдете имейл адреса си",
@@ -26,7 +43,21 @@ export function verifyEmailMail(to: string, token: string, hours: number): Mail 
   };
 }
 
-export function alreadyRegisteredMail(to: string): Mail {
+export function alreadyRegisteredMail(to: string, lang: Lang = "bg"): Mail {
+  if (lang === "en") {
+    return {
+      to,
+      subject: "A registration attempt with your email",
+      text: [
+        "Hello,",
+        "",
+        "Someone tried to register with this email address, but there is already an account for it.",
+        `You can log in at ${getEnv().APP_URL.replace(/\/$/, "")}/en/login or reset your password from the login page.`,
+        "",
+        "If it was not you, you do not need to do anything.",
+      ].join("\n"),
+    };
+  }
   return {
     to,
     subject: "Опит за регистрация с вашия имейл",
@@ -46,7 +77,23 @@ export function resetPasswordMail(
   token: string,
   minutes: number,
   area: "user" | "admin",
+  lang: Lang = "bg",
 ): Mail {
+  if (lang === "en" && area === "user") {
+    return {
+      to,
+      subject: "Reset your password",
+      text: [
+        "Hello,",
+        "",
+        "We received a request for a new password. To set one, open the link:",
+        link(localePath("en", "/reset-password"), token),
+        "",
+        `The link is valid for ${minutes} minutes and can be used only once.`,
+        "If you did not make this request, ignore this message: your password stays unchanged.",
+      ].join("\n"),
+    };
+  }
   return {
     to,
     subject: "Възстановяване на парола",

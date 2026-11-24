@@ -84,11 +84,11 @@ async function AuthLinks({ lang }: { lang: Lang }) {
   if (!user) {
     return (
       <div className="flex items-center gap-2 text-sm">
-        <Link href="/login" className="btn btn-secondary whitespace-nowrap">
+        <Link href={localePath(lang, "/login")} className="btn btn-secondary whitespace-nowrap">
           {t.login}
         </Link>
         <Link
-          href="/register"
+          href={localePath(lang, "/register")}
           className="btn btn-primary hidden sm:inline-flex"
         >
           {t.register}
@@ -98,6 +98,7 @@ async function AuthLinks({ lang }: { lang: Lang }) {
   }
   return (
     <form action={logoutAction} className="flex min-w-0 items-center gap-3 text-sm">
+      <input type="hidden" name="lang" value={lang} />
       <span className="hidden max-w-[14rem] truncate sm:inline" title={user.companyName}>
         {user.email}
       </span>
