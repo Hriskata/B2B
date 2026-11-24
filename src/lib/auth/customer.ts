@@ -257,8 +257,9 @@ export async function requestCustomerPasswordReset(email: string, ip: string, la
   if (!user || (user.status !== "active" && user.status !== "pending_review")) return;
 
   const token = await createEmailToken("reset_password", "user", user.id);
-  await sendMail(
-    resetPasswordMail(email, token, TOKEN_TTL_SECONDS.reset_password / 60, "user", lang),
+  // After the answer, so a known email does not take longer than an unknown one.
+  after(() =>
+    sendMail(resetPasswordMail(email, token, TOKEN_TTL_SECONDS.reset_password / 60, "user", lang)),
   );
 }
 

@@ -198,7 +198,7 @@ export function RegisterForm({
           state={state}
           maxLength={rule.maxLength}
         />
-        {step === 2 && <Turnstile siteKey={siteKey} resetKey={state.nonce} />}
+        {step === 2 && <Turnstile siteKey={siteKey} resetKey={state.nonce} lang={lang} />}
         <div className="flex flex-wrap gap-3">
           <button
             type="button"

@@ -7,8 +7,8 @@ import { SERIES_KEYS } from "@/lib/series";
 import { CatalogMenu } from "./catalog-menu";
 import { LanguageSwitch } from "./language-switch";
 
-// Sign-in, registration and the forms behind them exist only in Bulgarian for
-// now, so those links are not prefixed with /en.
+// Sign-in and registration exist in both languages: their links follow the page
+// language (localePath).
 export function SiteHeader({ lang }: { lang: Lang }) {
   const t = getDict(lang).header;
   return (

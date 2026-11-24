@@ -137,3 +137,35 @@ describeDb("English password reset", () => {
     expect(state.fieldErrors?.email).toBe("Invalid email address.");
   });
 });
+
+describeDb("English answers do not reveal whether an email has an account", () => {
+  const same = (a: { nonce?: number }, b: { nonce?: number }) => {
+    const x = { ...a, nonce: undefined };
+    const y = { ...b, nonce: undefined };
+    expect(x).toEqual(y);
+  };
+
+  it("registering a known and a new email gives the same English answer", async () => {
+    const first = await registerAction(initialFormState, registration());
+    const second = await registerAction(initialFormState, registration({ email: "second@example.com" }));
+    const again = await registerAction(initialFormState, registration());
+    same(first, second);
+    same(first, again);
+  });
+
+  it("an existing account gets the English 'already registered' email", async () => {
+    await createUser({ email: "user@example.com" });
+    await registerAction(initialFormState, registration({ email: "user@example.com" }));
+    const mail = sentMails.find((m) => m.to === "user@example.com")!;
+    expect(mail.subject).toBe("A registration attempt with your email");
+    noBulgarian(mail);
+    expect(mail.text).toContain("/en/login");
+  });
+
+  it("forgot password for a known and an unknown email gives the same English answer", async () => {
+    await createUser({ email: "user@example.com" });
+    const known = await forgotPasswordAction(initialFormState, fd({ lang: "en", email: "user@example.com", "cf-turnstile-response": "ok" }));
+    const unknown = await forgotPasswordAction(initialFormState, fd({ lang: "en", email: "nobody@example.com", "cf-turnstile-response": "ok" }));
+    same(known, unknown);
+  });
+});

@@ -41,7 +41,7 @@ export function ForgotPasswordForm({
         state={state}
         maxLength={254}
       />
-      <Turnstile siteKey={siteKey} resetKey={state.nonce} />
+      <Turnstile siteKey={siteKey} resetKey={state.nonce} lang={lang} />
       <SubmitButton pendingText={t.wait}>{t.forgot.submit}</SubmitButton>
       <p className="text-sm">
         <Link href={backHref} className="underline">

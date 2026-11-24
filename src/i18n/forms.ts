@@ -41,7 +41,6 @@ export type FormText = {
   pending: { title: string; thanks: string; body: string; home: string };
   inquiry: {
     title: string;
-    metaTitle: string;
     guestText: string;
     register: string;
     login: string;
@@ -57,7 +56,6 @@ export type FormText = {
     message: string;
     messageHint: string;
     submit: string;
-    quantity: (name: string) => string;
     quantityLabel: string;
     remove: string;
     removeLabel: (name: string) => string;
@@ -119,7 +117,6 @@ const bg: FormText = {
   },
   inquiry: {
     title: "Запитване",
-    metaTitle: "Запитване",
     guestText:
       "Запитването се изпраща от регистрирана фирма. Регистрирайте фирмата си, а после изберете продукти и изпратете запитване. Ако вече имате профил, влезте.",
     register: "Регистрирайте фирмата си",
@@ -136,7 +133,6 @@ const bg: FormText = {
     message: "Съобщение (по желание)",
     messageHint: "Например срок или друга информация за поръчката.",
     submit: "Изпрати запитването",
-    quantity: () => "Бройки",
     quantityLabel: "Бройки",
     remove: "Махни",
     removeLabel: (name) => `Махни ${name}`,
@@ -202,7 +198,6 @@ const en: FormText = {
   },
   inquiry: {
     title: "Inquiry",
-    metaTitle: "Inquiry",
     guestText:
       "An inquiry is sent by a registered company. Register your company, then choose products and send an inquiry. If you already have an account, log in.",
     register: "Register your company",
@@ -219,7 +214,6 @@ const en: FormText = {
     message: "Message (optional)",
     messageHint: "For example a deadline or other information about the order.",
     submit: "Send the inquiry",
-    quantity: () => "Units",
     quantityLabel: "Units",
     remove: "Remove",
     removeLabel: (name) => `Remove ${name}`,
@@ -292,15 +286,18 @@ const EN_MESSAGES: Record<string, string> = {
     "One of the products is no longer available. Remove it from the list and try again.",
 };
 
-// Messages that carry a number (the number is kept as the server wrote it).
+// "100 000" (Bulgarian grouping) as English readers write it: "100,000".
+const enNumber = (n: string) => n.replace(/[\s\u00a0\u202f]+/g, ",");
+
+// Messages that carry a number.
 const EN_PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [
     /^Добавете поне един продукт, с количество от 1 до (.+) бройки\.$/,
-    (m) => `Add at least one product, with a quantity from 1 to ${m[1]} units.`,
+    (m) => `Add at least one product, with a quantity from 1 to ${enNumber(m[1])} units.`,
   ],
   [
     /^Един продукт с едни и същи настройки може да е до (.+) бройки общо\.$/,
-    (m) => `One product with the same settings can be up to ${m[1]} units in total.`,
+    (m) => `One product with the same settings can be up to ${enNumber(m[1])} units in total.`,
   ],
 ];
 

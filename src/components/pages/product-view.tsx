@@ -77,7 +77,7 @@ export async function ProductView({
           </p>
           <ProductSpecs product={product} lang={lang} />
           <p className="text-sm text-secondary">{t.product.inquiryNote}</p>
-          {/* Adds the model to the inquiry list on /inquiry (Bulgarian only for now). */}
+          {/* Adds the model to the inquiry list on /inquiry (in the page language). */}
           <Link
             href={localePath(lang, `/inquiry?product=${encodeURIComponent(product.slug)}`)}
             className="btn btn-primary w-fit"

@@ -25,9 +25,11 @@ declare global {
 export function Turnstile({
   siteKey,
   resetKey,
+  lang = "bg",
 }: {
   siteKey: string;
   resetKey: number;
+  lang?: "bg" | "en";
 }) {
   const container = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | undefined>(undefined);
@@ -37,7 +39,7 @@ export function Turnstile({
       if (container.current && window.turnstile && !widgetId.current) {
         widgetId.current = window.turnstile.render(container.current, {
           sitekey: siteKey,
-          language: "bg",
+          language: lang,
         });
       }
     }
@@ -59,7 +61,7 @@ export function Turnstile({
         widgetId.current = undefined;
       }
     };
-  }, [siteKey]);
+  }, [siteKey, lang]);
 
   useEffect(() => {
     if (widgetId.current && window.turnstile)

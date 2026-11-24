@@ -13,8 +13,7 @@ import { SITE } from "@/lib/site";
 
 // Draft copy: every number comes from the catalog data (see Numbers), and the
 // wording is a proposal for the owner to approve. Nothing here shows a price.
-// Sign-in and registration exist only in Bulgarian for now, so those links
-// are not prefixed with /en.
+// The inquiry, sign-in and registration links follow the page language.
 export function HomeView({ lang }: { lang: Lang }) {
   const t = getDict(lang).home;
   return (

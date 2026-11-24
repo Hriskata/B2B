@@ -59,7 +59,7 @@ export function FaqView({ lang }: { lang: Lang }) {
   const pending = (
     <span className="font-medium text-ember-300">{t.pending}</span>
   );
-  // Sign-in related pages exist only in Bulgarian for now.
+  // Sign-in related pages exist in both languages.
   const questions: { q: string; a: React.ReactNode }[] = [
     { q: t.items.who[0], a: t.items.who[1] },
     { q: t.items.prices[0], a: t.items.prices[1] },

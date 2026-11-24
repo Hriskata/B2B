@@ -44,7 +44,7 @@ describe("translateMessage", () => {
 
   it("translates messages that carry a number", () => {
     const text = translateMessage("en", "Добавете поне един продукт, с количество от 1 до 100 000 бройки.");
-    expect(text).toBe("Add at least one product, with a quantity from 1 to 100 000 units.");
+    expect(text).toBe("Add at least one product, with a quantity from 1 to 100,000 units.");
   });
 
   it("leaves Bulgarian as it is", () => {
@@ -79,5 +79,50 @@ describe("company number in English", () => {
     if (!bad.ok) expect(bad.message).toMatch(/^Invalid format\. DE and 9 digits/);
     expect(parseCompanyNumber("DE", "DE123456789", "en")).toEqual({ ok: true, value: "DE123456789" });
     expect(parseCompanyNumber("BG", "123456789", "en")).toEqual({ ok: true, value: "123456789" });
+  });
+});
+
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+// A Bulgarian text written in the server code of these forms must have an
+// English version, so changing a draft text cannot silently leave the English
+// page in Bulgarian.
+describe("every server message of the forms is translated", () => {
+  const FILES = [
+    "src/app/(bg)/(auth)/login/actions.ts",
+    "src/app/(bg)/(auth)/register/actions.ts",
+    "src/app/(bg)/(auth)/forgot-password/actions.ts",
+    "src/app/(bg)/(auth)/reset-password/actions.ts",
+    "src/app/(bg)/(auth)/verify-email/actions.ts",
+    "src/app/(bg)/inquiry/actions.ts",
+    "src/lib/validation.ts",
+    "src/lib/password-policy.ts",
+    "src/lib/form-state.ts",
+  ];
+  const LITERAL = /(["'`])((?:(?!\1)[^\\n]|\.)*[\u0400-\u04FF](?:(?!\1)[^\\n]|\.)*)\1/g;
+
+  for (const file of FILES) {
+    it(file, () => {
+      const code = readFileSync(path.join(process.cwd(), file), "utf8")
+        .split("\n")
+        .filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l))
+        .join("\n")
+        // An inserted value (`${...}`) is taken as the digit 1.
+        .replace(/\$\{[^}]*\}/g, "1");
+      const literals = [...code.matchAll(LITERAL)].map((m) => m[2]);
+      for (const text of literals) {
+        const en = translateMessage("en", text);
+        expect(CYRILLIC.test(en), `no English text for: ${text}`).toBe(false);
+      }
+    });
+  }
+});
+
+describe("EU hints", () => {
+  it("no English hint is missing", () => {
+    for (const code of COUNTRY_CODES) {
+      expect(ruleFor(code, "en").hint).not.toMatch(/undefined/);
+    }
   });
 });

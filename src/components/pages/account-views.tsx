@@ -35,7 +35,8 @@ export function LoginView({ lang, searchParams }: { lang: Lang; searchParams: Se
 
 async function LoginBody({ lang, searchParams }: { lang: Lang; searchParams: SearchParams }) {
   const { notice } = await searchParams;
-  const text = typeof notice === "string" ? getFormText(lang).login.notices[notice] : undefined;
+  const notices = getFormText(lang).login.notices;
+  const text = typeof notice === "string" && Object.hasOwn(notices, notice) ? notices[notice] : undefined;
   return <LoginForm notice={text} lang={lang} />;
 }
 
