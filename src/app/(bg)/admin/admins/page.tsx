@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { listAdmins } from "@/lib/admin/admins";
 import { requireAdmin } from "@/lib/auth/current";
-import { can } from "@/lib/permissions";
+import { can, canManageAccess } from "@/lib/permissions";
 import { AddAdminForm } from "./add-admin-form";
 import { resendAdminInviteAction, setAdminKindAction } from "../manage-actions";
 import { ResetTwoFactorForm } from "./reset-form";
@@ -38,6 +38,8 @@ async function Content() {
   const admins = await listAdmins();
   const canReset = can(me.role, "reset_admin_2fa");
   const canManage = can(me.role, "manage_admins");
+  // Owners only: the type decides who may use the access page.
+  const canSetKind = canManageAccess(me);
   return (
     <div className="flex flex-col gap-8">
       {can(me.role, "manage_admins") && (
@@ -45,7 +47,7 @@ async function Content() {
           <h2 id="add-admin" className="mb-3">
             Добавяне на администратор
           </h2>
-          <AddAdminForm />
+          <AddAdminForm canAddOwner={canSetKind} />
         </section>
       )}
       <section aria-labelledby="admin-list">
@@ -78,7 +80,7 @@ async function Content() {
                   </button>
                 </form>
               )}
-              {canManage && (
+              {canSetKind && a.id !== me.id && (
                 <form action={setAdminKindAction} className="mt-2 text-sm">
                   <input type="hidden" name="adminId" value={a.id} />
                   <input type="hidden" name="kind" value={a.kind === "owner" ? "support" : "owner"} />

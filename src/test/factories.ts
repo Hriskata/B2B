@@ -72,6 +72,7 @@ export async function createAdmin(
     email: string;
     password: string;
     role: "viewer" | "editor";
+    kind: "support" | "owner";
     status: "active" | "blocked";
     withTotp: boolean;
     passwordMustChange: boolean;
@@ -87,6 +88,7 @@ export async function createAdmin(
       email: overrides.email ?? "admin@firma.bg",
       passwordHash: await hashPassword(overrides.password ?? PASSWORD),
       role: overrides.role ?? "editor",
+      kind: overrides.kind ?? "support",
       status: overrides.status ?? "active",
       totpSecretEnc: withTotp ? encryptSecret(secret) : null,
       totpEnabledAt: withTotp ? new Date() : null,

@@ -15,5 +15,5 @@ export async function AdminSidebar() {
   // An admin who still has the default password can reach only the password
   // change page, so the menu would only lead to redirects.
   if (admin.mustChangePassword) return null;
-  return <AdminMenu email={admin.email} role={ROLE_LABEL[admin.role]} />;
+  return <AdminMenu email={admin.email} role={ROLE_LABEL[admin.role]} isOwner={admin.kind === "owner"} />;
 }

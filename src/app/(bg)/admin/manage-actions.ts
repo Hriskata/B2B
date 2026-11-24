@@ -4,12 +4,19 @@ import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createAdminAccount, resendAdminInvite, resetAdminTwoFactor, setAdminKind } from "@/lib/admin/admins";
+import {
+  changeAdminAccess,
+  createAdminAccount,
+  resendAdminInvite,
+  resetAdminTwoFactor,
+  setAdminKind,
+} from "@/lib/admin/admins";
 import { decideInquiry } from "@/lib/admin/inquiries";
 import { setCompanyBlocked, setUserBlocked } from "@/lib/admin/accounts";
 import { REVIEW_NOTICE_COOKIE, reviewRegistration } from "@/lib/admin/registrations";
 import { createProduct, updateProduct } from "@/lib/admin/products";
-import { authorize } from "@/lib/auth/current";
+import { authorize, authorizeOwner } from "@/lib/auth/current";
+import { canManageAccess } from "@/lib/permissions";
 import { isValidSlug } from "@/lib/catalog";
 import { getEnv } from "@/lib/env";
 import { failure, MESSAGES, success, type FormState } from "@/lib/form-state";
@@ -237,6 +244,9 @@ export async function createAdminAction(prev: FormState, formData: FormData): Pr
   if (!email.success || (role !== "viewer" && role !== "editor") || (kind !== "support" && kind !== "owner")) {
     return failure(prev, MESSAGES.invalidInput, { fieldErrors, values });
   }
+  // Only an owner makes owners: otherwise a support admin could invite an
+  // owner account of their own and open the access page through it.
+  if (kind === "owner" && !canManageAccess(auth.admin)) return failure(prev, NO_PERMISSION, { values });
 
   const result = await createAdminAccount(
     { id: auth.admin.id, email: auth.admin.email },
@@ -274,13 +284,37 @@ export async function resendAdminInviteAction(formData: FormData): Promise<void>
   refresh();
 }
 
-// Support or owner: only who gets the inquiry emails changes.
+// Support or owner: who gets the inquiry emails and who may use the access
+// page. Owners only, so nobody can promote themselves.
 export async function setAdminKindAction(formData: FormData): Promise<void> {
-  const auth = await authorize("manage_admins");
+  const auth = await authorizeOwner();
   if (!auth.ok) return;
   const kind = field(formData, "kind");
   if (kind !== "support" && kind !== "owner") return;
+  // Not your own type: a sole owner must not remove their own access page.
+  if (field(formData, "adminId") === auth.admin.id) return;
   await setAdminKind({ id: auth.admin.id, email: auth.admin.email }, field(formData, "adminId"), kind);
+  refresh();
+}
+
+// The access page (owners only, see canManageAccess): another admin's role.
+export async function setAdminRoleAction(formData: FormData): Promise<void> {
+  const auth = await authorizeOwner();
+  if (!auth.ok) return;
+  const role = field(formData, "role");
+  if (role !== "viewer" && role !== "editor") return;
+  await changeAdminAccess({ id: auth.admin.id, email: auth.admin.email }, field(formData, "adminId"), { role });
+  refresh();
+}
+
+// The access page: stop or restore another admin's access. The form asks for
+// a second confirmation before "blocked" is sent.
+export async function setAdminAccessAction(formData: FormData): Promise<void> {
+  const auth = await authorizeOwner();
+  if (!auth.ok) return;
+  const status = field(formData, "status");
+  if (status !== "active" && status !== "blocked") return;
+  await changeAdminAccess({ id: auth.admin.id, email: auth.admin.email }, field(formData, "adminId"), { status });
   refresh();
 }
 

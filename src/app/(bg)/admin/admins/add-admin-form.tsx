@@ -8,7 +8,7 @@ import { createAdminAction } from "../manage-actions";
 // Adds an admin who gets an emailed invite link. The server action checks the
 // "manage_admins" permission on its own; this form is only shown to roles
 // that hold it.
-export function AddAdminForm() {
+export function AddAdminForm({ canAddOwner }: { canAddOwner: boolean }) {
   const [state, action] = useActionState(createAdminAction, initialFormState);
   return (
     <form action={action} className="flex max-w-md flex-col gap-4" noValidate>
@@ -54,10 +54,11 @@ export function AddAdminForm() {
           className="input"
         >
           <option value="support">Поддръжка на сайта</option>
-          <option value="owner">Собственик</option>
+          {canAddOwner && <option value="owner">Собственик</option>}
         </select>
         <p id="f-kind-hint" className="text-sm text-secondary">
-          Двата типа имат еднакви права. Само собствениците получават имейл при ново запитване.
+          Само собствениците получават имейл при ново запитване и виждат страницата „Права на достъп“.{" "}
+          {canAddOwner ? "" : "Нов собственик може да добави само собственик."}
         </p>
         {state.fieldErrors?.kind && (
           <p role="alert" className="text-sm text-ember-300">

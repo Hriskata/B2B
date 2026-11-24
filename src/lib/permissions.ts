@@ -2,12 +2,15 @@
 // admin action and page; the UI only hides buttons as a convenience.
 //
 // Two roles, as decided: "viewer" (view only) and "editor" (view + edit).
-// The admin kind (support / owner, decided 13.11.2026) gives no rights: only
-// owners get the inquiry emails.
+// The admin kind (support / owner, decided 13.11.2026) gives no editing
+// rights; owners get the inquiry emails. Since 24.11.2026 it also decides who
+// may see and use the "Access" page, where the rights of the other admins are
+// changed (canManageAccess below): owners only.
 // Who may approve registrations and reset another admin's 2FA is an
 // assumption of the plan (editor only).
 
 export type AdminRole = "viewer" | "editor";
+export type AdminKind = "support" | "owner";
 
 export type Permission =
   | "view" // see products, customers, admins and the journal
@@ -33,4 +36,12 @@ const GRANTS: Record<AdminRole, readonly Permission[]> = {
 
 export function can(role: AdminRole, permission: Permission): boolean {
   return GRANTS[role]?.includes(permission) ?? false;
+}
+
+// Changing the rights of other admins (role, access) and making someone an
+// owner: an owner who may also manage admins (role "editor"). A view-only
+// owner can see the page but cannot change anything, and a "support" admin
+// cannot make themselves an owner. Checked on the server in every action.
+export function canManageAccess(admin: { role: AdminRole; kind: AdminKind }): boolean {
+  return admin.kind === "owner" && can(admin.role, "manage_admins");
 }

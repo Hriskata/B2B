@@ -13,8 +13,8 @@ import { decideInquiryAction, setAdminKindAction } from "./manage-actions";
 
 const describeDb = describe.skipIf(!process.env.TEST_DATABASE_URL);
 
-async function loginAdminAs(email: string, role: "viewer" | "editor") {
-  const made = await createAdmin({ email, role });
+async function loginAdminAs(email: string, role: "viewer" | "editor", kind: "support" | "owner" = "support") {
+  const made = await createAdmin({ email, role, kind });
   cookieJar.clear();
   await redirectedTo(() => adminLoginAction(initialFormState, fd({ email, password: PASSWORD })));
   await redirectedTo(async () => adminVerifyAction(initialFormState, fd({ code: await codeFor(made.secret) })));
@@ -92,14 +92,19 @@ describeDb("deciding on an inquiry of an inactive company", () => {
 });
 
 describeDb("admin kind: support or owner", () => {
-  it("only an editor changes it; the journal records it; rights stay the same", async () => {
+  it("only an owner who may edit changes it; the journal records it; rights stay the same", async () => {
     const { admin: target } = await createAdmin({ email: "target@firma.bg", role: "viewer" });
 
     await loginAdminAs("viewer@firma.bg", "viewer");
     await setAdminKindAction(fd({ adminId: target.id, kind: "owner" }));
     expect((await getDb().select().from(tables.admins).where(eq(tables.admins.id, target.id)))[0].kind).toBe("support");
 
+    // A support editor cannot make anyone an owner.
     await loginAdminAs("editor@firma.bg", "editor");
+    await setAdminKindAction(fd({ adminId: target.id, kind: "owner" }));
+    expect((await getDb().select().from(tables.admins).where(eq(tables.admins.id, target.id)))[0].kind).toBe("support");
+
+    await loginAdminAs("owner@firma.bg", "editor", "owner");
     await setAdminKindAction(fd({ adminId: target.id, kind: "owner" }));
     const [row] = await getDb().select().from(tables.admins).where(eq(tables.admins.id, target.id));
     expect(row).toMatchObject({ kind: "owner", role: "viewer" });

@@ -17,6 +17,7 @@ import { sendMail } from "../mail/send";
 import { adminInviteMail, twoFactorResetMail } from "../mail/templates";
 import { hashPassword, validatePassword, verifyPassword } from "../password";
 import { hit, isLimited, LIMITS, reset } from "../rate-limit";
+import type { AdminKind, AdminRole } from "../permissions";
 
 // A new admin from the portal gets an emailed one-time link to set their own
 // password (decided 11.11.2026; the temporary password is gone). Until then
@@ -40,7 +41,7 @@ export async function listAdmins() {
     .orderBy(asc(tables.admins.email));
 }
 
-export type AdminKind = "support" | "owner";
+export type { AdminKind } from "../permissions";
 
 // Support or owner (decided 13.11.2026). It changes only who gets the
 // inquiry emails, not any right. Journaled.
@@ -66,6 +67,61 @@ export async function setAdminKind(
     });
     return "ok";
   });
+}
+
+export type AccessChange = { role: AdminRole } | { status: "active" | "blocked" };
+export type AccessResult = "ok" | "not_found" | "self" | "unchanged" | "last_owner";
+
+// An owner changes the rights of ANOTHER admin: the role (view only / view and
+// edit) or the access itself (blocked = no login and no rights at all).
+// Never your own (nobody locks themselves out), and the change is undone if it
+// would leave no active owner who may manage admins. The rows of those owners
+// are locked first, so two owners cannot remove each other at the same time.
+// Journaled in the same transaction. A blocked admin's sessions end after the
+// commit; a role change needs no such step because the role is read from the
+// database on every request.
+export async function changeAdminAccess(
+  actor: Actor,
+  adminId: string,
+  change: AccessChange,
+): Promise<AccessResult> {
+  if (adminId === actor.id) return "self";
+  if (!/^[0-9a-f-]{36}$/i.test(adminId)) return "not_found";
+  const result = await getDb()
+    .transaction(async (tx): Promise<AccessResult> => {
+      await tx
+        .select({ id: tables.admins.id })
+        .from(tables.admins)
+        .where(and(eq(tables.admins.status, "active"), eq(tables.admins.kind, "owner"), eq(tables.admins.role, "editor")))
+        .for("update");
+      const [target] = await tx.select().from(tables.admins).where(eq(tables.admins.id, adminId)).for("update");
+      if (!target) return "not_found";
+      if ("role" in change ? target.role === change.role : target.status === change.status) return "unchanged";
+      await tx.update(tables.admins).set(change).where(eq(tables.admins.id, adminId));
+      const left = await tx
+        .select({ id: tables.admins.id })
+        .from(tables.admins)
+        .where(and(eq(tables.admins.status, "active"), eq(tables.admins.kind, "owner"), eq(tables.admins.role, "editor")));
+      if (left.length === 0) return tx.rollback();
+      await writeAudit(tx, actor, {
+        action: "role" in change ? "admin.role_change" : change.status === "blocked" ? "admin.block" : "admin.unblock",
+        targetType: "admin",
+        targetId: adminId,
+        details:
+          "role" in change
+            ? { targetEmail: target.email, from: target.role, to: change.role }
+            : { targetEmail: target.email },
+      });
+      return "ok";
+    })
+    .catch((error: unknown) => {
+      if (error instanceof TransactionRollbackError) return "last_owner" as const;
+      throw error;
+    });
+  if (result === "ok" && "status" in change && change.status === "blocked") {
+    await revokeAllSessions("admin", adminId);
+  }
+  return result;
 }
 
 export type ResetResult = "ok" | "invalid_credentials" | "rate_limited" | "not_found" | "self";

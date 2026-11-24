@@ -9,7 +9,7 @@ import { adminLogoutAction } from "./actions";
 // Only shown with a complete session (the layout decides).
 // Icons are small inline line icons (1.5 stroke), so no icon library is needed.
 
-type Item = { href: string; label: string; icon: React.ReactNode };
+type Item = { href: string; label: string; icon: React.ReactNode; ownersOnly?: boolean };
 
 const svg = (children: React.ReactNode) => (
   <svg
@@ -100,6 +100,17 @@ const ITEMS: Item[] = [
     ),
   },
   {
+    href: "/admin/access",
+    label: "Права на достъп",
+    ownersOnly: true,
+    icon: svg(
+      <>
+        <circle cx="8.5" cy="12" r="3.5" />
+        <path d="M12 12h9M18 12v3M15.5 12v2" />
+      </>,
+    ),
+  },
+  {
     href: "/admin/audit",
     label: "Журнал на промените",
     icon: svg(
@@ -125,10 +136,10 @@ function isActive(pathname: string, href: string): boolean {
   return href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function Links({ pathname }: { pathname: string }) {
+function Links({ pathname, isOwner }: { pathname: string; isOwner: boolean }) {
   return (
     <ul className="flex flex-col gap-1">
-      {ITEMS.map((item) => {
+      {ITEMS.filter((item) => isOwner || !item.ownersOnly).map((item) => {
         const active = isActive(pathname, item.href);
         return (
           <li key={item.href}>
@@ -169,7 +180,7 @@ function Account({ email, role }: { email: string; role: string }) {
   );
 }
 
-export function AdminMenu({ email, role }: { email: string; role: string }) {
+export function AdminMenu({ email, role, isOwner }: { email: string; role: string; isOwner: boolean }) {
   const pathname = usePathname() ?? "/admin";
   return (
     <div className="lg:w-64 lg:shrink-0">
@@ -182,7 +193,7 @@ export function AdminMenu({ email, role }: { email: string; role: string }) {
           </svg>
         </summary>
         <nav aria-label="Администрация" className="px-4 pb-4">
-          <Links pathname={pathname} />
+          <Links pathname={pathname} isOwner={isOwner} />
           <Account email={email} role={role} />
         </nav>
       </details>
@@ -194,7 +205,7 @@ export function AdminMenu({ email, role }: { email: string; role: string }) {
       >
         <div>
           <p className="t-label mb-3 px-3 text-muted">Администрация</p>
-          <Links pathname={pathname} />
+          <Links pathname={pathname} isOwner={isOwner} />
         </div>
         <Account email={email} role={role} />
       </nav>
