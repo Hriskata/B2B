@@ -2,6 +2,8 @@
 
 import { useActionState, useEffect, useId, useState } from "react";
 import { Field, FormMessage, SubmitButton } from "@/components/form-parts";
+import { getFormText } from "@/i18n/forms";
+import type { Lang } from "@/i18n";
 import { initialFormState } from "@/lib/form-state";
 import type { ProductOptions } from "@/lib/product-options";
 import { submitInquiryAction } from "./actions";
@@ -81,11 +83,15 @@ export function InquiryForm({
   products,
   initialSlug,
   defaultName,
+  lang = "bg",
 }: {
   products: Product[];
   initialSlug: string | null;
   defaultName: string;
+  lang?: Lang;
 }) {
+  const t = getFormText(lang).inquiry;
+  const wait = getFormText(lang).wait;
   const [state, action] = useActionState(submitInquiryAction, initialFormState);
   const [items, setItems] = useState<Item[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -137,13 +143,14 @@ export function InquiryForm({
       <FormMessage state={state} />
       <input type="hidden" name="items" value={JSON.stringify(withoutId(items))} />
       <input type="hidden" name="clientKey" value={clientKey} />
+      <input type="hidden" name="lang" value={lang} />
 
       <section aria-labelledby="inquiry-products" className="flex flex-col gap-3">
         <h2 id="inquiry-products" className="text-xl">
-          Продукти
+          {t.products}
         </h2>
         {loaded && items.length === 0 && (
-          <p className="text-secondary">Списъкът е празен. Добавете продукт от каталога или от списъка по-долу.</p>
+          <p className="text-secondary">{t.empty}</p>
         )}
         {items.length > 0 && (
           <ul className="flex flex-col gap-2">
@@ -159,6 +166,7 @@ export function InquiryForm({
                   onQuantity={(value) => setQuantity(item.id, value)}
                   onRemove={() => setItems((prev) => prev.filter((i) => i.id !== item.id))}
                   errorId={itemsError ? itemsErrorId : undefined}
+                  lang={lang}
                 />
               );
             })}
@@ -168,7 +176,7 @@ export function InquiryForm({
           <div className="flex flex-wrap items-end gap-2">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <label htmlFor={pickId} className="text-sm font-medium">
-                Добави продукт
+                {t.addProduct}
               </label>
               <select
                 id={pickId}
@@ -176,7 +184,7 @@ export function InquiryForm({
                 onChange={(e) => setPicked(e.target.value)}
                 className="input"
               >
-                <option value="">Изберете продукт…</option>
+                <option value="">{t.choose}</option>
                 {products.map((p) => (
                   <option key={p.slug} value={p.slug}>
                     {p.name}
@@ -185,7 +193,7 @@ export function InquiryForm({
               </select>
             </div>
             <button type="button" onClick={add} disabled={!picked} className="btn btn-secondary">
-              Добави
+              {t.add}
             </button>
           </div>
         )}
@@ -198,29 +206,29 @@ export function InquiryForm({
 
       <section aria-labelledby="inquiry-contact" className="flex flex-col gap-4">
         <h2 id="inquiry-contact" className="text-xl">
-          Контактно лице
+          {t.contact}
         </h2>
         <Field
           name="contactName"
-          label="Име и фамилия"
+          label={t.contactName}
           autoComplete="name"
           state={state}
           maxLength={120}
           defaultValue={defaultName}
         />
-        <Field name="phone" label="Телефон" autoComplete="tel" state={state} maxLength={30} />
+        <Field name="phone" label={t.phone} autoComplete="tel" state={state} maxLength={30} />
         <Field
           name="message"
-          label="Съобщение (по желание)"
+          label={t.message}
           multiline
           required={false}
           state={state}
           maxLength={2000}
-          hint="Например срок или друга информация за поръчката."
+          hint={t.messageHint}
         />
       </section>
 
-      <SubmitButton>Изпрати запитването</SubmitButton>
+      <SubmitButton pendingText={wait}>{t.submit}</SubmitButton>
     </form>
   );
 }
@@ -232,7 +240,9 @@ function InquiryLine({
   onQuantity,
   onRemove,
   errorId,
+  lang,
 }: {
+  lang: Lang;
   item: Item;
   product: Product;
   // Set after a refused send: incomplete settings are marked and point to the message.
@@ -242,6 +252,7 @@ function InquiryLine({
   onRemove: () => void;
 }) {
   const id = useId();
+  const t = getFormText(lang).inquiry;
   const { polish: polishOptions, fibers: range } = product.options;
   // Typed freely, kept within the range when the field is left.
   const [fibersText, setFibersText] = useState(item.fibers?.toString() ?? "");
@@ -263,7 +274,7 @@ function InquiryLine({
         <span className="min-w-0 basis-full font-medium sm:basis-auto sm:flex-1">{product.name}</span>
         <span className="flex items-center gap-3">
           <label className="flex items-center gap-2 text-sm">
-            <span>Бройки</span>
+            <span>{t.quantityLabel}</span>
             <input
               type="number"
               inputMode="numeric"
@@ -273,16 +284,16 @@ function InquiryLine({
               value={item.quantity}
               onChange={(e) => onQuantity(e.target.value)}
               className="input w-24"
-              aria-label={`Бройки: ${product.name}`}
+              aria-label={`${t.quantityLabel}: ${product.name}`}
             />
           </label>
           <button
             type="button"
             onClick={onRemove}
             className="text-sm underline"
-            aria-label={`Махни ${product.name}`}
+            aria-label={t.removeLabel(product.name)}
           >
-            Махни
+            {t.remove}
           </button>
         </span>
       </div>
@@ -291,7 +302,7 @@ function InquiryLine({
           {polishOptions.length > 1 && (
             <div className="flex min-w-[12rem] flex-1 flex-col gap-1">
               <label htmlFor={`${id}-polish`} className="text-sm font-medium">
-                Полиране и влакно
+                {t.polish}
               </label>
               <select
                 id={`${id}-polish`}
@@ -301,7 +312,7 @@ function InquiryLine({
                 aria-invalid={missingPolish || undefined}
                 aria-describedby={missingPolish ? errorId : undefined}
               >
-                <option value="">Изберете…</option>
+                <option value="">{t.chooseShort}</option>
                 {polishOptions.map((v) => (
                   <option key={v} value={v}>
                     {v}
@@ -313,7 +324,7 @@ function InquiryLine({
           {range && (
             <div className="flex min-w-[12rem] flex-1 flex-col gap-1">
               <label htmlFor={`${id}-fibers`} className="text-sm font-medium">
-                Брой влакна
+                {t.fibers}
               </label>
               <input
                 id={`${id}-fibers`}
@@ -338,7 +349,7 @@ function InquiryLine({
                 aria-describedby={missingFibers && errorId ? `${id}-fibers-hint ${errorId}` : `${id}-fibers-hint`}
               />
               <span id={`${id}-fibers-hint`} className="text-xs text-secondary">
-                От {range.min} (стандартна конфигурация) до {range.max}.
+                {t.fibersRange(range.min, range.max)}
               </span>
             </div>
           )}

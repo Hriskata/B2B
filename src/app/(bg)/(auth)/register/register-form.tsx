@@ -10,6 +10,8 @@ import {
   useTransition,
 } from "react";
 import { Field, FormMessage } from "@/components/form-parts";
+import { getFormText, translateMessage } from "@/i18n/forms";
+import { localePath, type Lang } from "@/i18n";
 import { TrackOnMount } from "@/components/track-link";
 import { Turnstile } from "@/components/turnstile";
 import { trackEvent } from "@/lib/analytics-events";
@@ -26,10 +28,13 @@ const STEP_ONE_FIELDS = ["fullName", "email", "password", "passwordConfirm"];
 export function RegisterForm({
   siteKey,
   countries,
+  lang = "bg",
 }: {
   siteKey: string;
   countries: CountryOption[];
+  lang?: Lang;
 }) {
+  const t = getFormText(lang);
   const [state, register, registering] = useActionState(registerAction, initialFormState);
   const [stepOneState, setStepOneState] = useState<FormState>(initialFormState);
   const [step, setStep] = useState<1 | 2>(1);
@@ -73,7 +78,7 @@ export function RegisterForm({
     );
   }
 
-  const rule = ruleFor(country);
+  const rule = ruleFor(country, lang);
 
   function checkStepOne() {
     if (!formRef.current) return;
@@ -103,23 +108,24 @@ export function RegisterForm({
 
   return (
     <form ref={formRef} onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+      <input type="hidden" name="lang" value={lang} />
       {/* Announced by screen readers when the step changes. */}
       <p className="text-sm text-secondary" aria-live="polite">
-        {step === 1 ? "Стъпка 1 от 2: вашите данни" : "Стъпка 2 от 2: данни за фирмата"}
+        {step === 1 ? t.register.step1 : t.register.step2}
       </p>
 
       <div className={step === 1 ? "flex flex-col gap-4" : "hidden"}>
         <FormMessage state={stepOneState} />
         <Field
           name="fullName"
-          label="Име и фамилия"
+          label={t.fullName}
           autoComplete="name"
           state={stepOneState}
           maxLength={120}
         />
         <Field
           name="email"
-          label="Имейл"
+          label={t.email}
           type="email"
           autoComplete="email"
           state={stepOneState}
@@ -127,23 +133,23 @@ export function RegisterForm({
         />
         <Field
           name="password"
-          label="Парола"
+          label={t.password}
           type="password"
           autoComplete="new-password"
-          hint={PASSWORD_RULES_TEXT}
+          hint={translateMessage(lang, PASSWORD_RULES_TEXT)}
           state={stepOneState}
           maxLength={128}
         />
         <Field
           name="passwordConfirm"
-          label="Повторете паролата"
+          label={t.repeatPassword}
           type="password"
           autoComplete="new-password"
           state={stepOneState}
           maxLength={128}
         />
         <button type="submit" disabled={checking} className="btn btn-primary">
-          {checking ? "Моля, изчакайте…" : "Напред"}
+          {checking ? t.wait : t.register.next}
         </button>
       </div>
 
@@ -151,7 +157,7 @@ export function RegisterForm({
         <FormMessage state={state} />
         <div className="flex flex-col gap-1">
           <label htmlFor="f-country" className="font-medium">
-            Държава, в която е регистрирана фирмата
+            {t.register.country}
           </label>
           <select
             id="f-country"
@@ -177,7 +183,7 @@ export function RegisterForm({
         </div>
         <Field
           name="companyName"
-          label="Име на фирмата"
+          label={t.register.companyName}
           autoComplete="organization"
           state={state}
           maxLength={200}
@@ -192,7 +198,7 @@ export function RegisterForm({
           state={state}
           maxLength={rule.maxLength}
         />
-        {step === 2 && <Turnstile siteKey={siteKey} resetKey={state.nonce} />}
+        {step === 2 && <Turnstile siteKey={siteKey} resetKey={state.nonce} lang={lang} />}
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
@@ -202,18 +208,18 @@ export function RegisterForm({
             }}
             className="btn btn-secondary"
           >
-            Назад
+            {t.register.back}
           </button>
           <button type="submit" disabled={registering} className="btn btn-primary">
-            {registering ? "Моля, изчакайте…" : "Регистрация"}
+            {registering ? t.wait : t.register.submit}
           </button>
         </div>
       </div>
 
       <p className="text-sm">
-        Вече имате профил?{" "}
-        <Link href="/login" className="underline">
-          Вход
+        {t.register.haveAccount}{" "}
+        <Link href={localePath(lang, "/login")} className="underline">
+          {t.register.login}
         </Link>
       </p>
     </form>

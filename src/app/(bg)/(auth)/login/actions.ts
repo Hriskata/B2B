@@ -4,12 +4,19 @@ import { redirect } from "next/navigation";
 import { loginCustomer } from "@/lib/auth/customer";
 import { destroySession } from "@/lib/auth/session";
 import { getClientIp } from "@/lib/client-ip";
+import { localizeState, readLang } from "@/i18n/forms";
+import { localePath } from "@/i18n";
 import { failure, MESSAGES, type FormState } from "@/lib/form-state";
 import { emailSchema, field } from "@/lib/validation";
 
 const LOGIN_FAILED = "Невалиден имейл или парола.";
 
 export async function loginAction(prev: FormState, formData: FormData): Promise<FormState> {
+  const lang = readLang(formData);
+  return localizeState(lang, await loginInLanguage(prev, formData, lang));
+}
+
+async function loginInLanguage(prev: FormState, formData: FormData, lang: "bg" | "en"): Promise<FormState> {
   const rawEmail = field(formData, "email");
   const password = field(formData, "password");
   const values = { email: rawEmail };
@@ -22,7 +29,7 @@ export async function loginAction(prev: FormState, formData: FormData): Promise<
   const result = await loginCustomer(email.data, password, await getClientIp());
   switch (result) {
     case "ok":
-      redirect("/");
+      redirect(localePath(lang, "/"));
     case "unverified":
       return failure(
         prev,
@@ -46,7 +53,7 @@ export async function loginAction(prev: FormState, formData: FormData): Promise<
   }
 }
 
-export async function logoutAction(): Promise<void> {
+export async function logoutAction(formData?: FormData): Promise<void> {
   await destroySession("user");
-  redirect("/");
+  redirect(localePath(formData ? readLang(formData) : "bg", "/"));
 }

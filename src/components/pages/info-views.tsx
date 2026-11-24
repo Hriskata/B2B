@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PendingLegal } from "@/components/pending-legal";
-import { getDict, type Lang } from "@/i18n";
+import { getDict, localePath, type Lang } from "@/i18n";
 import { SITE } from "@/lib/site";
 
 // "About", "Contact", "FAQ" and the legal pages, in both languages. Texts
@@ -59,7 +59,7 @@ export function FaqView({ lang }: { lang: Lang }) {
   const pending = (
     <span className="font-medium text-ember-300">{t.pending}</span>
   );
-  // Sign-in related pages exist only in Bulgarian for now.
+  // Sign-in related pages exist in both languages.
   const questions: { q: string; a: React.ReactNode }[] = [
     { q: t.items.who[0], a: t.items.who[1] },
     { q: t.items.prices[0], a: t.items.prices[1] },
@@ -71,7 +71,7 @@ export function FaqView({ lang }: { lang: Lang }) {
       a: (
         <>
           {t.forgotBefore}
-          <Link href="/forgot-password" className="underline">
+          <Link href={localePath(lang, "/forgot-password")} className="underline">
             {t.forgotLink}
           </Link>
           {t.forgotAfter}

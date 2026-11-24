@@ -7,6 +7,9 @@ import { getDict, otherLang, switchHref, type Lang } from "@/i18n";
 // Link to the same page in the other language.
 export function LanguageSwitch({ lang }: { lang: Lang }) {
   const pathname = usePathname() ?? "/";
+  // The other language's page would not get the one-time token (and the token
+  // is never copied into a link): the pages that carry it have no switch.
+  if (/^(\/en)?\/(reset-password|verify-email)(\/|$)/.test(pathname)) return null;
   const target = otherLang(lang);
   const t = getDict(lang).switchTo;
   return (
