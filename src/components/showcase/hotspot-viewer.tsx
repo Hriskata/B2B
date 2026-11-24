@@ -179,7 +179,7 @@ export function HotspotViewer({
                 src={src}
                 alt={alt}
                 fill
-                sizes="(min-width: 1120px) 1072px, 100vw"
+                sizes="(min-width: 1760px) 1700px, (min-width: 1440px) 84vw, (min-width: 1120px) 1072px, 100vw"
                 className="object-fill"
                 onError={() => setFailed(true)}
                 onLoad={measure}

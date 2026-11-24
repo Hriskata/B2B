@@ -20,7 +20,7 @@ const KIND_LABEL = {
 // gets a plain "not found", so the page does not even show that it exists.
 export default function AdminAccessPage() {
   return (
-    <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-[var(--page-max)] flex-1 px-4 py-8">
       <h1 className="mb-2">Права на достъп</h1>
       <p className="mb-6 text-sm text-secondary">
         Тук собствениците определят какво може всеки друг администратор: само преглед, преглед и

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Журнал: от разработ�
 
 export default function AdminAuditDevPage() {
   return (
-    <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-[var(--page-max)] flex-1 px-4 py-8">
       <h1 className="mb-6">Журнал на промените</h1>
       <AuditTabs current="dev" />
       <Suspense>

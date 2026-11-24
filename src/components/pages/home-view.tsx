@@ -17,16 +17,16 @@ import { SITE } from "@/lib/site";
 export function HomeView({ lang }: { lang: Lang }) {
   const t = getDict(lang).home;
   return (
-    <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-8 sm:py-12">
+    <main className="mx-auto w-full max-w-[var(--page-max)] flex-1 px-4 py-8 sm:py-12">
       {/* Hero: a panel with the ember glow along its bottom edge. The goal of
           the page is an inquiry; a guest who follows the main button is asked
           to register first (see /inquiry). */}
       <section className="panel panel-glow px-6 pb-40 pt-14 text-center sm:px-12 sm:pb-52 sm:pt-20">
         <p className="t-label text-ember-300">{SITE.name}</p>
-        <h1 className="t-display-l mx-auto mt-3 max-w-3xl text-primary">
+        <h1 className="t-display-l mx-auto mt-3 max-w-3xl text-balance text-primary xl:max-w-5xl">
           {t.headline}
         </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-lg text-secondary">
+        <p className="mx-auto mt-4 max-w-2xl text-lg text-secondary xl:max-w-3xl xl:text-xl">
           {t.subtitle}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -43,7 +43,7 @@ export function HomeView({ lang }: { lang: Lang }) {
           </TrackLink>
         </div>
         {/* A rendering, not a photo of an installation (alt text says so). */}
-        <div className="image-tile relative z-10 mx-auto mt-10 max-w-xl p-3 sm:p-4">
+        <div className="image-tile relative z-10 mx-auto mt-10 max-w-xl p-3 sm:p-4 xl:max-w-2xl 2xl:max-w-3xl">
           <Image
             src="/images/products/uds-odf-003-lc432.webp"
             alt={t.heroAlt}
@@ -51,7 +51,7 @@ export function HomeView({ lang }: { lang: Lang }) {
             height={659}
             loading="eager"
             fetchPriority="high"
-            sizes="(min-width: 640px) 576px, 90vw"
+            sizes="(min-width: 1536px) 768px, (min-width: 1280px) 672px, (min-width: 640px) 576px, 90vw"
             className="h-auto w-full"
           />
         </div>
