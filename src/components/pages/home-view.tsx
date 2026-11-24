@@ -50,7 +50,8 @@ export function HomeView({ lang }: { lang: Lang }) {
             alt={t.heroAlt}
             width={1200}
             height={659}
-            priority
+            loading="eager"
+            fetchPriority="high"
             sizes="(min-width: 640px) 576px, 90vw"
             className="h-auto w-full"
           />

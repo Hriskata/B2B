@@ -7,6 +7,7 @@ import {
   CONSENT_COOKIE,
   CONSENT_MAX_AGE_SECONDS,
   GA_SCRIPT_ID,
+  hasSensitiveQuery,
   isAnalyticsCookieName,
   readConsentFromCookieString,
   serializeConsent,
@@ -100,6 +101,9 @@ export function ConsentManager({
 
   useEffect(() => {
     if (!ready) return;
+    // A page with a one-time token in its address: analytics neither starts nor
+    // is switched off here (the visitor's choice is unchanged).
+    if (hasSensitiveQuery(window.location.search)) return;
     if (shouldLoadAnalytics(choice, measurementId))
       loadAnalytics(measurementId!);
     else unloadAnalytics(measurementId);

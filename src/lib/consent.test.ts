@@ -66,3 +66,19 @@ describe("isAnalyticsCookieName", () => {
     }
   });
 });
+
+import { hasSensitiveQuery } from "./consent";
+
+describe("hasSensitiveQuery", () => {
+  it("is true for an address that carries a one-time token", () => {
+    expect(hasSensitiveQuery("?token=abc")).toBe(true);
+    expect(hasSensitiveQuery("?x=1&token=abc")).toBe(true);
+    expect(hasSensitiveQuery("?TOKEN=abc")).toBe(true);
+  });
+
+  it("is false for ordinary addresses", () => {
+    expect(hasSensitiveQuery("")).toBe(false);
+    expect(hasSensitiveQuery("?product=hds-odf-001-sc12")).toBe(false);
+    expect(hasSensitiveQuery("?mytoken=1")).toBe(false);
+  });
+});

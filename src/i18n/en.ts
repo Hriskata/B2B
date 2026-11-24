@@ -241,7 +241,7 @@ export const en: Dict = {
     draft: "Sample content. The questions will be extended and approved by the site owner.",
     pending: "INFORMATION PENDING from the owner.",
     items: {
-      who: ["Who can register?", "Companies from any country. Registration asks for the country, the company name and number, an email and a password. Bulgarian companies are approved automatically, and foreign ones are reviewed by hand."],
+      who: ["Who can register?", "Companies from any country. Registration asks for the country, the company name and number, an email and a password. Bulgarian companies are approved automatically after a check in the register; when the check is not possible, and for foreign companies, the registration is reviewed by hand."],
       prices: ["Where can I see the prices?", "There are no prices on the site. You send an inquiry and the price is agreed."],
       buy: ["How do I buy?", "There is no cart or payment on the site. You send an inquiry and the price is agreed."],
       pay: ["How do I pay?", "By bank transfer outside the site, once the price is agreed."],

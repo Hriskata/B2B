@@ -1,7 +1,7 @@
 import { GA_SCRIPT_ID } from "./consent";
 
-// Events sent to Google Analytics (decided goal 24.11.2026: registration, then
-// an inquiry). They are sent ONLY while the analytics script is on the page,
+// Events sent to Google Analytics (decided goal 24.11.2026: an inquiry; a
+// visitor registers first). They are sent ONLY while the analytics script is on the page,
 // which happens only after the visitor accepted cookies: without consent
 // (or without a measurement id) nothing is pushed and nothing is stored.
 export type AnalyticsEvent =
