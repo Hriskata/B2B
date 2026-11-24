@@ -112,6 +112,11 @@ export function PrivacyView({ lang }: { lang: Lang }) {
 
 // The table is a TECHNICAL inventory of what this site really sets (taken
 // from the code), not a legal text.
+// Cookie names in monospace; a vendor name (Cloudflare Turnstile) is plain text.
+function monoFor(name: string): string {
+  return /^_?[a-z0-9_*, ]+$/.test(name) ? "font-mono" : "";
+}
+
 export function CookiesView({ lang }: { lang: Lang }) {
   const t = getDict(lang).legal;
   return (
@@ -119,38 +124,51 @@ export function CookiesView({ lang }: { lang: Lang }) {
       <section className="mt-8">
         <h2>{t.cookiesHeading}</h2>
         <p className="mt-2 text-sm text-secondary">{t.cookiesNote}</p>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-line">
-                {t.cols.map((c, i) => (
-                  <th
-                    key={c}
-                    className={i === t.cols.length - 1 ? "py-2" : "py-2 pr-3"}
-                  >
-                    {c}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {t.cookies_rows.map((row) => (
-                <tr key={row[0]} className="border-b border-line align-top">
-                  <td className="py-2 pr-3 font-mono">{row[0]}</td>
-                  {row.slice(1).map((cell, i) => (
-                    <td
-                      key={i}
-                      className={i === row.length - 2 ? "py-2" : "py-2 pr-3"}
-                    >
-                      {cell}
-                    </td>
+        {t.groups.map((group) => (
+          <div key={group.title} className="mt-8">
+            <h3 className="text-lg font-semibold">{group.title}</h3>
+            <p className="mt-1 text-sm text-secondary">{group.ask}</p>
+            {group.rows.length === 0 ? (
+              <p className="mt-3 text-sm">{group.none}</p>
+            ) : (
+              <>
+                {/* Phone: one small card per cookie. */}
+                <ul className="mt-3 flex flex-col gap-3 md:hidden">
+                  {group.rows.map((row) => (
+                    <li key={row[0]} className="card p-4 text-sm">
+                      <p className={`break-words font-semibold ${monoFor(row[0])}`}>{row[0]}</p>
+                      <p className="mt-2">{row[1]}</p>
+                      <p className="mt-2 text-secondary">
+                        {t.cols[2]}: {row[2]}
+                      </p>
+                    </li>
                   ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-4 text-sm">{t.turnstile}</p>
+                </ul>
+                {/* Larger screens: a table. */}
+                <table className="mt-3 hidden w-full border-collapse text-left text-sm md:table">
+                  <caption className="sr-only">{group.title}</caption>
+                  <thead>
+                    <tr className="border-b border-line">
+                      <th className="w-1/4 py-2 pr-4">{t.cols[0]}</th>
+                      <th className="py-2 pr-4">{t.cols[1]}</th>
+                      <th className="w-1/5 py-2">{t.cols[2]}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {group.rows.map((row) => (
+                      <tr key={row[0]} className="border-b border-line align-top">
+                        <td className={`break-words py-2 pr-4 ${monoFor(row[0])}`}>{row[0]}</td>
+                        <td className="py-2 pr-4">{row[1]}</td>
+                        <td className="py-2">{row[2]}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
+            )}
+          </div>
+        ))}
+        <p className="mt-8 text-sm text-secondary">{t.notes}</p>
       </section>
     </PendingLegal>
   );

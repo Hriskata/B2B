@@ -32,6 +32,22 @@ export const en: Dict = {
     privacy: "Privacy policy",
     cookies: "Cookie policy",
     cookieSettings: "Cookie settings",
+    tagline: "High-density optical panels for data centers",
+    callTitle: "Question about a model or quantities?",
+    callText: "Give us a call or send an inquiry.",
+    sendInquiry: "Send an inquiry",
+    colProducts: "Products",
+    colCompany: "Company",
+    colAccount: "Account",
+    colLegal: "Legal",
+    colContact: "Contact",
+    allProducts: "All products",
+    inquiry: "Inquiry",
+    login: "Log in",
+    register: "Register",
+    address: "Address",
+    rights: "All rights reserved.",
+    tempNote: "Temporary contact details, to be replaced.",
   },
   consent: {
     region: "Cookies",
@@ -261,19 +277,43 @@ export const en: Dict = {
     pendingTitle: "SOURCES PENDING",
     pendingText:
       "This document has not been written yet. It will be drafted only from legal sources provided by the site owner and reviewed by a lawyer before launch.",
-    cookiesHeading: "Cookies used by this site (technical list)",
+    cookiesHeading: "Cookies used by this site",
     cookiesNote:
-      "This is a list of what the site actually stores, not a legal text. The legal text of the policy will be added from sources provided by the owner.",
-    cols: ["Name", "Purpose", "Duration", "When", "Consent"],
-    cookies_rows: [
-      ["b2b_session", "Keeps a customer logged in.", "up to 7 days", "after login", "not required (necessary)"],
-      ["b2b_admin_session", "Keeps an administrator logged in. Never set for visitors or customers.", "up to 8 hours", "after logging in to administration", "not required (necessary)"],
-      ["b2b_review_notice", "Message about the last decision on a registration. Administrators only.", "30 seconds", "after a decision on a registration in administration", "not required (necessary)"],
-      ["b2b_consent", "Remembers your cookie choice.", "180 days", "after choosing in the banner", "not required (stores your choice)"],
-      ["_ga, _ga_*", "Visit statistics (Google Analytics).", "set by Google", "only if you accept statistics cookies", "required"],
+      "This is a list of what the site stores for visitors and customers, not a legal text. The legal text of the policy will be added from sources provided by the owner.",
+    cols: ["Name", "Purpose", "Duration"],
+    groups: [
+      {
+        title: "Strictly necessary",
+        ask: "Always on. The site cannot work without them, so no consent is asked.",
+        rows: [
+          ["b2b_session", "Keeps a customer logged in. Removed when you log out, or after 7 days.", "up to 7 days"],
+          ["b2b_consent", "Remembers your cookie choice, so we do not ask again on every visit.", "180 days"],
+          ["Cloudflare Turnstile", "Protection against automated requests on the registration and forgot password forms. Comes from Cloudflare. We are still checking what exactly it stores.", "set by Cloudflare"],
+        ],
+      },
+      {
+        title: "Functional",
+        ask: "Make the site more convenient. Stored only when you do the action, and not affected by the banner choice.",
+        rows: [
+          ["b2b_inquiry_items", "Keeps the list of models for an inquiry until you send it. It stays only in your browser (local storage, not a cookie) and is not sent to us.", "until you send the inquiry or clear it"],
+        ],
+      },
+      {
+        title: "Statistics",
+        ask: "Need your consent. Loaded only if you press \"Accept\", and you can decline them at any time in \"Cookie settings\".",
+        rows: [
+          ["_ga, _ga_*", "Google Analytics: counts visits and shows which pages are viewed. Needs consent.", "set by Google"],
+        ],
+      },
+      {
+        title: "Marketing",
+        ask: "Need your consent.",
+        none: "We do not use advertising cookies or pixels (Google Ads, LinkedIn, Meta).",
+        rows: [] as string[][],
+      },
     ],
-    turnstile:
-      "The registration and password recovery forms load protection against automated requests (Cloudflare Turnstile).",
+    notes:
+      "The site language comes from the address (/en/ for English), not from a cookie. Statistics do not load before you choose.",
   },
   notFound: {
     title: "Page not found",
