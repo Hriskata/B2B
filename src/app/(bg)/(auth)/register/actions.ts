@@ -118,7 +118,7 @@ async function register(prev: FormState, formData: FormData, lang: "bg" | "en"):
   if (result === "rate_limited") {
     return failure(prev, MESSAGES.rateLimited, { values });
   }
-  // CLAUDE.md: a company that does not exist gets a clear message. It depends
+  // D-11: a company that does not exist gets a clear message. It depends
   // only on the company number (a public register), never on the email.
   if (result === "company_not_found") {
     return failure(prev, MESSAGES.invalidInput, {

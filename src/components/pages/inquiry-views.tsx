@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { InquiryForm } from "@/app/(bg)/inquiry/inquiry-form";
-import { RememberProduct } from "@/app/(bg)/inquiry/remember-product";
+import { GuestToRegister } from "@/app/(bg)/inquiry/remember-product";
 import { ClearInquiryList } from "@/app/(bg)/inquiry/sent/clear-list";
 import { TrackLink, TrackOnMount } from "@/components/track-link";
 import { localePath, type Lang } from "@/i18n";
@@ -32,7 +32,9 @@ async function InquiryBody({ lang, searchParams }: { lang: Lang; searchParams: S
   const user = await getCurrentUser();
   const { product } = await searchParams;
   if (!user) {
-    // The model they came with is kept for later (in this browser).
+    // They are sent straight to registration (GuestToRegister); the model they
+    // came with is kept for later (in this browser). The text below shows only
+    // while that happens, or without JavaScript.
     return (
       <>
         <h1>{t.title}</h1>
@@ -45,7 +47,7 @@ async function InquiryBody({ lang, searchParams }: { lang: Lang; searchParams: S
             {t.login}
           </Link>
         </div>
-        {typeof product === "string" && <RememberProduct slug={product} />}
+        <GuestToRegister slug={typeof product === "string" ? product : null} href={localePath(lang, "/register")} />
       </>
     );
   }

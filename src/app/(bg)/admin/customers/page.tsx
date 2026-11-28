@@ -4,6 +4,7 @@ import { listCustomers } from "@/lib/admin/accounts";
 import { countryName, formatCompanyNumber, ruleFor } from "@/lib/company-number";
 import { requireAdmin } from "@/lib/auth/current";
 import { can } from "@/lib/permissions";
+import { ProfileCounters } from "../profile-counters";
 import {
   setCompanyBlockedAction,
   setUserBlockedAction,
@@ -19,12 +20,12 @@ const STATUS_LABEL = {
   rejected: "Отхвърлена регистрация",
 } as const;
 
-export default function AdminCustomersPage() {
+export default function AdminCustomersPage({ searchParams }: PageProps<"/admin/customers">) {
   return (
     <main className="mx-auto w-full max-w-[var(--page-max)] flex-1 px-4 py-8">
       <h1 className="mb-6">Клиенти и фирми</h1>
       <Suspense>
-        <Content />
+        <Content searchParams={searchParams} />
       </Suspense>
     </main>
   );
@@ -49,12 +50,15 @@ function BlockButton({
   );
 }
 
-async function Content() {
+async function Content({ searchParams }: { searchParams: PageProps<"/admin/customers">["searchParams"] }) {
   const admin = await requireAdmin();
+  const { month } = await searchParams;
   const companies = await listCustomers();
   const canBlock = can(admin.role, "block_accounts");
   if (companies.length === 0) return <p>Все още няма регистрирани фирми.</p>;
   return (
+    <>
+    <ProfileCounters month={typeof month === "string" ? month : undefined} />
     <ul className="flex flex-col gap-4">
       {companies.map((c) => (
         <li key={c.id} className="card card-pad">
@@ -118,5 +122,6 @@ async function Content() {
         </li>
       ))}
     </ul>
+    </>
   );
 }

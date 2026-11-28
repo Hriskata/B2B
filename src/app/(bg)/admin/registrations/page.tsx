@@ -5,7 +5,8 @@ import { listPendingRegistrations, REVIEW_NOTICE_COOKIE } from "@/lib/admin/regi
 import { requireAdmin } from "@/lib/auth/current";
 import { countryName, formatCompanyNumber, ruleFor } from "@/lib/company-number";
 import { can } from "@/lib/permissions";
-import { reviewRegistrationAction } from "../manage-actions";
+import { listPendingCompanyChanges } from "@/lib/admin/company-changes";
+import { reviewCompanyChangeAction, reviewRegistrationAction } from "../manage-actions";
 
 export const metadata: Metadata = { title: "Регистрации (админ)" };
 
@@ -71,6 +72,7 @@ export default function AdminRegistrationsPage() {
       <Suspense>
         <Notice />
         <Content />
+        <CompanyChanges />
       </Suspense>
     </main>
   );
@@ -157,5 +159,77 @@ async function Content() {
         </li>
       ))}
     </ul>
+  );
+}
+
+// Customers who asked to change the company data of their profile (D-22).
+// The profile keeps its old company until an admin approves; same right as
+// the review of registrations.
+async function CompanyChanges() {
+  const admin = await requireAdmin();
+  const changes = await listPendingCompanyChanges();
+  if (changes.length === 0) return null;
+  const canReview = can(admin.role, "review_registrations");
+  const company = (c: { name: string; country: string; number: string }) =>
+    `${c.name} · ${countryName(c.country)} · ${ruleFor(c.country).label}: ${formatCompanyNumber(c.country, c.number)}`;
+  return (
+    <section className="mt-10">
+      <h2 className="mb-2">Промени на фирма</h2>
+      <p className="mb-4 text-sm text-secondary">
+        Клиенти, които поискаха да сменят данните на фирмата си. Профилът им работи със старите данни, докато
+        не решите. При одобрение профилът минава към фирмата с новия номер (или се сменя името, ако се е
+        променило само то); клиентът не получава имейл. При отхвърляне клиентът получава имейл. Решението е
+        окончателно и се записва в журнала.
+      </p>
+      <ul className="flex flex-col gap-4">
+        {changes.map((c) => (
+          <li key={c.id} className="card card-pad">
+            <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[max-content_1fr]">
+              <dt className="text-secondary">Клиент</dt>
+              <dd>
+                {c.userName ?? "-"} · {c.userEmail}
+              </dd>
+              <dt className="text-secondary">Сега</dt>
+              <dd>{company(c.from)}</dd>
+              <dt className="text-secondary">Иска</dt>
+              <dd>{company(c.to)}</dd>
+              <dt className="text-secondary">Заявено</dt>
+              <dd>{when.format(c.createdAt)}</dd>
+              {c.targetExists && (
+                <>
+                  <dt className="text-secondary">Забележка</dt>
+                  <dd>Фирма с този номер вече има в системата; при одобрение се запазва записаното ѝ име.</dd>
+                </>
+              )}
+            </dl>
+            {c.targetBlockedAt && (
+              <p className="mt-2 text-sm text-ember-300">
+                Новата фирма е блокирана: не може да се одобри (профилът би загубил достъп).
+              </p>
+            )}
+            {canReview && (
+              <div className="mt-4 flex flex-wrap items-start gap-3">
+                {!c.targetBlockedAt && (
+                  <form action={reviewCompanyChangeAction}>
+                    <input type="hidden" name="requestId" value={c.id} />
+                    <input type="hidden" name="decision" value="approve" />
+                    <button type="submit" className="btn btn-primary">
+                      Одобри
+                    </button>
+                  </form>
+                )}
+                <form action={reviewCompanyChangeAction}>
+                  <input type="hidden" name="requestId" value={c.id} />
+                  <input type="hidden" name="decision" value="reject" />
+                  <button type="submit" className="btn btn-secondary">
+                    Отхвърли и уведоми клиента
+                  </button>
+                </form>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

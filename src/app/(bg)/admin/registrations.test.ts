@@ -52,10 +52,12 @@ async function customerLogin() {
 }
 
 describeDb("registration waiting for review", () => {
-  it("tells every active admin by email once the customer confirms the email", async () => {
-    await createAdmin({ email: "a1@firma.bg" });
-    await createAdmin({ email: "a2@firma.bg" });
-    await createAdmin({ email: "blocked@firma.bg", status: "blocked" });
+  it("tells only the active owners by email once the customer confirms the email (not support admins)", async () => {
+    await createAdmin({ email: "a1@firma.bg", kind: "owner" });
+    await createAdmin({ email: "a2@firma.bg", kind: "owner", role: "viewer" });
+    await createAdmin({ email: "support@firma.bg", kind: "support" });
+    await createAdmin({ email: "invited@firma.bg", kind: "owner", passwordMustChange: true });
+    await createAdmin({ email: "blocked@firma.bg", kind: "owner", status: "blocked" });
     await registerAction(
       initialFormState,
       fd({
@@ -180,7 +182,7 @@ describeDb("manual review: decisions", () => {
     expect(entry.details).toMatchObject({ email: "client@firma.bg", companyNumber: "DE123456789" });
 
     const { to } = await customerLogin();
-    expect(to).toBe("/");
+    expect(to).toBe("/account");
     expect((await getCurrentUser())?.email).toBe("client@firma.bg");
   });
 
@@ -202,7 +204,7 @@ describeDb("manual review: decisions", () => {
     const { to, message } = await customerLogin();
     expect(to).toBeNull();
     expect(message).toMatch(/не е одобрена/);
-    expect(cookieJar.has("b2b_session")).toBe(false);
+    expect(cookieJar.has("odffiber_session")).toBe(false);
   });
 
   it("decides only once, and only for a registration that waits", async () => {

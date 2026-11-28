@@ -29,7 +29,7 @@ export const SHARED_PATHS = ["/", "/products", "/about", "/contacts", "/faq", "/
 const SHARED_FIRST_SEGMENTS = new Set([
   "products", "series", "about", "contacts", "faq", "terms", "privacy", "cookies",
   // Forms and account pages (not in SHARED_PATHS: they are not indexed).
-  "login", "register", "forgot-password", "reset-password", "verify-email", "inquiry", "pending-approval",
+  "login", "register", "forgot-password", "reset-password", "verify-email", "inquiry", "pending-approval", "account",
 ]);
 
 // Address of the current page in the other language. Pages that exist only in

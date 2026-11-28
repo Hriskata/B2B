@@ -24,6 +24,9 @@ const LABEL: Record<AuditAction, string> = {
   "admin.unblock": "Върнат достъп на админ",
   "inquiry.accept": "Поето запитване (неактивна фирма)",
   "inquiry.decline": "Отказано запитване (неактивна фирма)",
+  "inquiry.status": "Промяна на статус на запитване",
+  "company_change.approve": "Одобрена промяна на фирма на профил",
+  "company_change.reject": "Отхвърлена промяна на фирма на профил",
   "registration.approve": "Одобрена регистрация",
   "registration.reject": "Отхвърлена регистрация",
 };

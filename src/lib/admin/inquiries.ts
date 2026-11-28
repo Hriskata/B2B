@@ -2,6 +2,9 @@ import "server-only";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { getDb, tables } from "@/db";
 import { writeAudit, type Actor } from "../audit";
+import { canMoveInquiry, isInquiryStatus, statusSendsMail, type AdminSettableStatus, type InquiryStatus } from "../inquiry-status";
+import { sendMail } from "../mail/send";
+import { inquiryStatusMail } from "../mail/templates";
 
 // Admin side of the inquiries: the list, the decision on an inquiry of an
 // inactive company, and the statistics per product.
@@ -17,6 +20,8 @@ export async function listInquiries(limit = 200) {
       message: tables.inquiries.message,
       companyInactive: tables.inquiries.companyInactive,
       registryStatus: tables.inquiries.registryStatus,
+      status: tables.inquiries.status,
+      statusChangedAt: tables.inquiries.statusChangedAt,
       decision: tables.inquiries.decision,
       decidedAt: tables.inquiries.decidedAt,
       decidedBy: tables.admins.email,
@@ -81,6 +86,71 @@ export async function decideInquiry(
     });
     return "ok";
   });
+}
+
+// Confirm, mark as sent, or reject an inquiry (decided 28.11.2026). The move
+// is checked in the same statement that makes it (the row must still be in a
+// status the move is allowed from), so two admins pressing at once cannot
+// both win and "sent" / "rejected" can never be changed again. The customer
+// is emailed only for "sent" and "rejected": the caller does that after the
+// answer (notifyCustomerOfStatus).
+export async function setInquiryStatus(
+  actor: Actor,
+  inquiryId: string,
+  to: AdminSettableStatus,
+): Promise<"ok" | "not_found" | "not_allowed"> {
+  if (!/^[0-9a-f-]{36}$/i.test(inquiryId)) return "not_found";
+  return getDb().transaction(async (tx) => {
+    const [current] = await tx
+      .select({ status: tables.inquiries.status })
+      .from(tables.inquiries)
+      .where(eq(tables.inquiries.id, inquiryId))
+      .for("update");
+    if (!current) return "not_found";
+    const from = isInquiryStatus(current.status) ? current.status : "received";
+    if (!canMoveInquiry(from, to)) return "not_allowed";
+    await tx
+      .update(tables.inquiries)
+      .set({ status: to, statusChangedAt: new Date() })
+      .where(eq(tables.inquiries.id, inquiryId));
+    await tx.insert(tables.inquiryStatusHistory).values({ inquiryId, status: to, changedByAdminId: actor.id });
+    await writeAudit(tx, actor, {
+      action: "inquiry.status",
+      targetType: "inquiry",
+      targetId: inquiryId,
+      details: { from, to },
+    });
+    return "ok";
+  });
+}
+
+// The email to the customer for "sent" and "rejected" (nothing for the other
+// statuses). In the language of the page the inquiry was sent from. It holds
+// the products and quantities only: never the company status or any admin
+// note. A lost mail is logged without the address; the status is saved anyway.
+export async function notifyCustomerOfStatus(inquiryId: string, status: InquiryStatus): Promise<void> {
+  if (!statusSendsMail(status)) return;
+  const db = getDb();
+  const row = (
+    await db
+      .select({ email: tables.users.email, lang: tables.inquiries.lang })
+      .from(tables.inquiries)
+      .innerJoin(tables.users, eq(tables.users.id, tables.inquiries.userId))
+      .where(eq(tables.inquiries.id, inquiryId))
+  )[0];
+  if (!row) return;
+  const items = await db
+    .select({
+      name: tables.inquiryItems.productName,
+      quantity: tables.inquiryItems.quantity,
+      polish: tables.inquiryItems.polish,
+      fibers: tables.inquiryItems.fibers,
+    })
+    .from(tables.inquiryItems)
+    .where(eq(tables.inquiryItems.inquiryId, inquiryId))
+    .orderBy(tables.inquiryItems.productName, tables.inquiryItems.polish, tables.inquiryItems.fibers);
+  const ok = await sendMail(inquiryStatusMail(row.email, status, inquiryId, items, row.lang === "en" ? "en" : "bg"));
+  if (!ok) console.error(`Inquiry status mail not sent for inquiry ${inquiryId}`);
 }
 
 // Statistics period (decided 13.11.2026): a month, a year, or all the time.

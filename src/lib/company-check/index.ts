@@ -8,7 +8,7 @@ import { RegisterHttpError, type CompanyCheck, type CompanyVerifier, type Regist
 export type { CompanyCheck } from "./types";
 
 // Up to 3 attempts in all, each with a time limit and a short pause between
-// them (CLAUDE.md). At most about 3 x 3 s + 2 x 0.5 s = 10 s for the customer.
+// them (D-10). At most about 3 x 3 s + 2 x 0.5 s = 10 s for the customer.
 export const CHECK_LIMITS = { attempts: 3, timeoutMs: 3000, pauseMs: 500 };
 
 // How long a register answer is reused (proposal): a found company for a day,

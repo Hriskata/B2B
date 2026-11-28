@@ -99,9 +99,14 @@ async function AuthLinks({ lang }: { lang: Lang }) {
   return (
     <form action={logoutAction} className="flex min-w-0 items-center gap-3 text-sm">
       <input type="hidden" name="lang" value={lang} />
-      <span className="hidden max-w-[14rem] truncate sm:inline" title={user.companyName}>
-        {user.email}
-      </span>
+      <Link
+        href={localePath(lang, "/account")}
+        className="max-w-[14rem] truncate"
+        title={user.companyName}
+      >
+        <span className="sm:hidden">{t.account}</span>
+        <span className="hidden sm:inline">{user.email}</span>
+      </Link>
       <button type="submit" className="btn btn-secondary">
         {t.logout}
       </button>

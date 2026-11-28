@@ -5,7 +5,30 @@ import { requireAdmin } from "@/lib/auth/current";
 import { countryName, formatCompanyNumber, ruleFor } from "@/lib/company-number";
 import { can } from "@/lib/permissions";
 import { choiceText } from "@/lib/product-options";
-import { decideInquiryAction } from "../manage-actions";
+import { allowedNextStatuses, isInquiryStatus, type AdminSettableStatus } from "@/lib/inquiry-status";
+import { decideInquiryAction, setInquiryStatusAction } from "../manage-actions";
+
+const STATUS_LABEL = {
+  received: "Получено",
+  confirmed: "Потвърдена",
+  sent: "Изпратена",
+  rejected: "Отхвърлена",
+} as const;
+
+// Button text, and the note shown before the confirmation: what the customer
+// gets. Only "sent" and "rejected" email the customer (D-22).
+const STATUS_BUTTON: Record<AdminSettableStatus, string> = {
+  confirmed: "Потвърди",
+  sent: "Изпратена",
+  rejected: "Отхвърлена",
+};
+
+const STATUS_NOTE: Record<AdminSettableStatus, string> = {
+  confirmed:
+    "Статусът става „Потвърдена“. Клиентът няма да получи имейл: ще вижда промяната само в профила си.",
+  sent: "Статусът става „Изпратена“, не може да се върне и клиентът получава имейл.",
+  rejected: "Статусът става „Отхвърлена“, не може да се върне и клиентът получава имейл.",
+};
 
 export const metadata: Metadata = { title: "Запитвания (админ)" };
 
@@ -37,6 +60,7 @@ export default function AdminInquiriesPage() {
 async function Content() {
   const me = await requireAdmin();
   const canDecide = can(me.role, "decide_inquiries");
+  const canSetStatus = can(me.role, "update_inquiry_status");
   const inquiries = await listInquiries(200);
   if (inquiries.length === 0) return <p>Все още няма запитвания.</p>;
   return (
@@ -47,6 +71,10 @@ async function Content() {
             <p className="font-medium">{q.companyName}</p>
             <p className="text-sm text-secondary">{when.format(q.createdAt)}</p>
           </div>
+          <p className="mt-1 text-sm">
+            <span className="pill mr-2">{STATUS_LABEL[isInquiryStatus(q.status) ? q.status : "received"]}</span>
+            <span className="text-secondary">от {when.format(q.statusChangedAt)}</span>
+          </p>
           <p className="text-sm text-secondary">
             {countryName(q.country)} · {ruleFor(q.country).label}:{" "}
             {formatCompanyNumber(q.country, q.companyNumber)} · {q.email}
@@ -85,6 +113,30 @@ async function Content() {
               </>
             )}
           </dl>
+          {canSetStatus && isInquiryStatus(q.status) && allowedNextStatuses(q.status).length > 0 && (
+            <div className="mt-3 flex flex-wrap items-start gap-2">
+              {/* The three buttons look and work the same: each opens a short
+                  note about what the customer will get, then a confirmation. */}
+              {allowedNextStatuses(q.status).map((next) => (
+                <details key={next} name={`status-${q.id}`} className="relative">
+                  <summary className="btn btn-secondary cursor-pointer list-none">{STATUS_BUTTON[next]}</summary>
+                  {/* Opens over the card, so the three buttons stay in one row. The
+                      same name makes the browser keep only one of them open. */}
+                  <form
+                    action={setInquiryStatusAction}
+                    className="absolute top-full left-0 z-10 mt-2 flex w-72 flex-col gap-2 rounded-md border border-line-ember bg-card p-3"
+                  >
+                    <p className="text-sm text-secondary">{STATUS_NOTE[next]}</p>
+                    <input type="hidden" name="inquiryId" value={q.id} />
+                    <input type="hidden" name="status" value={next} />
+                    <button type="submit" className="btn btn-primary">
+                      Потвърждавам: {STATUS_LABEL[next]}
+                    </button>
+                  </form>
+                </details>
+              ))}
+            </div>
+          )}
           {canDecide && q.companyInactive && !q.decision && (
             <div className="mt-3 flex flex-wrap gap-2">
               <form action={decideInquiryAction}>

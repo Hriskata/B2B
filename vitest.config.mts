@@ -29,7 +29,7 @@ export default defineConfig({
       TOTP_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"),
       SMTP_HOST: "localhost",
       SMTP_PORT: "1025",
-      MAIL_FROM: "test@b2b.example",
+      MAIL_FROM: "test@odffiber.example",
       TURNSTILE_SITE_KEY: "test-site-key",
       TURNSTILE_SECRET_KEY: "test-secret-key",
       TRUSTED_PROXY_COUNT: "1",

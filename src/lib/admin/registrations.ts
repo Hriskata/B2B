@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { getDb, tables } from "@/db";
 import { writeAudit, type Actor } from "../audit";
+import { activeOwnerEmails } from "./owners";
 import { countryName } from "../company-number";
 import { sendMail } from "../mail/send";
 import {
@@ -50,8 +51,7 @@ export async function listPendingRegistrations(): Promise<PendingRegistration[]>
     .orderBy(asc(tables.users.createdAt));
 }
 
-// One mail per active admin. Who gets the inquiries is still open; for
-// registrations CLAUDE.md says the admins are told by email.
+// One mail per active owner (D-10, D-15).
 export async function notifyAdminsOfPendingRegistration(userId: string): Promise<void> {
   const db = getDb();
   const registration = (
@@ -62,20 +62,20 @@ export async function notifyAdminsOfPendingRegistration(userId: string): Promise
       .where(eq(tables.users.id, userId))
   )[0];
   if (!registration) return;
-  const admins = await db
-    .select({ email: tables.admins.email })
-    .from(tables.admins)
-    .where(eq(tables.admins.status, "active"));
+  // Only the active owners (D-15); the registration still shows in the portal.
+  const owners = await activeOwnerEmails();
+  if (owners.length === 0) {
+    console.error(`No active owner to tell about registration ${userId}`);
+    return;
+  }
   // In parallel, so a slow mail server does not keep the customer waiting
-  // once per admin. A lost notice is logged without any address.
+  // once per owner. A lost notice is logged without any address.
   const sent = await Promise.all(
-    admins.map((admin) =>
-      sendMail(registrationPendingAdminMail(admin.email, countryName(registration.country))),
-    ),
+    owners.map((email) => sendMail(registrationPendingAdminMail(email, countryName(registration.country)))),
   );
   const failed = sent.filter((ok) => !ok).length;
   if (failed > 0) {
-    console.error(`Review notice not sent to ${failed} admin(s) for registration ${userId}`);
+    console.error(`Review notice not sent to ${failed} owner(s) for registration ${userId}`);
   }
 }
 
@@ -83,7 +83,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 
 // Short-lived cookie with the outcome of the last decision, shown once on the
 // review page (set by the action, never taken from the address).
-export const REVIEW_NOTICE_COOKIE = "b2b_review_notice";
+export const REVIEW_NOTICE_COOKIE = "odffiber_review_notice";
 
 // Only a registration that still waits can be decided, once. The customer is
 // told by email after the change is saved.

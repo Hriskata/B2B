@@ -47,7 +47,7 @@ describe("checkEnvironment", () => {
 
   it("refuses the test mail catcher and a placeholder sender", () => {
     expect(names({ ...good, SMTP_HOST: "mailpit" })).toEqual(["SMTP_HOST"]);
-    expect(names({ ...good, MAIL_FROM: "B2B <noreply@b2b.example>" })).toEqual(["MAIL_FROM"]);
+    expect(names({ ...good, MAIL_FROM: "ODFFiber <noreply@odffiber.example>" })).toEqual(["MAIL_FROM"]);
   });
 
   it("refuses weak database passwords and bad encryption keys", () => {

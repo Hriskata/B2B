@@ -4,8 +4,8 @@ services:
   db:
     image: postgres:18-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-b2b}
-      POSTGRES_USER: ${POSTGRES_USER:-b2b}
+      POSTGRES_DB: ${POSTGRES_DB:-odffiber}
+      POSTGRES_USER: ${POSTGRES_USER:-odffiber}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - db-data:/var/lib/postgresql
@@ -32,7 +32,7 @@ services:
       target: build
     command: ["npm", "run", "db:migrate"]
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-b2b}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-b2b}
+      DATABASE_URL: postgres://${POSTGRES_USER:-odffiber}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-odffiber}
     depends_on:
       db:
         condition: service_healthy
@@ -40,7 +40,7 @@ services:
   app:
     build: .
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-b2b}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-b2b}
+      DATABASE_URL: postgres://${POSTGRES_USER:-odffiber}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-odffiber}
       APP_URL: ${APP_URL:?Set APP_URL in .env}
       TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?Set TOTP_ENCRYPTION_KEY in .env}
       SMTP_HOST: mailpit

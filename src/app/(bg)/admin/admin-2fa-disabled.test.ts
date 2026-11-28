@@ -23,7 +23,7 @@ describeDb("admin login with the local 2FA switch ON", () => {
 
     expect(to).toBe("/admin");
     expect((await getCurrentAdmin("full"))?.email).toBe("admin@firma.bg");
-    expect(Number(cookieJar.get("b2b_admin_session")!.options?.maxAge)).toBe(8 * 60 * 60);
+    expect(Number(cookieJar.get("odffiber_admin_session")!.options?.maxAge)).toBe(8 * 60 * 60);
   });
 
   it("still needs the right password", async () => {

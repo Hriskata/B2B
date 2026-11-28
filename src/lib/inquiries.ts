@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { getDb, tables } from "@/db";
 import { checkCompany } from "./company-check";
 import { isRealAnswer, registryFields } from "./company-check/registry-fields";
+import type { Lang } from "../i18n";
 import { sendMail } from "./mail/send";
 import { productOptions, resolveOptions } from "./product-options";
 import { inquiryAdminMail } from "./mail/templates";
@@ -28,6 +29,8 @@ export type InquiryInput = {
   message: string | null;
   // Made once by the form; the same value again creates nothing new.
   clientKey: string;
+  // Language of the page the form was on: the status emails follow it.
+  lang?: Lang;
   // polish and fibers: the chosen settings (product-options.ts); missing for
   // a model without that choice.
   items: { slug: string; quantity: number; polish?: string | null; fibers?: number | null }[];
@@ -131,12 +134,14 @@ export async function submitInquiry(
         phone: input.phone,
         message: input.message,
         clientKey: input.clientKey,
+        lang: input.lang ?? "bg",
         companyInactive,
         registryStatus: companyInactive ? (registryState === "not_found" ? "не е намерена" : registryStatus) : null,
       })
       .onConflictDoNothing({ target: [tables.inquiries.userId, tables.inquiries.clientKey] })
       .returning({ id: tables.inquiries.id });
     if (!row) return null; // a parallel submit of the same form won
+    await tx.insert(tables.inquiryStatusHistory).values({ inquiryId: row.id, status: "received" });
     await tx.insert(tables.inquiryItems).values(
       items.map((item) => {
         const product = productBySlug.get(item.slug)!;

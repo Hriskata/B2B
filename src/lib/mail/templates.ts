@@ -219,3 +219,198 @@ export function inquiryAdminMail(
     ].join("\n"),
   };
 }
+
+// Status of an inquiry changed to "sent" or "rejected" (decided 28.11.2026),
+// to the customer, in the language of the page the inquiry was sent from.
+// DRAFT texts for the owner to approve. "Sent" means the inquiry was
+// processed and sent to the customer (decided 28.11.2026); a reason for a
+// rejection is not decided, so that text only states the status. Only product names from our catalog and
+// quantities are listed; nothing typed by the customer and nothing about the
+// company's status.
+export function inquiryStatusMail(
+  to: string,
+  status: "sent" | "rejected",
+  inquiryId: string,
+  items: { name: string; quantity: number; polish: string | null; fibers: number | null }[],
+  lang: Lang = "bg",
+): Mail {
+  const base = getEnv().APP_URL.replace(/\/$/, "");
+  const url = `${base}${localePath(lang, `/account/inquiries/${inquiryId}`)}`;
+  const line = (i: (typeof items)[number]) => {
+    const choice = choiceText(i, lang);
+    return lang === "en"
+      ? `- ${i.name}${choice ? ` (${choice})` : ""}: ${i.quantity} pcs`
+      : `- ${i.name}${choice ? ` (${choice})` : ""}: ${i.quantity} бр.`;
+  };
+  if (lang === "en") {
+    return {
+      to,
+      subject: status === "sent" ? "Your inquiry has been processed and sent" : "Your inquiry has been rejected",
+      text: [
+        "Hello,",
+        "",
+        status === "sent"
+          ? 'Your inquiry has been processed and sent to you. Its status is now "Sent".'
+          : 'The status of your inquiry is now "Rejected".',
+        "",
+        "Products:",
+        ...items.map(line),
+        "",
+        `Details: ${url}`,
+        ...(status === "rejected" ? ["", "If you have a question, please contact us."] : []),
+      ].join("\n"),
+    };
+  }
+  return {
+    to,
+    subject: status === "sent" ? "Запитването ви е обработено и изпратено" : "Запитването ви е отхвърлено",
+    text: [
+      "Здравейте,",
+      "",
+      status === "sent"
+        ? "Запитването ви е обработено и изпратено към вас. Статусът му е „Изпратена“."
+        : "Статусът на вашето запитване е „Отхвърлена“.",
+      "",
+      "Продукти:",
+      ...items.map(line),
+      "",
+      `Подробности: ${url}`,
+      ...(status === "rejected" ? ["", "Ако имате въпрос, свържете се с нас."] : []),
+    ].join("\n"),
+  };
+}
+
+// Profile changes (decided 28.11.2026, D-22). DRAFT texts. They never contain
+// the password, a name or anything typed by the customer; only fixed text,
+// the confirmation link and, for admins, a link to the portal.
+
+export function passwordChangedMail(to: string, lang: Lang = "bg"): Mail {
+  if (lang === "en") {
+    return {
+      to,
+      subject: "Your password was changed",
+      text: [
+        "Hello,",
+        "",
+        "The password of your account was just changed. Your other sessions were signed out.",
+        "If it was not you, reset your password at once from the login page and contact us.",
+      ].join("\n"),
+    };
+  }
+  return {
+    to,
+    subject: "Паролата ви е сменена",
+    text: [
+      "Здравейте,",
+      "",
+      "Паролата на профила ви току-що беше сменена. Другите ви сесии са прекратени.",
+      "Ако не сте вие, веднага възстановете паролата си от страницата за вход и се свържете с нас.",
+    ].join("\n"),
+  };
+}
+
+// To the NEW address: the login email changes only when this link is used.
+export function emailChangeConfirmMail(to: string, token: string, hours: number, lang: Lang = "bg"): Mail {
+  const url = link(localePath(lang, "/account/confirm-email"), token);
+  if (lang === "en") {
+    return {
+      to,
+      subject: "Confirm your new email address",
+      text: [
+        "Hello,",
+        "",
+        "A change of the login email of an account to this address was requested. To confirm it, open the link:",
+        url,
+        "",
+        `The link is valid for ${hours} hours and can be used only once.`,
+        "If you did not make this request, simply ignore this message.",
+      ].join("\n"),
+    };
+  }
+  return {
+    to,
+    subject: "Потвърдете новия си имейл адрес",
+    text: [
+      "Здравейте,",
+      "",
+      "Поискана е смяна на имейла за вход на профил към този адрес. За да я потвърдите, отворете връзката:",
+      url,
+      "",
+      `Връзката важи ${hours} часа и може да се ползва само веднъж.`,
+      "Ако не сте подавали заявка, просто игнорирайте това съобщение.",
+    ].join("\n"),
+  };
+}
+
+// To the OLD address, when the change is requested (stage "requested") and
+// when it is confirmed (stage "done").
+export function emailChangeNoticeMail(to: string, stage: "requested" | "done", lang: Lang = "bg"): Mail {
+  if (lang === "en") {
+    return {
+      to,
+      subject: stage === "requested" ? "A change of your login email was requested" : "Your login email was changed",
+      text: [
+        "Hello,",
+        "",
+        stage === "requested"
+          ? "A change of the login email of your account was requested. Nothing changes until the new address is confirmed."
+          : "The login email of your account was changed. From now on you log in with the new address.",
+        "If it was not you, reset your password from the login page and contact us.",
+      ].join("\n"),
+    };
+  }
+  return {
+    to,
+    subject: stage === "requested" ? "Поискана е смяна на имейла ви за вход" : "Имейлът ви за вход е сменен",
+    text: [
+      "Здравейте,",
+      "",
+      stage === "requested"
+        ? "Поискана е смяна на имейла за вход на профила ви. Нищо не се променя, докато новият адрес не бъде потвърден."
+        : "Имейлът за вход на профила ви беше сменен. Оттук нататък влизате с новия адрес.",
+      "Ако не сте вие, възстановете паролата си от страницата за вход и се свържете с нас.",
+    ].join("\n"),
+  };
+}
+
+export function companyChangeAdminMail(to: string): Mail {
+  return {
+    to,
+    subject: "Заявка за промяна на фирма на профил",
+    text: [
+      "Здравейте,",
+      "",
+      "Клиент поиска промяна на данните на фирмата си. Профилът работи със старите данни, докато не прегледате заявката.",
+      "",
+      `Преглед: ${getEnv().APP_URL.replace(/\/$/, "")}/admin/registrations`,
+    ].join("\n"),
+  };
+}
+
+// To the customer when a request to change the company data is REJECTED
+// (decided 28.11.2026; an approval sends nothing: the settings show it).
+// DRAFT text with no company data in it.
+export function companyChangeRejectedMail(to: string, lang: Lang = "bg"): Mail {
+  if (lang === "en") {
+    return {
+      to,
+      subject: "Your company change request was rejected",
+      text: [
+        "Hello,",
+        "",
+        "Your request to change the company details of your account was rejected. Your account keeps working with the previous details.",
+        "If you have a question, please contact us.",
+      ].join("\n"),
+    };
+  }
+  return {
+    to,
+    subject: "Заявката ви за промяна на фирмата е отхвърлена",
+    text: [
+      "Здравейте,",
+      "",
+      "Заявката ви за промяна на данните на фирмата е отхвърлена. Профилът ви продължава да работи със старите данни.",
+      "Ако имате въпрос, свържете се с нас.",
+    ].join("\n"),
+  };
+}

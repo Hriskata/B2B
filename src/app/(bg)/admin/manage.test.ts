@@ -385,7 +385,7 @@ describeDb("blocking accounts", () => {
     const to = await redirectedTo(() =>
       loginAction(initialFormState, fd({ email: "a@firma.bg", password: PASSWORD })),
     );
-    expect(to).toBe("/");
+    expect(to).toBe("/account");
   });
 
   it("ignores malformed ids", async () => {

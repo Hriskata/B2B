@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import {
   changeAdminAccess,
@@ -10,7 +11,9 @@ import {
   resendAdminInvite,
   resetAdminTwoFactor,
 } from "@/lib/admin/admins";
-import { decideInquiry } from "@/lib/admin/inquiries";
+import { notifyCustomerOfRejectedCompanyChange, reviewCompanyChange } from "@/lib/admin/company-changes";
+import { decideInquiry, notifyCustomerOfStatus, setInquiryStatus } from "@/lib/admin/inquiries";
+import { isAdminSettableStatus, statusSendsMail } from "@/lib/inquiry-status";
 import { setCompanyBlocked, setUserBlocked } from "@/lib/admin/accounts";
 import { REVIEW_NOTICE_COOKIE, reviewRegistration } from "@/lib/admin/registrations";
 import { createProduct, updateProduct } from "@/lib/admin/products";
@@ -225,6 +228,27 @@ export async function reviewRegistrationAction(formData: FormData): Promise<void
   redirect("/admin/registrations");
 }
 
+// Approves or rejects a customer's request to change the company data of
+// their profile (D-22). Same right as the review of registrations; the
+// decision is final and goes to the journal; a rejection also emails the
+// customer. A blocked target company cannot be approved into: the request
+// stays pending.
+export async function reviewCompanyChangeAction(formData: FormData): Promise<void> {
+  const auth = await authorize("review_registrations");
+  if (!auth.ok) return;
+  const decision = field(formData, "decision");
+  if (decision !== "approve" && decision !== "reject") return;
+  const requestId = field(formData, "requestId");
+  const result = await reviewCompanyChange(
+    { id: auth.admin.id, email: auth.admin.email },
+    requestId,
+    decision === "approve" ? "approved" : "rejected",
+  );
+  // Only a rejection is mailed to the customer (decided 28.11.2026).
+  if (result === "ok" && decision === "reject") after(() => notifyCustomerOfRejectedCompanyChange(requestId));
+  refresh();
+}
+
 // Adds an admin who gets an emailed link to set their own password. Only
 // roles with "manage_admins", with the editor's password and 2FA code again.
 export async function createAdminAction(prev: FormState, formData: FormData): Promise<FormState> {
@@ -323,6 +347,20 @@ export async function decideInquiryAction(formData: FormData): Promise<void> {
   const decision = field(formData, "decision");
   if (decision !== "accepted" && decision !== "declined") return;
   await decideInquiry({ id: auth.admin.id, email: auth.admin.email }, field(formData, "inquiryId"), decision);
+  refresh();
+}
+
+// Confirm, mark as sent or reject an inquiry. Only "преглед + редакция"
+// (checked on the server). "Sent" and "rejected" are final and email the
+// customer, after the answer; "confirmed" sends nothing.
+export async function setInquiryStatusAction(formData: FormData): Promise<void> {
+  const auth = await authorize("update_inquiry_status");
+  if (!auth.ok) return;
+  const status = field(formData, "status");
+  if (!isAdminSettableStatus(status)) return;
+  const inquiryId = field(formData, "inquiryId");
+  const result = await setInquiryStatus({ id: auth.admin.id, email: auth.admin.email }, inquiryId, status);
+  if (result === "ok" && statusSendsMail(status)) after(() => notifyCustomerOfStatus(inquiryId, status));
   refresh();
 }
 

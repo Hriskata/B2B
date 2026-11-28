@@ -24,6 +24,9 @@ export type AuditAction =
   | "admin.unblock"
   | "inquiry.accept"
   | "inquiry.decline"
+  | "inquiry.status"
+  | "company_change.approve"
+  | "company_change.reject"
   | "registration.approve"
   | "registration.reject";
 

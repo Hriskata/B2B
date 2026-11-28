@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { INQUIRY_LIST_KEY } from "./inquiry-form";
 import { withProduct } from "./remembered-list";
@@ -8,14 +9,24 @@ import { withProduct } from "./remembered-list";
 // The model is put on the list kept in this browser, so after registering and
 // signing in (in the same browser) it is already there. The rules are in
 // withProduct; the form checks every stored line against the catalog again.
-export function RememberProduct({ slug }: { slug: string }) {
+function remember(slug: string | null) {
+  if (slug === null) return;
+  try {
+    const next = withProduct(localStorage.getItem(INQUIRY_LIST_KEY), slug);
+    if (next !== null) localStorage.setItem(INQUIRY_LIST_KEY, next);
+  } catch {
+    // Storage blocked: the model is simply not remembered.
+  }
+}
+
+// A visitor who is not signed in and presses "Inquiry" goes straight to the
+// registration page (decided 25.11.2026). The model they came with is kept
+// first. The page around it stays as the fallback without JavaScript.
+export function GuestToRegister({ slug, href }: { slug: string | null; href: string }) {
+  const router = useRouter();
   useEffect(() => {
-    try {
-      const next = withProduct(localStorage.getItem(INQUIRY_LIST_KEY), slug);
-      if (next !== null) localStorage.setItem(INQUIRY_LIST_KEY, next);
-    } catch {
-      // Storage blocked: the model is simply not remembered.
-    }
-  }, [slug]);
+    remember(slug);
+    router.replace(href);
+  }, [slug, href, router]);
   return null;
 }

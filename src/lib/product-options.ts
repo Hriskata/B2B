@@ -41,8 +41,8 @@ export function formatFibers(
 export type ChosenOptions = { polish: string | null; fibers: number | null };
 
 // For the admin portal and the admin email (Bulgarian): "SM/APC, 48 влакна".
-export function choiceText(c: ChosenOptions): string {
-  return [c.polish, c.fibers !== null ? `${c.fibers} влакна` : null].filter(Boolean).join(", ");
+export function choiceText(c: ChosenOptions, lang: "bg" | "en" = "bg"): string {
+  return [c.polish, c.fibers !== null ? `${c.fibers} ${lang === "en" ? "fibers" : "влакна"}` : null].filter(Boolean).join(", ");
 }
 
 // Checks a choice against the catalog. A model with one polish variant gets

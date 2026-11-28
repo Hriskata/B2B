@@ -23,6 +23,7 @@ export const en: Dict = {
     login: "Log in",
     register: "Register",
     logout: "Log out",
+    account: "My account",
   },
   footer: {
     about: "About us",
@@ -286,8 +287,8 @@ export const en: Dict = {
         title: "Strictly necessary",
         ask: "Always on. The site cannot work without them, so no consent is asked.",
         rows: [
-          ["b2b_session", "Keeps a customer logged in. Removed when you log out, or after 7 days.", "up to 7 days"],
-          ["b2b_consent", "Remembers your cookie choice, so we do not ask again on every visit.", "180 days"],
+          ["odffiber_session", "Keeps a customer logged in. Removed when you log out, or after 7 days.", "up to 7 days"],
+          ["odffiber_consent", "Remembers your cookie choice, so we do not ask again on every visit.", "180 days"],
           ["Cloudflare Turnstile", "Protection against automated requests on the registration and forgot password forms. Comes from Cloudflare. We are still checking what exactly it stores.", "set by Cloudflare"],
         ],
       },
@@ -295,7 +296,7 @@ export const en: Dict = {
         title: "Functional",
         ask: "Make the site more convenient. Stored only when you do the action, and not affected by the banner choice.",
         rows: [
-          ["b2b_inquiry_items", "Keeps the list of models for an inquiry until you send it. It stays only in your browser (local storage, not a cookie) and is not sent to us.", "until you send the inquiry or clear it"],
+          ["odffiber_inquiry_items", "Keeps the list of models for an inquiry until you send it. It stays only in your browser (local storage, not a cookie) and is not sent to us.", "until you send the inquiry or clear it"],
         ],
       },
       {

@@ -43,6 +43,8 @@ export const emailTokenPurpose = pgEnum("email_token_purpose", [
   "verify_email",
   "reset_password",
   "admin_invite",
+  // The link sent to the NEW address to confirm an email change (28.11.2026).
+  "change_email",
 ]);
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
@@ -82,6 +84,11 @@ export const users = pgTable(
     email: text().notNull().unique(),
     // Name of the person; null for accounts created before it was asked.
     fullName: text("full_name"),
+    // Phone of the person, set in the profile (28.11.2026); null until then.
+    phone: text(),
+    // New email waiting for its confirmation link; the login email changes
+    // only when the link is used (D-22).
+    pendingEmail: text("pending_email"),
     passwordHash: text("password_hash").notNull(),
     status: userStatus().notNull().default("unverified"),
     emailVerifiedAt: timestamptz("email_verified_at"),
@@ -282,12 +289,42 @@ export const inquiries = pgTable(
     decision: text().$type<"accepted" | "declined">(),
     decidedByAdminId: uuid("decided_by_admin_id").references(() => admins.id, { onDelete: "set null" }),
     decidedAt: timestamptz("decided_at"),
+    // What the customer sees (src/lib/inquiry-status.ts): received, confirmed,
+    // sent, rejected. Text with a check, not an enum, so a status can be added
+    // later without the enum rule for migrations. Separate from `decision`
+    // above, which is only for admins and never shown to the customer.
+    status: text().notNull().default("received"),
+    statusChangedAt: timestamptz("status_changed_at").notNull().defaultNow(),
+    // Language of the page the inquiry was sent from: the status emails follow it.
+    lang: text().notNull().default("bg"),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
   },
   (t) => [
     unique("inquiries_user_client_key_unique").on(t.userId, t.clientKey),
     index("inquiries_created_at_idx").on(t.createdAt),
+    index("inquiries_user_id_idx").on(t.userId),
     check("inquiries_decision_known", sql`${t.decision} is null or ${t.decision} in ('accepted', 'declined')`),
+    check("inquiries_status_known", sql`${t.status} in ('received', 'confirmed', 'sent', 'rejected')`),
+    check("inquiries_lang_known", sql`${t.lang} in ('bg', 'en')`),
+  ],
+);
+
+// Every status an inquiry had, with the time and the admin who set it (the
+// first row, "received", has no admin). Shown to the customer as a timeline.
+export const inquiryStatusHistory = pgTable(
+  "inquiry_status_history",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    inquiryId: uuid("inquiry_id")
+      .notNull()
+      .references(() => inquiries.id, { onDelete: "cascade" }),
+    status: text().notNull(),
+    changedByAdminId: uuid("changed_by_admin_id").references(() => admins.id, { onDelete: "set null" }),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("inquiry_status_history_inquiry_id_idx").on(t.inquiryId),
+    check("inquiry_status_history_known", sql`${t.status} in ('received', 'confirmed', 'sent', 'rejected')`),
   ],
 );
 
@@ -317,5 +354,39 @@ export const inquiryItems = pgTable(
       .nullsNotDistinct(),
     index("inquiry_items_product_id_idx").on(t.productId),
     check("inquiry_items_quantity_positive", sql`${t.quantity} > 0`),
+  ],
+);
+
+// A customer asks to change the company data of their profile (D-22). The
+// profile keeps working with the old data until an admin approves; then the
+// profile moves to the company with this country and number (created if it
+// does not exist), or its name is updated when only the name changed.
+export const companyChangeRequests = pgTable(
+  "company_change_requests",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // The company of the profile when the request was made.
+    fromCompanyId: uuid("from_company_id")
+      .notNull()
+      .references(() => companies.id),
+    country: text().notNull(),
+    companyNumber: text("company_number").notNull(),
+    companyName: text("company_name").notNull(),
+    status: text().notNull().default("pending"),
+    // Language of the page the request was sent from: the mail about a
+    // rejection follows it.
+    lang: text().notNull().default("bg"),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+    decidedAt: timestamptz("decided_at"),
+    decidedByAdminId: uuid("decided_by_admin_id").references(() => admins.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    index("company_change_requests_user_id_idx").on(t.userId),
+    index("company_change_requests_status_idx").on(t.status),
+    check("company_change_requests_status_known", sql`${t.status} in ('pending', 'approved', 'rejected')`),
+    check("company_change_requests_lang_known", sql`${t.lang} in ('bg', 'en')`),
   ],
 );

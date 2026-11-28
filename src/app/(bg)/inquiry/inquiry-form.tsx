@@ -15,7 +15,7 @@ import { submitInquiryAction } from "./actions";
 // (polish / fiber type, number of fibers); the same model may be added again
 // in other settings.
 
-export const INQUIRY_LIST_KEY = "b2b_inquiry_items";
+export const INQUIRY_LIST_KEY = "odffiber_inquiry_items";
 const MAX_QUANTITY = 100_000;
 const MAX_LINES = 50;
 

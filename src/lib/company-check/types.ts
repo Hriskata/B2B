@@ -1,5 +1,5 @@
 // One company register behind one interface, so the provider can be changed
-// in one module (CLAUDE.md: CompanyVerifier).
+// in one module (D-09: CompanyVerifier).
 
 // What a register says about an EIK. certain: false means the register did
 // not find it, but it is not confirmed that this answer really means "no such

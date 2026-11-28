@@ -19,7 +19,7 @@ import {
 
 const describeDb = describe.skipIf(!process.env.TEST_DATABASE_URL);
 
-const ADMIN_COOKIE = "b2b_admin_session";
+const ADMIN_COOKIE = "odffiber_admin_session";
 
 async function passwordStep(email = "admin@firma.bg", password = PASSWORD) {
   let state;
@@ -303,7 +303,7 @@ describeDb("admin and customer areas are separate", () => {
 
     expect(to).toBeNull();
     expect((state as unknown as { status: string }).status).toBe("error");
-    expect(cookieJar.has("b2b_session")).toBe(false);
+    expect(cookieJar.has("odffiber_session")).toBe(false);
   });
 
   it("a customer cannot log in through the admin form", async () => {
@@ -320,7 +320,7 @@ describeDb("admin and customer areas are separate", () => {
     await redirectedTo(() =>
       loginAction(initialFormState, fd({ email: "client@firma.bg", password: PASSWORD })),
     );
-    cookieJar.set(ADMIN_COOKIE, { value: cookieJar.get("b2b_session")!.value });
+    cookieJar.set(ADMIN_COOKIE, { value: cookieJar.get("odffiber_session")!.value });
 
     expect(await getCurrentAdmin("full")).toBeNull();
   });

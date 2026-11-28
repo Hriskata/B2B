@@ -3,13 +3,14 @@ import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { getDb, tables, type Db } from "@/db";
 import { hashToken, randomToken } from "../crypto";
 
-export type TokenPurpose = "verify_email" | "reset_password" | "admin_invite";
+export type TokenPurpose = "verify_email" | "reset_password" | "admin_invite" | "change_email";
 export type TokenSubject = "user" | "admin";
 
 export const TOKEN_TTL_SECONDS: Record<TokenPurpose, number> = {
   verify_email: 24 * 60 * 60,
   reset_password: 60 * 60, // proposal in the checklist: up to 60 minutes
   admin_invite: 72 * 60 * 60, // proposal: 3 days to accept an admin invite
+  change_email: 24 * 60 * 60, // as the confirmation of a new account
 };
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];

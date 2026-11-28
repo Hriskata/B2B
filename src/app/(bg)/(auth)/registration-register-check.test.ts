@@ -89,7 +89,7 @@ describeDb("registration and the company register", () => {
     ["an unknown status code", { found: true, status: "Z", name: "Тест ЕООД" } as const, "unknown"],
     ["a register that does not answer", "fail" as const, "unavailable"],
   ])("%s goes to manual review, and the admins are told", async (_name, answer, state) => {
-    await createAdmin();
+    await createAdmin({ kind: "owner" });
     companyRegister.answers.set("123456789", answer);
     vi.spyOn(console, "error").mockImplementation(() => {});
 

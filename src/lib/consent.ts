@@ -2,7 +2,7 @@
 // strictly necessary to remember it. Analytics (Google Analytics) may load
 // ONLY after the visitor chose "accept".
 
-export const CONSENT_COOKIE = "b2b_consent";
+export const CONSENT_COOKIE = "odffiber_consent";
 // The id of the analytics <script> element: present only after consent.
 export const GA_SCRIPT_ID = "ga-script";
 

@@ -52,4 +52,8 @@ export const LIMITS = {
   inviteResendPerAdmin: { limit: 5, windowSeconds: 60 * 60 },
   // Inquiries of one customer (proposal): each one mails the owners.
   inquiryPerUser: { limit: 10, windowSeconds: 60 * 60 },
+  // Changes in the own profile: password, email, company (proposal, A-40).
+  profileChangePerUser: { limit: 10, windowSeconds: 60 * 60 },
+  // Wrong current password when changing the password or the email.
+  profilePasswordFailuresPerUser: { limit: 5, windowSeconds: 15 * 60 },
 } as const;

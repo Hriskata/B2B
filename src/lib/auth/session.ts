@@ -17,8 +17,8 @@ const TTL_SECONDS = {
 } as const;
 
 const BASE_NAME: Record<SessionKind, string> = {
-  user: "b2b_session",
-  admin: "b2b_admin_session",
+  user: "odffiber_session",
+  admin: "odffiber_admin_session",
 };
 
 // The __Host- prefix makes browsers reject cookies that are not Secure,

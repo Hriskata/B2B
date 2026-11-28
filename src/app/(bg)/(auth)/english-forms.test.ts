@@ -48,10 +48,10 @@ describeDb("English login", () => {
     expect(bad.state?.message).toBe("Invalid email or password.");
 
     const good = await loginState({ lang: "en", email: "user@example.com", password: PASSWORD });
-    expect(good.to).toBe("/en");
+    expect(good.to).toBe("/en/account");
 
     const bg = await loginState({ email: "user@example.com", password: PASSWORD });
-    expect(bg.to).toBe("/");
+    expect(bg.to).toBe("/account");
   });
 
   it("an invalid email is told in English", async () => {

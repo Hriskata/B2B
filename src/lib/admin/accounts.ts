@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, eq, inArray } from "drizzle-orm";
+import { asc, eq, inArray, sql } from "drizzle-orm";
 import { getDb, tables } from "@/db";
 import { writeAudit, type Actor } from "../audit";
 import { statusAfterEmailConfirmed } from "../auth/customer";
@@ -134,4 +134,76 @@ export async function setCompanyBlocked(
     }
   }
   return result;
+}
+
+export type MonthRegistrations = {
+  total: number;
+  active: number;
+  unverified: number;
+  pendingReview: number;
+  rejected: number;
+  blocked: number;
+};
+
+// "YYYY-MM" (as an <input type="month"> sends it), or null if it is not one.
+export function parseMonth(value: string | undefined): { year: number; month: number } | null {
+  const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(value ?? "");
+  if (!m) return null;
+  const year = Number(m[1]);
+  if (year < 2000 || year > 2100) return null;
+  return { year, month: Number(m[2]) };
+}
+
+// Profiles created in one calendar month (Sofia time), in total and by their
+// status now. Numbers only.
+export async function registrationsInMonth(year: number, month: number): Promise<MonthRegistrations> {
+  const start = sql`make_timestamp(${year}, ${month}, 1, 0, 0, 0) at time zone ${SOFIA}`;
+  const end = sql`(make_timestamp(${year}, ${month}, 1, 0, 0, 0) + interval '1 month') at time zone ${SOFIA}`;
+  const [row] = await getDb()
+    .select({
+      total: sql<number>`count(*)::int`,
+      active: sql<number>`(count(*) filter (where ${tables.users.status} = 'active'))::int`,
+      unverified: sql<number>`(count(*) filter (where ${tables.users.status} = 'unverified'))::int`,
+      pendingReview: sql<number>`(count(*) filter (where ${tables.users.status} = 'pending_review'))::int`,
+      rejected: sql<number>`(count(*) filter (where ${tables.users.status} = 'rejected'))::int`,
+      blocked: sql<number>`(count(*) filter (where ${tables.users.status} = 'blocked'))::int`,
+    })
+    .from(tables.users)
+    .where(sql`${tables.users.createdAt} >= ${start} and ${tables.users.createdAt} < ${end}`);
+  return row;
+}
+
+export type ProfileCounts = {
+  total: number;
+  active: number;
+  unverified: number;
+  pendingReview: number;
+  rejected: number;
+  blocked: number;
+  // Created since the start of this month / this year (calendar in Sofia, as
+  // in the statistics page).
+  newThisMonth: number;
+  newThisYear: number;
+};
+
+const SOFIA = "Europe/Sofia";
+
+// The counters of the profiles (customer accounts), for the admin portal.
+// Numbers only: no names or addresses. One query. "blocked" counts profiles
+// blocked on their own; those of a blocked company are counted by their own
+// status.
+export async function profileCounts(): Promise<ProfileCounts> {
+  const [row] = await getDb()
+    .select({
+      total: sql<number>`count(*)::int`,
+      active: sql<number>`(count(*) filter (where ${tables.users.status} = 'active'))::int`,
+      unverified: sql<number>`(count(*) filter (where ${tables.users.status} = 'unverified'))::int`,
+      pendingReview: sql<number>`(count(*) filter (where ${tables.users.status} = 'pending_review'))::int`,
+      rejected: sql<number>`(count(*) filter (where ${tables.users.status} = 'rejected'))::int`,
+      blocked: sql<number>`(count(*) filter (where ${tables.users.status} = 'blocked'))::int`,
+      newThisMonth: sql<number>`(count(*) filter (where ${tables.users.createdAt} >= date_trunc('month', now() at time zone ${SOFIA}) at time zone ${SOFIA}))::int`,
+      newThisYear: sql<number>`(count(*) filter (where ${tables.users.createdAt} >= date_trunc('year', now() at time zone ${SOFIA}) at time zone ${SOFIA}))::int`,
+    })
+    .from(tables.users);
+  return row;
 }

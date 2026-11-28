@@ -61,7 +61,7 @@ describe("isAnalyticsCookieName", () => {
     for (const name of ["_ga", "_gid", "_gat", "_ga_ABC123", "_gat_gtag_G_X"]) {
       expect(isAnalyticsCookieName(name)).toBe(true);
     }
-    for (const name of ["b2b_session", "b2b_consent", "gaming", "__Host-b2b_session", "_gaffe"]) {
+    for (const name of ["odffiber_session", "odffiber_consent", "gaming", "__Host-odffiber_session", "_gaffe"]) {
       expect(isAnalyticsCookieName(name)).toBe(false);
     }
   });

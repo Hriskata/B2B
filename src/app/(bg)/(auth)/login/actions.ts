@@ -29,7 +29,7 @@ async function loginInLanguage(prev: FormState, formData: FormData, lang: "bg" |
   const result = await loginCustomer(email.data, password, await getClientIp());
   switch (result) {
     case "ok":
-      redirect(localePath(lang, "/"));
+      redirect(localePath(lang, "/account"));
     case "unverified":
       return failure(
         prev,

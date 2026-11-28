@@ -2,20 +2,20 @@
 
 Кратка документация за локалната (тестова) среда в Docker. За продукция (хостинг, домейн, автоматичен бекъп) трябва да се допълни във фаза 7, когато има избран хостинг. Командите по-долу са пробвани на тази среда (20.10.2026): бекъпът е възстановен в празна помощна база и броят на редовете съвпада.
 
-Контейнерът на базата е `db`, потребителят и базата са `b2b` (от `.env`; стойностите по подразбиране са в `docker-compose.yml`).
+Контейнерът на базата е `db`, потребителят и базата са `odffiber` по подразбиране (от `.env`: `POSTGRES_USER` и `POSTGRES_DB`; в тази локална инсталация са `b2b`, затова в командите по-долу сменете `odffiber` с вашите стойности; стойностите по подразбиране са в `docker-compose.yml`).
 
 ## 1. Бекъп на базата
 
 Не пишете изхода на `pg_dump` с `>` в PowerShell: той променя кодировката и файлът се разваля. Правете го така (работи в PowerShell и Git Bash; в Git Bash добавете `MSYS_NO_PATHCONV=1` пред командите):
 
 ```
-docker compose exec -T db pg_dump -U b2b -Fc b2b -f /tmp/b2b.dump
-docker compose cp db:/tmp/b2b.dump ./b2b-2026-10-20.dump
-docker compose exec -T db rm /tmp/b2b.dump
+docker compose exec -T db pg_dump -U odffiber -Fc odffiber -f /tmp/odffiber.dump
+docker compose cp db:/tmp/odffiber.dump ./odffiber-2026-10-20.dump
+docker compose exec -T db rm /tmp/odffiber.dump
 ```
 
 - Файлът съдържа всички данни: админи (хешове на пароли, криптирани 2FA секрети), клиенти, фирми, журнал. Пазете го като тайна. Файловете `*.dump` са в `.gitignore`, но най-добре го държите извън проекта.
-- Томът на Docker (`naskob2b_db-data`) се губи при `docker compose down -v`. Без бекъп данните не се възстановяват.
+- Томът на Docker (името е `<име на папката на проекта>_db-data`, например `naskob2b_db-data`) се губи при `docker compose down -v`. Без бекъп данните не се възстановяват.
 - Ключът `TOTP_ENCRYPTION_KEY` от `.env` трябва да се пази заедно с бекъпа: без него 2FA секретите в базата не могат да се разшифроват.
 
 ## 2. Възстановяване
@@ -23,20 +23,21 @@ docker compose exec -T db rm /tmp/b2b.dump
 Първо проверявайте върху помощна база, не върху работната:
 
 ```
-docker compose exec -T db createdb -U b2b b2b_restore_check
-docker compose cp ./b2b-2026-10-20.dump db:/tmp/restore.dump
-docker compose exec -T db pg_restore -U b2b -d b2b_restore_check --no-owner /tmp/restore.dump
-docker compose exec -T db psql -U b2b -d b2b_restore_check -c "select count(*) from products"
-docker compose exec -T db dropdb -U b2b b2b_restore_check
+docker compose exec -T db createdb -U odffiber odffiber_restore_check
+docker compose cp ./odffiber-2026-10-20.dump db:/tmp/restore.dump
+docker compose exec -T db pg_restore -U odffiber -d odffiber_restore_check --no-owner /tmp/restore.dump
+docker compose exec -T db psql -U odffiber -d odffiber_restore_check -c "select count(*) from products"
+docker compose exec -T db dropdb -U odffiber odffiber_restore_check
 ```
 
 Истинско възстановяване (заменя работната база, спрете приложението преди това):
 
 ```
 docker compose stop app
-docker compose exec -T db dropdb -U b2b b2b
-docker compose exec -T db createdb -U b2b b2b
-docker compose exec -T db pg_restore -U b2b -d b2b --no-owner /tmp/restore.dump
+docker compose cp ./odffiber-2026-10-20.dump db:/tmp/restore.dump
+docker compose exec -T db dropdb -U odffiber odffiber
+docker compose exec -T db createdb -U odffiber odffiber
+docker compose exec -T db pg_restore -U odffiber -d odffiber --no-owner /tmp/restore.dump
 docker compose start app
 ```
 
@@ -60,10 +61,10 @@ docker compose start app
 На сървъра няма `.env`, образът на приложението няма `tsx` и `scripts/`, а базата няма публикуван порт. Затова скриптовете се пускат през услугата `migrate`: тя е в мрежата на базата, има `DATABASE_URL` и съдържа целия код. Не публикувайте порта на базата и не копирайте `.env` с тайни на сървъра заради това.
 
 ```
-# официален (за тестовия: -p b2b-staging и --env-file .env.staging)
-docker compose -p b2b-production -f docker-compose.server.yml --env-file .env.production run --rm migrate npx tsx scripts/create-admin.ts --email <имейл> --role editor
+# официален (за тестовия: -p odffiber-staging и --env-file .env.staging)
+docker compose -p odffiber-production -f docker-compose.server.yml --env-file .env.production run --rm migrate npx tsx scripts/create-admin.ts --email <имейл> --role editor
 
-docker compose -p b2b-production -f docker-compose.server.yml --env-file .env.production run --rm -T migrate npx tsx scripts/cleanup.ts
+docker compose -p odffiber-production -f docker-compose.server.yml --env-file .env.production run --rm -T migrate npx tsx scripts/cleanup.ts
 ```
 
 Пробвано локално със същата услуга (`docker compose run --rm -T migrate npx tsx scripts/cleanup.ts`); на истински сървър още не.

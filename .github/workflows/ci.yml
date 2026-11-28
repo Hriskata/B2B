@@ -27,7 +27,7 @@ jobs:
           --health-retries 10
     env:
       # The test setup creates this database and applies the migrations.
-      TEST_DATABASE_URL: postgres://postgres:ci-only-password@localhost:5432/b2b_test
+      TEST_DATABASE_URL: postgres://postgres:ci-only-password@localhost:5432/odffiber_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -15,7 +15,7 @@ import {
   type ConsentChoice,
 } from "@/lib/consent";
 
-const OPEN_EVENT = "b2b:open-cookie-settings";
+const OPEN_EVENT = "odffiber:open-cookie-settings";
 const SCRIPT_ID = GA_SCRIPT_ID;
 
 declare global {

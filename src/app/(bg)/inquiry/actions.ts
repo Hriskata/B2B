@@ -96,6 +96,7 @@ async function submit(prev: FormState, formData: FormData, lang: Lang): Promise<
     phone: parsed.data.phone,
     message: parsed.data.message === "" ? null : parsed.data.message,
     clientKey: parsed.data.clientKey,
+    lang,
     items: items.data,
   });
   if (result === "rate_limited") return failure(prev, MESSAGES.rateLimited, { values });

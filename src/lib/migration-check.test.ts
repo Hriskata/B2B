@@ -123,7 +123,9 @@ describe("checkMigrations", () => {
     // Before the launch: the known changes that would need a contract note
     // after it (also catches a broken rule): a unique sku in 0003, the eik
     // changes in 0006, the unique line of an inquiry item in 0012 (one model
-    // in several settings).
+    // in several settings), and the two checks on the status and the language
+    // of an inquiry in 0013 (the columns are new, the table is old), and the check
+    // on the language of a company change request in 0015.
     expect(result.warnings.map((f) => `${f.migration}:${f.line}`)).toEqual([
       "0003_product_specs:14",
       "0006_company_country_and_review:2",
@@ -131,6 +133,9 @@ describe("checkMigrations", () => {
       "0006_company_country_and_review:5",
       "0012_inquiry_item_options:1",
       "0012_inquiry_item_options:4",
+      "0013_watery_sir_ram:17",
+      "0013_watery_sir_ram:18",
+      "0015_known_warbound:2",
     ]);
   });
 });

@@ -15,7 +15,7 @@ import { verifyEmailAction } from "./verify-email/actions";
 
 const describeDb = describe.skipIf(!process.env.TEST_DATABASE_URL);
 
-const SESSION_COOKIE = "b2b_session";
+const SESSION_COOKIE = "odffiber_session";
 
 function registration(overrides: Record<string, string> = {}) {
   return fd({
@@ -313,7 +313,7 @@ describeDb("customer login", () => {
 
     const { to } = await login("client@firma.bg", PASSWORD);
 
-    expect(to).toBe("/");
+    expect(to).toBe("/account");
     const cookie = cookieJar.get(SESSION_COOKIE);
     expect(cookie).toBeDefined();
     expect(cookie!.options).toMatchObject({ httpOnly: true, sameSite: "lax", path: "/" });
@@ -333,7 +333,7 @@ describeDb("customer login", () => {
 
   it("normalizes the email (case, spaces)", async () => {
     await createUser();
-    expect((await login("  CLIENT@Firma.BG ", PASSWORD)).to).toBe("/");
+    expect((await login("  CLIENT@Firma.BG ", PASSWORD)).to).toBe("/account");
   });
 
   it("gives the same message for a wrong password and for an unknown email", async () => {
@@ -409,7 +409,7 @@ describeDb("customer login", () => {
     await createUser({ email: "b@firma.bg", companyNumber: "123456789" });
     for (let i = 0; i < 5; i++) await login("a@firma.bg", "Wrong-pass1");
 
-    expect((await login("b@firma.bg", PASSWORD)).to).toBe("/");
+    expect((await login("b@firma.bg", PASSWORD)).to).toBe("/account");
   });
 
   it("limits failed logins per IP across different accounts", async () => {
@@ -552,7 +552,7 @@ describeDb("customer password reset", () => {
     expect(to).toBe("/login?notice=password-reset");
     expect(await getDb().select().from(tables.sessions)).toHaveLength(0);
     expect((await login("client@firma.bg", PASSWORD)).to).toBeNull();
-    expect((await login("client@firma.bg", "Nova-parola9")).to).toBe("/");
+    expect((await login("client@firma.bg", "Nova-parola9")).to).toBe("/account");
 
     const reuse = await resetPasswordAction(
       initialFormState,

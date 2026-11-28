@@ -36,11 +36,11 @@
 ```
 # тестов
 npm run check:env -- --kind staging --file .env.staging --other .env.production
-docker compose -p b2b-staging    -f docker-compose.server.yml --env-file .env.staging    up -d --build
+docker compose -p odffiber-staging    -f docker-compose.server.yml --env-file .env.staging    up -d --build
 
 # официален
 npm run check:env -- --kind production --file .env.production --other .env.staging
-docker compose -p b2b-production -f docker-compose.server.yml --env-file .env.production up -d --build
+docker compose -p odffiber-production -f docker-compose.server.yml --env-file .env.production up -d --build
 ```
 
 `check:env` пада, ако файлът носи тестови настройки (localhost, Mailpit, тестови ключове на Turnstile, изключена 2FA, слаба парола, http вместо https) или ако тайна е еднаква в двете среди. Показва само имената на променливите, никога стойностите.

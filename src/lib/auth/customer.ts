@@ -53,7 +53,7 @@ export function statusAfterEmailConfirmed(review: {
   return "pending_review";
 }
 
-// Order as in CLAUDE.md: the form, then the company check, and only then the
+// Order as in D-08 (docs/DECISIONS.md): the form, then the company check, and only then the
 // verification email. A company the register does not know is refused with a
 // clear message. An active company, and an inactive one (decided 11.11.2026:
 // it registers; admins see a flag and decide on its inquiries), are approved

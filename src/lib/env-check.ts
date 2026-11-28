@@ -11,7 +11,7 @@ export type Problem = { variable: string; message: string };
 
 // Cloudflare's public Turnstile TEST keys (always pass / always fail / block).
 const TURNSTILE_TEST_KEY = /^[123]x0{10,}/;
-const WEAK_PASSWORD = /^(change.?me|password|postgres|b2b|secret|admin|test)/i;
+const WEAK_PASSWORD = /^(change.?me|password|postgres|b2b|odffiber|secret|admin|test)/i;
 
 // Variables whose value must be different on staging and production.
 export const SECRETS_THAT_MUST_DIFFER = [
