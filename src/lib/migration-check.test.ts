@@ -125,7 +125,8 @@ describe("checkMigrations", () => {
     // changes in 0006, the unique line of an inquiry item in 0012 (one model
     // in several settings), and the two checks on the status and the language
     // of an inquiry in 0013 (the columns are new, the table is old), and the check
-    // on the language of a company change request in 0015.
+    // on the language of a company change request in 0015, and the line
+    // constraint of the inquiry items that gets the new `layout` column in 0019.
     expect(result.warnings.map((f) => `${f.migration}:${f.line}`)).toEqual([
       "0003_product_specs:14",
       "0006_company_country_and_review:2",
@@ -136,6 +137,8 @@ describe("checkMigrations", () => {
       "0013_watery_sir_ram:17",
       "0013_watery_sir_ram:18",
       "0015_known_warbound:2",
+      "0019_old_spot:1",
+      "0019_old_spot:4",
     ]);
   });
 });

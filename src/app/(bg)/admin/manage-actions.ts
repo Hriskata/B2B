@@ -13,13 +13,18 @@ import {
 } from "@/lib/admin/admins";
 import { notifyCustomerOfRejectedCompanyChange, reviewCompanyChange } from "@/lib/admin/company-changes";
 import { decideInquiry, notifyCustomerOfStatus, setInquiryStatus } from "@/lib/admin/inquiries";
+import { sendInquiryMessage } from "@/lib/admin/inquiry-messages";
 import { isAdminSettableStatus, statusSendsMail } from "@/lib/inquiry-status";
 import { setCompanyBlocked, setUserBlocked } from "@/lib/admin/accounts";
 import { REVIEW_NOTICE_COOKIE, reviewRegistration } from "@/lib/admin/registrations";
 import { createProduct, updateProduct } from "@/lib/admin/products";
 import { authorize, authorizeOwner } from "@/lib/auth/current";
-import { canManageAccess } from "@/lib/permissions";
+import { can, canManageAccess } from "@/lib/permissions";
 import { isValidSlug } from "@/lib/catalog";
+import { normalizeConnector } from "@/lib/connectors";
+import { parseAdapterTypes, parsePigtails } from "@/lib/adapter-options";
+import { parseLayoutVariants } from "@/lib/layout-variant";
+import { parseFiberGrades } from "@/lib/fiber-variants";
 import { getEnv } from "@/lib/env";
 import { failure, MESSAGES, success, type FormState } from "@/lib/form-state";
 import { parsePriceToCents } from "@/lib/money";
@@ -93,6 +98,10 @@ export async function saveProductAction(prev: FormState, formData: FormData): Pr
     maxFibersVariant: field(formData, "maxFibersVariant"),
     rackUnits: field(formData, "rackUnits"),
     polish: field(formData, "polish"),
+    fiberGrades: field(formData, "fiberGrades"),
+    adapterTypes: field(formData, "adapterTypes"),
+    pigtails: field(formData, "pigtails"),
+    layoutVariants: field(formData, "layoutVariants"),
     splice: field(formData, "splice"),
     frontDoor: field(formData, "frontDoor"),
   };
@@ -121,7 +130,19 @@ export async function saveProductAction(prev: FormState, formData: FormData): Pr
   const frontDoor = triState(values.frontDoor);
   if (splice === "invalid") fieldErrors.splice = "Изберете от списъка.";
   if (frontDoor === "invalid") fieldErrors.frontDoor = "Изберете от списъка.";
-  if (values.connector.length > 20) fieldErrors.connector = "Твърде дълго (до 20 знака).";
+  // Only the connectors of the brief (LC, SC, MPO, E2000, MDC), alone or as "LC/MPO".
+  const connector = values.connector === "" ? null : normalizeConnector(values.connector);
+  if (values.connector !== "" && connector === null) {
+    fieldErrors.connector = "Позволени: LC, SC, MPO, E2000, MDC, по един или с наклонена черта (LC/MPO).";
+  }
+  const fiberGrades = parseFiberGrades(values.fiberGrades);
+  if (fiberGrades === null) fieldErrors.fiberGrades = "Позволени: OS2, OM4, разделени със запетая.";
+  const adapterTypes = parseAdapterTypes(values.adapterTypes);
+  if (adapterTypes === null) fieldErrors.adapterTypes = "Позволени: standard, shuttered, разделени със запетая.";
+  const pigtails = parsePigtails(values.pigtails);
+  if (pigtails === null) fieldErrors.pigtails = "Позволени: without, standard, ribbon, разделени със запетая.";
+  const layoutVariants = parseLayoutVariants(values.layoutVariants);
+  if (layoutVariants === null) fieldErrors.layoutVariants = "Позволени: standard, crossed, разделени със запетая.";
   // Without repeats: each variant is one choice in the inquiry form.
   const polish = [
     ...new Set(
@@ -137,7 +158,7 @@ export async function saveProductAction(prev: FormState, formData: FormData): Pr
 
   if (
     !parsed.success || priceCents === "invalid" || series === "invalid" || splice === "invalid" ||
-    frontDoor === "invalid" || Object.keys(fieldErrors).length > 0) {
+    frontDoor === "invalid" || fiberGrades === null || adapterTypes === null || pigtails === null || layoutVariants === null || Object.keys(fieldErrors).length > 0) {
     return failure(prev, MESSAGES.invalidInput, { fieldErrors, values });
   }
 
@@ -150,13 +171,17 @@ export async function saveProductAction(prev: FormState, formData: FormData): Pr
     published: values.published === "on",
     priceCents,
     series,
-    connector: values.connector || null,
+    connector,
     ports: counts.ports,
     mpoPorts: counts.mpoPorts,
     fibers: counts.fibers,
     maxFibersVariant: counts.maxFibersVariant,
     rackUnits: counts.rackUnits,
     polish,
+    fiberGrades: fiberGrades ?? [],
+    adapterTypes: adapterTypes ?? [],
+    pigtails: pigtails ?? [],
+    layoutVariants: layoutVariants ?? [],
     splice,
     frontDoor,
   };
@@ -362,6 +387,56 @@ export async function setInquiryStatusAction(formData: FormData): Promise<void> 
   const result = await setInquiryStatus({ id: auth.admin.id, email: auth.admin.email }, inquiryId, status);
   if (result === "ok" && statusSendsMail(status)) after(() => notifyCustomerOfStatus(inquiryId, status));
   refresh();
+}
+
+const messageFields = z.object({
+  subject: z
+    .string()
+    .trim()
+    .min(1, "Въведете тема.")
+    .max(150, "Темата е твърде дълга (до 150 знака).")
+    .refine((v) => !/[\r\n]/.test(v), "Темата е на един ред."),
+  body: z.string().trim().min(1, "Напишете съобщение.").max(5000, "Съобщението е твърде дълго (до 5000 знака)."),
+});
+
+// A letter to the customer of an inquiry (D-38). Only "преглед + редакция".
+export async function sendInquiryMessageAction(prev: FormState, formData: FormData): Promise<FormState> {
+  const auth = await authorize("message_inquiries");
+  if (!auth.ok) return failure(prev, NO_PERMISSION);
+
+  // The checkbox changes the status, so it needs that right too.
+  const markConfirmed = formData.get("markConfirmed") === "on" && can(auth.admin.role, "update_inquiry_status");
+  const values = {
+    subject: field(formData, "subject"),
+    body: field(formData, "body"),
+    markConfirmed: markConfirmed ? "on" : "",
+  };
+  const parsed = messageFields.safeParse(values);
+  const clientKey = z.uuid().safeParse(field(formData, "clientKey"));
+  if (!parsed.success) {
+    return failure(prev, MESSAGES.invalidInput, { fieldErrors: firstErrors(parsed.error), values });
+  }
+  if (!clientKey.success) return failure(prev, MESSAGES.generic, { values });
+
+  const result = await sendInquiryMessage(
+    { id: auth.admin.id, email: auth.admin.email },
+    { inquiryId: field(formData, "inquiryId"), ...parsed.data, clientKey: clientKey.data, markConfirmed },
+  );
+  refresh(); // the list shows the letter, and the form gets a new key
+  switch (result) {
+    case "sent":
+      return success(prev, "Писмото е изпратено.");
+    case "in_progress":
+      return failure(prev, "Писмото още се изпраща. Изчакайте и проверете списъка с изпратени писма.", { values });
+    case "mail_failed":
+      return failure(prev, "Писмото НЕ беше изпратено (пощенският сървър не го прие). Опитайте отново.", { values });
+    case "rate_limited":
+      return failure(prev, MESSAGES.rateLimited, { values });
+    case "inactive_company":
+      return failure(prev, "Фирмата е неактивна в регистъра. Първо поемете запитването.", { values });
+    default:
+      return failure(prev, "Запитването не е намерено.");
+  }
 }
 
 export async function resetAdminTwoFactorAction(

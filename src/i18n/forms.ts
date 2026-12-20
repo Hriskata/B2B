@@ -60,6 +60,7 @@ export type FormText = {
     remove: string;
     removeLabel: (name: string) => string;
     polish: string;
+    layout: string;
     chooseShort: string;
     fibers: string;
     fibersRange: (min: number, max: number) => string;
@@ -137,6 +138,7 @@ const bg: FormText = {
     remove: "Махни",
     removeLabel: (name) => `Махни ${name}`,
     polish: "Полиране и влакно",
+    layout: "Вариант (подредба и цветови код)",
     chooseShort: "Изберете…",
     fibers: "Брой влакна",
     fibersRange: (min, max) => `От ${min} (стандартна конфигурация) до ${max}.`,
@@ -218,6 +220,7 @@ const en: FormText = {
     remove: "Remove",
     removeLabel: (name) => `Remove ${name}`,
     polish: "Polish and fiber",
+    layout: "Variant (assignment and color code)",
     chooseShort: "Choose…",
     fibers: "Number of fibers",
     fibersRange: (min, max) => `From ${min} (standard configuration) to ${max}.`,
@@ -280,8 +283,8 @@ const EN_MESSAGES: Record<string, string> = {
   "Въведете телефон (цифри, по желание с + в началото).": "Enter a phone number (digits, optionally with + at the start).",
   "Съобщението е твърде дълго (до 2000 знака).": "The message is too long (up to 2000 characters).",
   "Съобщението съдържа невалидни знаци.": "The message contains invalid characters.",
-  "Изберете полиране и брой влакна за всеки продукт от предложените варианти.":
-    "Choose the polish and the number of fibers for each product from the options offered.",
+  "Изберете полиране, брой влакна и вариант за всеки продукт от предложените възможности.":
+    "Choose the polish, the number of fibers and the variant for each product from the options offered.",
   "Някой от продуктите вече не е наличен. Махнете го от списъка и опитайте отново.":
     "One of the products is no longer available. Remove it from the list and try again.",
 };

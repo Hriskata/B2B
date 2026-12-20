@@ -557,6 +557,50 @@ describeDb("catalog editing: technical data", () => {
     expect(pub.fibersPerRu).toBe(24);
   });
 
+  it("saves the new series, the E2000 and MDC connectors and the fiber grades; connectors are written in capitals", async () => {
+    await loginAdminAs("editor@firma.bg", "editor");
+
+    await redirectedTo(() =>
+      saveProductAction(
+        initialFormState,
+        productForm({ ...specs, series: "uhd", connector: "e2000/mdc", fiberGrades: "om4, os2" }),
+      ),
+    );
+
+    const [p] = await productsInDb();
+    expect(p).toMatchObject({ series: "uhd", connector: "E2000/MDC", fiberGrades: ["OS2", "OM4"] });
+    const [pub] = await listPublicProducts();
+    expect(pub.fiberGrades).toEqual(["OS2", "OM4"]);
+  });
+
+  it("saves adapter types and pigtails in the order of the brief and shows them on the public product", async () => {
+    await loginAdminAs("editor@firma.bg", "editor");
+
+    await redirectedTo(() =>
+      saveProductAction(
+        initialFormState,
+        productForm({ ...specs, adapterTypes: "Shuttered, standard", pigtails: "ribbon, without" }),
+      ),
+    );
+
+    const [p] = await productsInDb();
+    expect(p).toMatchObject({ adapterTypes: ["standard", "shuttered"], pigtails: ["without", "ribbon"] });
+    const [pub] = await listPublicProducts();
+    expect(pub.adapterTypes).toEqual(["standard", "shuttered"]);
+    expect(pub.pigtails).toEqual(["without", "ribbon"]);
+  });
+
+  it("saves the picture variants a model is offered in", async () => {
+    await loginAdminAs("editor@firma.bg", "editor");
+
+    await redirectedTo(() =>
+      saveProductAction(initialFormState, productForm({ ...specs, layoutVariants: "crossed, standard" })),
+    );
+
+    const [pub] = await listPublicProducts();
+    expect(pub.layoutVariants).toEqual(["standard", "crossed"]);
+  });
+
   it("journals a change of technical data with the changed field names only", async () => {
     await loginAdminAs("editor@firma.bg", "editor");
     await redirectedTo(() => saveProductAction(initialFormState, productForm(specs)));
@@ -575,6 +619,8 @@ describeDb("catalog editing: technical data", () => {
   it.each([
     ["ports", "0"], ["ports", "-3"], ["fibers", "1.5"], ["rackUnits", "abc"],
     ["series", "other"], ["splice", "maybe"], ["frontDoor", "2"],
+    ["connector", "FC"], ["connector", "LC/LC"], ["fiberGrades", "OM3"],
+    ["adapterTypes", "closed"], ["pigtails", "mpo"], ["layoutVariants", "third"],
   ])("rejects an invalid %s (%s) and stores nothing", async (name, value) => {
     await loginAdminAs("editor@firma.bg", "editor");
 

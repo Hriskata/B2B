@@ -84,7 +84,7 @@ describe("product text", () => {
   const base = {
     slug: "x", name: "X", description: "Български текст.", descriptionEn: null, sku: null, series: null,
     connector: "LC", ports: 12, mpoPorts: null, fibers: 24, maxFibersVariant: null, rackUnits: 1,
-    fibersPerRu: 24, polish: [], splice: null, frontDoor: null,
+    fibersPerRu: 24, polish: [], fiberGrades: [], adapterTypes: [], pigtails: [], layoutVariants: [], splice: null, frontDoor: null,
   } satisfies PublicProduct;
 
   it("Bulgarian always shows the stored text", () => {
@@ -112,7 +112,7 @@ describe("productTitle", () => {
   const p = {
     slug: "x", name: "High-Density Splice SC12", description: "", descriptionEn: null, sku: "HDS-ODF-001-SC12",
     series: "hds", connector: "SC", ports: 12, mpoPorts: null, fibers: 12, maxFibersVariant: null,
-    rackUnits: 1, fibersPerRu: 12, polish: [], splice: true, frontDoor: true,
+    rackUnits: 1, fibersPerRu: 12, polish: [], fiberGrades: [], adapterTypes: [], pigtails: [], layoutVariants: [], splice: true, frontDoor: true,
   } satisfies PublicProduct;
 
   it("follows the plan template in both languages", () => {
@@ -138,7 +138,7 @@ describe("productImageAlt", () => {
   const p = {
     slug: "x", name: "High-Density Splice SC24", description: "", descriptionEn: null, sku: "HDS-ODF-002-SC24",
     series: "hds", connector: "SC", ports: 24, mpoPorts: null, fibers: 24, maxFibersVariant: 96,
-    rackUnits: 1, fibersPerRu: 24, polish: [], splice: true, frontDoor: null,
+    rackUnits: 1, fibersPerRu: 24, polish: [], fiberGrades: [], adapterTypes: [], pigtails: [], layoutVariants: [], splice: true, frontDoor: null,
   } satisfies PublicProduct;
 
   it("says what the picture shows, in each language", () => {

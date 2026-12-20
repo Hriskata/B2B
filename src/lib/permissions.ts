@@ -20,7 +20,8 @@ export type Permission =
   | "manage_admins" // add a new admin
   | "review_registrations" // approve or reject a registration waiting for review
   | "decide_inquiries" // take or decline an inquiry of an inactive company
-  | "update_inquiry_status"; // confirm, mark as sent or reject an inquiry (the customer sees it)
+  | "update_inquiry_status" // confirm, mark as sent or reject an inquiry (the customer sees it)
+  | "message_inquiries"; // write to the customer of an inquiry from the portal
 
 const GRANTS: Record<AdminRole, readonly Permission[]> = {
   viewer: ["view"],
@@ -33,6 +34,7 @@ const GRANTS: Record<AdminRole, readonly Permission[]> = {
     "review_registrations",
     "decide_inquiries",
     "update_inquiry_status",
+    "message_inquiries",
   ],
 };
 

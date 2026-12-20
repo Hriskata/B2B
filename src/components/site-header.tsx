@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth/current";
 import { getDict, localePath, type Lang } from "@/i18n";
 import { SERIES_KEYS } from "@/lib/series";
 import { CatalogMenu } from "./catalog-menu";
+import { SiteLogo } from "./site-logo";
 import { LanguageSwitch } from "./language-switch";
 
 // Sign-in and registration exist in both languages: their links follow the page
@@ -18,9 +19,9 @@ export function SiteHeader({ lang }: { lang: Lang }) {
         <div className="flex items-center gap-2.5 sm:gap-4 md:gap-5">
           <Link
             href={localePath(lang, "/")}
-            className="t-card-title text-primary hover:text-primary"
+            className="flex items-center text-primary hover:text-primary"
           >
-            ODFFiber
+            <SiteLogo priority />
           </Link>
           {/* The menu reads the current address. Most pages have it in their
               HTML (it opens without JavaScript, see catalog-menu.tsx); on a

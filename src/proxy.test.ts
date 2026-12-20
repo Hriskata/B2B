@@ -40,7 +40,7 @@ describeDb("product proxy (real 404 status)", () => {
 });
 
 describe("series proxy (real 404 status)", () => {
-  it.each(["/series/hds", "/series/uds", "/series/quick-fit", "/series/mpo"])("passes a known series: %s", async (path) => {
+  it.each(["/series/hds", "/series/uds", "/series/hd", "/series/uhd", "/series/quick-fit", "/series/mpo"])("passes a known series: %s", async (path) => {
     expect(passedOn(await run(path))).toBe(true);
   });
 

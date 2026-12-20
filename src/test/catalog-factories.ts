@@ -12,6 +12,7 @@ export async function createProduct(
     polish: string[] | null;
     fibers: number | null;
     maxFibersVariant: number | null;
+    layoutVariants: string[] | null;
   }> = {},
 ) {
   const [product] = await getDb()
@@ -25,6 +26,7 @@ export async function createProduct(
       polish: overrides.polish ?? null,
       fibers: overrides.fibers ?? null,
       maxFibersVariant: overrides.maxFibersVariant ?? null,
+      layoutVariants: overrides.layoutVariants ?? null,
     })
     .returning();
   const amountCents = overrides.amountCents === undefined ? 1250 : overrides.amountCents;

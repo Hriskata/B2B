@@ -4,7 +4,7 @@ import { MAX_STORED, withProduct } from "./remembered-list";
 describe("withProduct", () => {
   it("adds a model once, with one unit and no settings", () => {
     const next = withProduct(null, "hds-odf-001-sc12");
-    expect(JSON.parse(next!)).toEqual([{ slug: "hds-odf-001-sc12", quantity: 1, polish: null, fibers: null }]);
+    expect(JSON.parse(next!)).toEqual([{ slug: "hds-odf-001-sc12", quantity: 1, polish: null, fibers: null, layout: null }]);
     expect(withProduct(next, "hds-odf-001-sc12")).toBeNull();
   });
 
@@ -28,5 +28,10 @@ describe("withProduct", () => {
   it("does not grow past the limit", () => {
     const full = JSON.stringify(Array.from({ length: MAX_STORED }, (_, i) => ({ slug: `m-${i}`, quantity: 1 })));
     expect(withProduct(full, "new-one")).toBeNull();
+  });
+
+  it("keeps the variant chosen on the product page, but only a known one", () => {
+    expect(JSON.parse(withProduct(null, "hds-odf-001-sc12", "crossed")!)[0].layout).toBe("crossed");
+    expect(JSON.parse(withProduct(null, "hds-odf-001-sc12", "<b>")!)[0].layout).toBeNull();
   });
 });

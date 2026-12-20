@@ -18,6 +18,7 @@ const product: PublicProduct = {
   rackUnits: 1,
   fibersPerRu: 24,
   polish: ["SM/UPC"],
+  fiberGrades: [], adapterTypes: [], pigtails: [], layoutVariants: [],
   splice: true,
   frontDoor: null,
 };

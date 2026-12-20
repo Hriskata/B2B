@@ -1,12 +1,18 @@
+import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { listInquiries } from "@/lib/admin/inquiries";
+import { listInquiryMessages } from "@/lib/admin/inquiry-messages";
 import { requireAdmin } from "@/lib/auth/current";
 import { countryName, formatCompanyNumber, ruleFor } from "@/lib/company-number";
 import { can } from "@/lib/permissions";
 import { choiceText } from "@/lib/product-options";
 import { allowedNextStatuses, isInquiryStatus, type AdminSettableStatus } from "@/lib/inquiry-status";
 import { decideInquiryAction, setInquiryStatusAction } from "../manage-actions";
+import { ReplyForm } from "./reply-form";
+
+const dateBg = new Intl.DateTimeFormat("bg-BG", { dateStyle: "medium", timeZone: "Europe/Sofia" });
+const dateEn = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Europe/Sofia" });
 
 const STATUS_LABEL = {
   received: "Получено",
@@ -61,8 +67,10 @@ async function Content() {
   const me = await requireAdmin();
   const canDecide = can(me.role, "decide_inquiries");
   const canSetStatus = can(me.role, "update_inquiry_status");
+  const canMessage = can(me.role, "message_inquiries");
   const inquiries = await listInquiries(200);
   if (inquiries.length === 0) return <p>Все още няма запитвания.</p>;
+  const messages = await listInquiryMessages(inquiries.map((q) => q.id));
   return (
     <ul className="flex flex-col gap-4">
       {inquiries.map((q) => (
@@ -113,7 +121,41 @@ async function Content() {
               </>
             )}
           </dl>
-          {canSetStatus && isInquiryStatus(q.status) && allowedNextStatuses(q.status).length > 0 && (
+          {messages.has(q.id) && (
+            <section className="mt-4">
+              <h2 className="mb-2 text-sm font-medium">Изпратени писма</h2>
+              <ul className="flex flex-col gap-2">
+                {messages.get(q.id)!.map((m) => (
+                  <li key={m.id} className="rounded-sm border border-line px-3 py-2 text-sm">
+                    <p className="text-secondary">
+                      {when.format(m.createdAt)} · {m.adminEmail}
+                      {m.state !== "sent" && (
+                        <span className="pill ml-2">
+                          {m.state === "failed" ? "НЕ е изпратено" : "Не е потвърдено, че е изпратено"}
+                        </span>
+                      )}
+                    </p>
+                    <p className="mt-1 font-medium break-words">{m.subject}</p>
+                    <p className="mt-1 break-words whitespace-pre-line">{m.body}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {canMessage && (!q.companyInactive || q.decision === "accepted") && (
+            <ReplyForm
+              inquiryId={q.id}
+              clientKey={randomUUID()}
+              to={q.email}
+              defaultSubject={
+                q.lang === "en"
+                  ? `About your inquiry of ${dateEn.format(q.createdAt)}`
+                  : `Относно вашето запитване от ${dateBg.format(q.createdAt)}`
+              }
+              canMarkConfirmed={canSetStatus && q.status === "received"}
+            />
+          )}
+          {canSetStatus &&isInquiryStatus(q.status) && allowedNextStatuses(q.status).length > 0 && (
             <div className="mt-3 flex flex-wrap items-start gap-2">
               {/* The three buttons look and work the same: each opens a short
                   note about what the customer will get, then a confirmation. */}

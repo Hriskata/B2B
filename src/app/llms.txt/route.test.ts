@@ -5,7 +5,7 @@ vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }));
 
 const base = {
   description: "", descriptionEn: null, series: "mpo", ports: 12, fibers: 24, maxFibersVariant: 288,
-  rackUnits: 1, fibersPerRu: 24, polish: ["SM/UPC"], splice: true, frontDoor: null,
+  rackUnits: 1, fibersPerRu: 24, polish: ["SM/UPC"], fiberGrades: [], adapterTypes: [], pigtails: [], layoutVariants: [], splice: true, frontDoor: null,
 } satisfies Omit<PublicProduct, "slug" | "sku" | "name" | "connector" | "mpoPorts">;
 
 vi.mock("@/lib/catalog", () => ({

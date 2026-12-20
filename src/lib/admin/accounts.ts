@@ -136,41 +136,53 @@ export async function setCompanyBlocked(
   return result;
 }
 
-export type MonthRegistrations = {
-  total: number;
-  active: number;
-  unverified: number;
-  pendingReview: number;
+export type MonthlyRegistrations = {
+  auto: number;
+  manual: number;
   rejected: number;
-  blocked: number;
+  total: number;
 };
 
-// "YYYY-MM" (as an <input type="month"> sends it), or null if it is not one.
-export function parseMonth(value: string | undefined): { year: number; month: number } | null {
-  const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(value ?? "");
+// A year as an <input> sends it, or null if it is not one.
+export function parseYear(value: string | undefined): number | null {
+  const m = /^(\d{4})$/.exec(value ?? "");
   if (!m) return null;
   const year = Number(m[1]);
-  if (year < 2000 || year > 2100) return null;
-  return { year, month: Number(m[2]) };
+  return year >= 2000 && year <= 2100 ? year : null;
 }
 
-// Profiles created in one calendar month (Sofia time), in total and by their
-// status now. Numbers only.
-export async function registrationsInMonth(year: number, month: number): Promise<MonthRegistrations> {
-  const start = sql`make_timestamp(${year}, ${month}, 1, 0, 0, 0) at time zone ${SOFIA}`;
-  const end = sql`(make_timestamp(${year}, ${month}, 1, 0, 0, 0) + interval '1 month') at time zone ${SOFIA}`;
-  const [row] = await getDb()
+// Profiles created in each month of a year (calendar in Sofia), twelve
+// entries. "auto": confirmed email and no manual review needed; "manual":
+// approved by an admin; "rejected": rejected by an admin; "total": every
+// profile created in the month, also those still waiting (so it can be more
+// than the three together). Numbers only.
+export async function registrationsByMonth(year: number): Promise<MonthlyRegistrations[]> {
+  const created = sql`(${tables.users.createdAt} at time zone ${SOFIA})`;
+  const rows = await getDb()
     .select({
+      month: sql<number>`extract(month from ${created})::int`,
+      auto: sql<number>`(count(*) filter (where ${tables.users.needsReview} = false and ${tables.users.emailVerifiedAt} is not null and ${tables.users.approvedAt} is null and ${tables.users.rejectedAt} is null))::int`,
+      manual: sql<number>`(count(*) filter (where ${tables.users.approvedAt} is not null))::int`,
+      rejected: sql<number>`(count(*) filter (where ${tables.users.rejectedAt} is not null))::int`,
       total: sql<number>`count(*)::int`,
-      active: sql<number>`(count(*) filter (where ${tables.users.status} = 'active'))::int`,
-      unverified: sql<number>`(count(*) filter (where ${tables.users.status} = 'unverified'))::int`,
-      pendingReview: sql<number>`(count(*) filter (where ${tables.users.status} = 'pending_review'))::int`,
-      rejected: sql<number>`(count(*) filter (where ${tables.users.status} = 'rejected'))::int`,
-      blocked: sql<number>`(count(*) filter (where ${tables.users.status} = 'blocked'))::int`,
     })
     .from(tables.users)
-    .where(sql`${tables.users.createdAt} >= ${start} and ${tables.users.createdAt} < ${end}`);
-  return row;
+    .where(sql`extract(year from ${created}) = ${year}`)
+    .groupBy(sql`1`);
+  return Array.from({ length: 12 }, (_, i) => {
+    const r = rows.find((x) => x.month === i + 1);
+    return { auto: r?.auto ?? 0, manual: r?.manual ?? 0, rejected: r?.rejected ?? 0, total: r?.total ?? 0 };
+  });
+}
+
+// The years to offer in the picker: from the first profile to this year.
+export async function registrationYears(): Promise<number[]> {
+  const [row] = await getDb()
+    .select({ first: sql<number | null>`extract(year from (min(${tables.users.createdAt}) at time zone ${SOFIA}))::int` })
+    .from(tables.users);
+  const current = Number(new Intl.DateTimeFormat("en", { timeZone: SOFIA, year: "numeric" }).format(new Date()));
+  const first = Math.min(row?.first ?? current, current);
+  return Array.from({ length: current - first + 1 }, (_, i) => current - i);
 }
 
 export type ProfileCounts = {

@@ -1,3 +1,4 @@
+import { SiteLogo } from "./site-logo";
 import Link from "next/link";
 import { getDict, localePath, type Lang } from "@/i18n";
 import { Suspense } from "react";
@@ -5,12 +6,11 @@ import { getCurrentUser } from "@/lib/auth/current";
 import { SITE } from "@/lib/site";
 import { CookieSettingsButton } from "./consent-manager";
 
-// TEMPORARY contact details for the footer layout only. They are not real and
-// are not the operator data in src/lib/site.ts (which stays null until the
-// owner gives it). Replace with SITE.operator values when they arrive.
+// TEMPORARY phone and address for the footer layout only. They are not real.
+// The email is the real one from src/lib/site.ts; replace these two with
+// SITE.operator values when the owner gives them.
 const TEMP_CONTACT = {
   phone: "+359 888 000 000",
-  email: "office@example.com",
   address: { bg: "гр. София, ул. Примерна 1", en: "1 Example St., Sofia, Bulgaria" },
 };
 
@@ -19,13 +19,11 @@ const LINK = "text-secondary transition-colors hover:text-ember-300";
 
 export function SiteFooter({ lang }: { lang: Lang }) {
   const t = getDict(lang).footer;
-  // Real data only when ALL of it is given; otherwise the temporary set, so a
-  // real email is never shown next to a made-up phone.
-  const { phone: p, email: e, address: a } = SITE.operator;
-  const isTemp = !p || !e || !a;
-  const phone = isTemp ? TEMP_CONTACT.phone : p;
-  const email = isTemp ? TEMP_CONTACT.email : e;
-  const address = isTemp ? TEMP_CONTACT.address[lang] : a;
+  // Each value falls back on its own; the note below says which are temporary.
+  const { phone: p, email, address: a } = SITE.operator;
+  const isTemp = !p || !a;
+  const phone = p ?? TEMP_CONTACT.phone;
+  const address = a ?? TEMP_CONTACT.address[lang];
 
   const columns: { title: string; links: [string, string][] }[] = [
     {
@@ -58,7 +56,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
       <div className="panel panel-glow px-6 pb-24 pt-10 text-sm sm:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_repeat(4,minmax(0,1fr))]">
           <div>
-            <p className="text-2xl font-bold">{SITE.name}</p>
+            <SiteLogo className="h-8" />
             <p className="mt-2 text-secondary">{t.tagline}</p>
             <p className="mt-6 text-lg font-semibold">{t.callTitle}</p>
             <p className="mt-1 text-secondary">{t.callText}</p>
@@ -87,9 +85,11 @@ export function SiteFooter({ lang }: { lang: Lang }) {
         <div className="mt-10 grid gap-6 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-3">
           <div>
             <h2 className={COLUMN_TITLE}>{t.colContact}</h2>
-            <a href={`mailto:${email}`} className={LINK}>
-              {email}
-            </a>
+            {email && (
+              <a href={`mailto:${email}`} className={LINK}>
+                {email}
+              </a>
+            )}
           </div>
           <div>
             <h2 className={COLUMN_TITLE}>{t.address}</h2>

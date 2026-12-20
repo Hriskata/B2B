@@ -22,6 +22,7 @@ export async function listInquiries(limit = 200) {
       registryStatus: tables.inquiries.registryStatus,
       status: tables.inquiries.status,
       statusChangedAt: tables.inquiries.statusChangedAt,
+      lang: tables.inquiries.lang,
       decision: tables.inquiries.decision,
       decidedAt: tables.inquiries.decidedAt,
       decidedBy: tables.admins.email,
@@ -45,6 +46,7 @@ export async function listInquiries(limit = 200) {
       quantity: tables.inquiryItems.quantity,
       polish: tables.inquiryItems.polish,
       fibers: tables.inquiryItems.fibers,
+      layout: tables.inquiryItems.layout,
     })
     .from(tables.inquiryItems)
     .where(
@@ -145,6 +147,7 @@ export async function notifyCustomerOfStatus(inquiryId: string, status: InquiryS
       quantity: tables.inquiryItems.quantity,
       polish: tables.inquiryItems.polish,
       fibers: tables.inquiryItems.fibers,
+      layout: tables.inquiryItems.layout,
     })
     .from(tables.inquiryItems)
     .where(eq(tables.inquiryItems.inquiryId, inquiryId))

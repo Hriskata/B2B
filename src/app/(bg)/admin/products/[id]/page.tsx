@@ -53,6 +53,10 @@ async function Content({
           maxFibersVariant: product.maxFibersVariant?.toString() ?? "",
           rackUnits: product.rackUnits?.toString() ?? "",
           polish: (product.polish ?? []).join(", "),
+          fiberGrades: (product.fiberGrades ?? []).join(", "),
+          adapterTypes: (product.adapterTypes ?? []).join(", "),
+          pigtails: (product.pigtails ?? []).join(", "),
+          layoutVariants: (product.layoutVariants ?? []).join(", "),
           splice: product.splice === null ? "" : product.splice ? "1" : "0",
           frontDoor:
             product.frontDoor === null ? "" : product.frontDoor ? "1" : "0",

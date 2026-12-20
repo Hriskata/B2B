@@ -2,9 +2,9 @@ import { getDict, type Lang } from "@/i18n";
 
 // Product series of the ODFFiber catalog. Display names and the features
 // common to all series are in the language dictionaries (src/i18n).
-export const SERIES_KEYS = ["hds", "uds", "quick-fit", "mpo"] as const;
+import { SERIES_KEYS, type SeriesKey } from "./series-keys";
 
-export type SeriesKey = (typeof SERIES_KEYS)[number];
+export { SERIES_KEYS, type SeriesKey };
 
 export function isSeriesKey(key: string | null): key is SeriesKey {
   return SERIES_KEYS.some((k) => k === key);

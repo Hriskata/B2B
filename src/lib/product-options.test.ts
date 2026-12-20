@@ -21,8 +21,8 @@ describe("checking the chosen settings against the catalog", () => {
   const several = productOptions({ polish: ["SM/UPC", "SM/APC"], fibers: 12, maxFibersVariant: 48 });
 
   it("accepts a polish the model has and a fiber count in the range", () => {
-    expect(resolveOptions(several, { polish: "SM/APC", fibers: 12 })).toEqual({ polish: "SM/APC", fibers: 12 });
-    expect(resolveOptions(several, { polish: "SM/UPC", fibers: 48 })).toEqual({ polish: "SM/UPC", fibers: 48 });
+    expect(resolveOptions(several, { polish: "SM/APC", fibers: 12 })).toMatchObject({ polish: "SM/APC", fibers: 12 });
+    expect(resolveOptions(several, { polish: "SM/UPC", fibers: 48 })).toMatchObject({ polish: "SM/UPC", fibers: 48 });
   });
 
   it("refuses a missing or unknown polish and a fiber count outside the range or not whole", () => {
@@ -40,17 +40,44 @@ describe("checking the chosen settings against the catalog", () => {
 
   it("gives the only polish without asking; a model without choices takes none", () => {
     const one = productOptions({ polish: ["MPO/MTP SM"], fibers: 576, maxFibersVariant: 576 });
-    expect(resolveOptions(one, {})).toEqual({ polish: "MPO/MTP SM", fibers: null });
+    expect(resolveOptions(one, {})).toMatchObject({ polish: "MPO/MTP SM", fibers: null });
     expect(resolveOptions(one, { polish: "MPO/MTP MM" })).toBeNull();
     expect(resolveOptions(one, { fibers: 576 })).toBeNull();
 
     const none = productOptions({ polish: null, fibers: null, maxFibersVariant: null });
-    expect(resolveOptions(none, {})).toEqual({ polish: null, fibers: null });
+    expect(resolveOptions(none, {})).toMatchObject({ polish: null, fibers: null });
     expect(resolveOptions(none, { polish: "SM/UPC" })).toBeNull();
   });
 
   it("describes a choice for the admins", () => {
     expect(choiceText({ polish: "SM/APC", fibers: 48 })).toBe("SM/APC, 48 влакна");
     expect(choiceText({ polish: null, fibers: null })).toBe("");
+  });
+});
+
+describe("picture variants (layouts)", () => {
+  const one = productOptions({ polish: null, fibers: null, maxFibersVariant: null, layoutVariants: ["crossed"] });
+  const both = productOptions({ polish: null, fibers: null, maxFibersVariant: null, layoutVariants: ["standard", "crossed", "other"] });
+
+  it("keeps only the known variants", () => {
+    expect(both.layouts).toEqual(["standard", "crossed"]);
+  });
+
+  it("gives a single variant without asking and asks when there are two", () => {
+    expect(resolveOptions(one, {})).toMatchObject({ layout: "crossed" });
+    expect(resolveOptions(both, { layout: "standard" })).toMatchObject({ layout: "standard" });
+    expect(resolveOptions(both, {})).toBeNull();
+    expect(resolveOptions(both, { layout: "other" })).toBeNull();
+  });
+
+  it("refuses a variant for a model that has none, and a different one than the single offered", () => {
+    const none = productOptions({ polish: null, fibers: null, maxFibersVariant: null });
+    expect(resolveOptions(none, { layout: "standard" })).toBeNull();
+    expect(resolveOptions(none, {})).toMatchObject({ layout: null });
+    expect(resolveOptions(one, { layout: "standard" })).toBeNull();
+  });
+
+  it("names the chosen variant in the text for the admin", () => {
+    expect(choiceText({ polish: null, fibers: null, layout: "crossed" })).toBe("Crossed (FOTAG)");
   });
 });

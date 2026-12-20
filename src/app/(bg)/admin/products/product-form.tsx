@@ -29,6 +29,10 @@ export type ProductFormValues = {
   maxFibersVariant: string;
   rackUnits: string;
   polish: string;
+  fiberGrades: string;
+  adapterTypes: string;
+  pigtails: string;
+  layoutVariants: string;
   splice: string; // "" unknown, "1" yes, "0" no
   frontDoor: string;
 };
@@ -42,6 +46,10 @@ export const EMPTY_SPECS = {
   maxFibersVariant: "",
   rackUnits: "",
   polish: "",
+  fiberGrades: "",
+  adapterTypes: "",
+  pigtails: "",
+  layoutVariants: "",
   splice: "",
   frontDoor: "",
 };
@@ -197,7 +205,7 @@ export function ProductForm({
           defaultValue={initial.connector}
           disabled={!canEdit}
           required={false}
-          hint="Например: LC, SC, MPO, LC/MPO."
+          hint="LC, SC, MPO, E2000 или MDC; при два вида с наклонена черта, например LC/MPO."
           state={state}
           maxLength={20}
         />
@@ -259,9 +267,49 @@ export function ProductForm({
           defaultValue={initial.polish}
           disabled={!canEdit}
           required={false}
-          hint="Разделени със запетая, например: SM/UPC, SM/APC, MM/UPC."
+          hint="Разделени със запетая, например: SM/UPC, SM/APC, MM/UPC. От тях се четат типът влакно (SM, MM) и полирането (UPC, APC) за филтрите."
           state={state}
           maxLength={200}
+        />
+        <Field
+          name="fiberGrades"
+          label="Клас на влакното (по желание)"
+          defaultValue={initial.fiberGrades}
+          disabled={!canEdit}
+          required={false}
+          hint="OS2 и/или OM4, разделени със запетая. Оставете празно, докато не е потвърдено за модела."
+          state={state}
+          maxLength={20}
+        />
+        <Field
+          name="adapterTypes"
+          label="Тип адаптер (по желание)"
+          defaultValue={initial.adapterTypes}
+          disabled={!canEdit}
+          required={false}
+          hint="standard и/или shuttered, разделени със запетая. Цветът на адаптера се определя сам от влакното и полирането (син UPC, зелен APC, виолетов OM4)."
+          state={state}
+          maxLength={30}
+        />
+        <Field
+          name="pigtails"
+          label="Пигтейли (по желание)"
+          defaultValue={initial.pigtails}
+          disabled={!canEdit}
+          required={false}
+          hint="without (и без пигтейли), standard, ribbon, разделени със запетая. Оставете празно, ако не е потвърдено за модела."
+          state={state}
+          maxLength={40}
+        />
+        <Field
+          name="layoutVariants"
+          label="Варианти със снимка (по желание)"
+          defaultValue={initial.layoutVariants}
+          disabled={!canEdit}
+          required={false}
+          hint="standard (IEC 60304) и/или crossed (FOTAG), разделени със запетая. Клиентът избира вариант в запитването; при един вариант той се слага сам. Празно = без избор и без снимка."
+          state={state}
+          maxLength={30}
         />
         <SelectField
           name="splice"

@@ -5,8 +5,9 @@ import { z } from "zod";
 // tests share them. The file's `issues` are notes for the owner and are never
 // part of the imported data: they only go to docs/TODO-DATA.md.
 
-export const SERIES_KEYS = ["hds", "uds", "quick-fit", "mpo"] as const;
-export type SeriesKey = (typeof SERIES_KEYS)[number];
+import { SERIES_KEYS, type SeriesKey } from "./series-keys";
+
+export { SERIES_KEYS, type SeriesKey };
 
 const intOrNull = z.number().int().positive().nullable();
 

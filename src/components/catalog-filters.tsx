@@ -6,6 +6,7 @@ import {
   type CatalogFilters,
   hasActiveFilters,
 } from "@/lib/catalog-filter";
+import { FIBER_TYPES, POLISHES } from "@/lib/fiber-variants";
 import { SERIES_KEYS, seriesName } from "@/lib/series";
 
 const control = "input text-sm";
@@ -15,15 +16,18 @@ const control = "input text-sm";
 export function CatalogFiltersForm({
   filters,
   lang,
+  connectors,
 }: {
   filters: CatalogFilters;
   lang: Lang;
+  // Only the connectors some model really has (no empty choices).
+  connectors: readonly string[];
 }) {
   const t = getDict(lang).filters;
   const action = localePath(lang, "/products");
   return (
     <form method="get" action={action} className="mb-6 card card-pad">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-7">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5">
         <label className="text-sm">
           {t.series}
           <select
@@ -47,9 +51,31 @@ export function CatalogFiltersForm({
             className={control}
           >
             <option value="">{t.all}</option>
-            {CONNECTORS.map((c) => (
+            {CONNECTORS.filter((c) => connectors.includes(c)).map((c) => (
               <option key={c} value={c}>
                 {c}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm">
+          {t.fiberType}
+          <select name="fiber" defaultValue={filters.fiberType ?? ""} className={control}>
+            <option value="">{t.all}</option>
+            {FIBER_TYPES.map((f) => (
+              <option key={f} value={f}>
+                {getDict(lang).specs.fiberTypes[f]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm">
+          {t.polish}
+          <select name="polish" defaultValue={filters.polish ?? ""} className={control}>
+            <option value="">{t.all}</option>
+            {POLISHES.map((p) => (
+              <option key={p} value={p}>
+                {p}
               </option>
             ))}
           </select>

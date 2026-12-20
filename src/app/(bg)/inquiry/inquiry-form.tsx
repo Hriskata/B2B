@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useId, useState } from "react";
+import Image from "next/image";
+import { LAYOUT_VARIANT_IMAGES, LAYOUT_VARIANT_NAMES, isLayoutVariant, type LayoutVariant } from "@/lib/layout-variant";
 import { Field, FormMessage, SubmitButton } from "@/components/form-parts";
 import { getFormText } from "@/i18n/forms";
 import type { Lang } from "@/i18n";
@@ -27,6 +29,7 @@ type Item = {
   quantity: number;
   polish: string | null;
   fibers: number | null;
+  layout: string | null;
 };
 
 function newItem(product: Product): Item {
@@ -38,6 +41,7 @@ function newItem(product: Product): Item {
     polish: product.options.polish.length === 1 ? product.options.polish[0] : null,
     // The standard configuration until the customer changes it.
     fibers: product.options.fibers?.min ?? null,
+    layout: product.options.layouts.length === 1 ? product.options.layouts[0] : null,
   };
 }
 
@@ -60,7 +64,9 @@ function readStored(bySlug: Map<string, Product>): Item[] {
         range && Number.isInteger(raw.fibers) && raw.fibers >= range.min && raw.fibers <= range.max
           ? raw.fibers
           : base.fibers;
-      items.push({ ...base, quantity, polish, fibers });
+      const layout =
+        typeof raw.layout === "string" && product.options.layouts.includes(raw.layout) ? raw.layout : base.layout;
+      items.push({ ...base, quantity, polish, fibers, layout });
     }
     return items;
   } catch {
@@ -69,7 +75,7 @@ function readStored(bySlug: Map<string, Product>): Item[] {
 }
 
 const withoutId = (items: Item[]) =>
-  items.map(({ slug, quantity, polish, fibers }) => ({ slug, quantity, polish, fibers }));
+  items.map(({ slug, quantity, polish, fibers, layout }) => ({ slug, quantity, polish, fibers, layout }));
 
 function store(items: Item[]) {
   try {
@@ -82,11 +88,14 @@ function store(items: Item[]) {
 export function InquiryForm({
   products,
   initialSlug,
+  initialLayout = null,
   defaultName,
   lang = "bg",
 }: {
   products: Product[];
   initialSlug: string | null;
+  // The variant chosen on the product page, if the model offers it.
+  initialLayout?: string | null;
   defaultName: string;
   lang?: Lang;
 }) {
@@ -108,13 +117,15 @@ export function InquiryForm({
     let list = readStored(map);
     const fromLink = initialSlug ? map.get(initialSlug) : undefined;
     if (fromLink && !list.some((i) => i.slug === fromLink.slug) && list.length < MAX_LINES) {
-      list = [...list, newItem(fromLink)];
+      const fresh = newItem(fromLink);
+      if (initialLayout && fromLink.options.layouts.includes(initialLayout)) fresh.layout = initialLayout;
+      list = [...list, fresh];
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reading browser storage after mount
     setItems(list);
     setClientKey(crypto.randomUUID());
     setLoaded(true);
-  }, [products, initialSlug]);
+  }, [products, initialSlug, initialLayout]);
 
   useEffect(() => {
     if (loaded) store(items);
@@ -258,6 +269,8 @@ function InquiryLine({
   const [fibersText, setFibersText] = useState(item.fibers?.toString() ?? "");
   // Marked only after a send was refused, not while the customer fills in.
   const missingPolish = Boolean(errorId) && polishOptions.length > 1 && item.polish === null;
+  const layouts = product.options.layouts;
+  const missingLayout = Boolean(errorId) && layouts.length > 1 && item.layout === null;
   const missingFibers = Boolean(errorId) && range !== null && item.fibers === null;
 
   function commitFibers() {
@@ -297,7 +310,7 @@ function InquiryLine({
           </button>
         </span>
       </div>
-      {(polishOptions.length > 1 || range) && (
+      {(polishOptions.length > 1 || range || layouts.length > 0) && (
         <div className="flex flex-wrap gap-3">
           {polishOptions.length > 1 && (
             <div className="flex min-w-[12rem] flex-1 flex-col gap-1">
@@ -320,6 +333,27 @@ function InquiryLine({
                 ))}
               </select>
             </div>
+          )}
+          {layouts.length > 1 && (
+            <fieldset
+              className="flex min-w-[12rem] flex-1 flex-col gap-1"
+              aria-invalid={missingLayout || undefined}
+              aria-describedby={missingLayout ? errorId : undefined}
+            >
+              <legend className="mb-1 text-sm font-medium">{t.layout}</legend>
+              {layouts.map((v) => (
+                <label key={v} className="flex cursor-pointer items-center gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name={`${id}-layout`}
+                    value={v}
+                    checked={item.layout === v}
+                    onChange={() => onChange({ layout: v })}
+                  />
+                  {LAYOUT_VARIANT_NAMES[lang][v as LayoutVariant]}
+                </label>
+              ))}
+            </fieldset>
           )}
           {range && (
             <div className="flex min-w-[12rem] flex-1 flex-col gap-1">
@@ -354,6 +388,15 @@ function InquiryLine({
             </div>
           )}
         </div>
+      )}
+      {item.layout && isLayoutVariant(item.layout) && (
+        <Image
+          src={LAYOUT_VARIANT_IMAGES[item.layout].src}
+          width={LAYOUT_VARIANT_IMAGES[item.layout].width}
+          height={LAYOUT_VARIANT_IMAGES[item.layout].height}
+          alt={LAYOUT_VARIANT_NAMES[lang][item.layout]}
+          className="image-tile h-auto w-full max-w-xs p-1"
+        />
       )}
       {polishOptions.length === 1 && <p className="text-sm text-secondary">{polishOptions[0]}</p>}
     </li>

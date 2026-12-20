@@ -50,6 +50,9 @@ export const LIMITS = {
   resetSubmitPerIp: { limit: 20, windowSeconds: 60 * 60 },
   // New invite links for one admin who has not set a password yet.
   inviteResendPerAdmin: { limit: 5, windowSeconds: 60 * 60 },
+  // Letters one admin writes to customers from the portal (proposal, A-43): a
+  // stolen admin session cannot be used to send mail in bulk.
+  inquiryMessagePerAdmin: { limit: 30, windowSeconds: 60 * 60 },
   // Inquiries of one customer (proposal): each one mails the owners.
   inquiryPerUser: { limit: 10, windowSeconds: 60 * 60 },
   // Changes in the own profile: password, email, company (proposal, A-40).

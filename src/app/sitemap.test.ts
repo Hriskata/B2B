@@ -5,7 +5,7 @@ vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }));
 
 const base = {
   name: "Модел", description: "", descriptionEn: null, series: "hds", connector: "SC", ports: 24,
-  mpoPorts: null, fibers: 24, maxFibersVariant: 96, rackUnits: 1, fibersPerRu: 24, polish: [], splice: true,
+  mpoPorts: null, fibers: 24, maxFibersVariant: 96, rackUnits: 1, fibersPerRu: 24, polish: [], fiberGrades: [], adapterTypes: [], pigtails: [], layoutVariants: [], splice: true,
   frontDoor: null,
 } satisfies Omit<PublicProduct, "slug" | "sku">;
 

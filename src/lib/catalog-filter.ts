@@ -1,11 +1,14 @@
 import type { PublicProduct } from "./catalog";
+import { CONNECTORS } from "./connectors";
+import { FIBER_TYPES, fiberTypesOf, POLISHES, polishesOf, type FiberType, type Polish } from "./fiber-variants";
 import { SERIES_KEYS } from "./series";
+
+export { CONNECTORS };
 
 // Filtering and sorting of the public catalog. Pure and driven only by URL
 // query parameters, so a filtered view can be shared as a link. Unknown or
 // malformed values are ignored (never an error, never reflected into HTML).
 
-export const CONNECTORS = ["SC", "LC", "MPO"] as const;
 export const RACK_UNITS = [1, 2, 3, 4, 6] as const;
 export const SORTS = ["default", "fibers-asc", "fibers-desc", "density-asc", "density-desc"] as const;
 export type Sort = (typeof SORTS)[number];
@@ -13,6 +16,8 @@ export type Sort = (typeof SORTS)[number];
 export type CatalogFilters = {
   series: string | null;
   connector: string | null;
+  fiberType: FiberType | null;
+  polish: Polish | null;
   rackUnits: number | null;
   fibersMin: number | null;
   fibersMax: number | null;
@@ -43,6 +48,8 @@ export function parseFilters(query: Query): CatalogFilters {
   return {
     series: oneOf(first(query, "series"), SERIES_KEYS),
     connector: oneOf(first(query, "connector"), CONNECTORS),
+    fiberType: oneOf(first(query, "fiber"), FIBER_TYPES),
+    polish: oneOf(first(query, "polish"), POLISHES),
     rackUnits: ru !== null && (RACK_UNITS as readonly number[]).includes(ru) ? ru : null,
     fibersMin: posInt(first(query, "fmin")),
     fibersMax: posInt(first(query, "fmax")),
@@ -53,7 +60,7 @@ export function parseFilters(query: Query): CatalogFilters {
 
 export function hasActiveFilters(f: CatalogFilters): boolean {
   return (
-    f.series !== null || f.connector !== null || f.rackUnits !== null || f.fibersMin !== null ||
+    f.series !== null || f.connector !== null || f.fiberType !== null || f.polish !== null || f.rackUnits !== null || f.fibersMin !== null ||
     f.fibersMax !== null || f.splice !== null || f.sort !== "default"
   );
 }
@@ -68,6 +75,8 @@ export function applyFilters(products: PublicProduct[], f: CatalogFilters): Publ
     (p) =>
       (f.series === null || p.series === f.series) &&
       (f.connector === null || hasConnector(p.connector, f.connector)) &&
+      (f.fiberType === null || fiberTypesOf(p.polish).includes(f.fiberType)) &&
+      (f.polish === null || polishesOf(p.polish).includes(f.polish)) &&
       (f.rackUnits === null || p.rackUnits === f.rackUnits) &&
       (f.fibersMin === null || (p.fibers !== null && p.fibers >= f.fibersMin)) &&
       (f.fibersMax === null || (p.fibers !== null && p.fibers <= f.fibersMax)) &&

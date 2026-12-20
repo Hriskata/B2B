@@ -15,6 +15,7 @@ export type CustomerInquiryItem = {
   quantity: number;
   polish: string | null;
   fibers: number | null;
+  layout: string | null;
 };
 
 export type CustomerInquiry = {
@@ -50,6 +51,7 @@ async function withItems(rows: (Omit<CustomerInquiry, "items" | "status"> & { st
       quantity: tables.inquiryItems.quantity,
       polish: tables.inquiryItems.polish,
       fibers: tables.inquiryItems.fibers,
+      layout: tables.inquiryItems.layout,
     })
     .from(tables.inquiryItems)
     .where(
@@ -71,6 +73,7 @@ async function withItems(rows: (Omit<CustomerInquiry, "items" | "status"> & { st
         quantity: i.quantity,
         polish: i.polish,
         fibers: i.fibers,
+        layout: i.layout,
       })),
     }),
   );

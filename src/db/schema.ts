@@ -12,6 +12,7 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+import { SERIES_KEYS } from "../lib/series-keys";
 
 // Customers and admins live in separate tables on purpose (checklist D):
 // a bug in customer code must not be able to turn a customer into an admin.
@@ -187,7 +188,7 @@ export const rateLimits = pgTable("rate_limits", {
   resetAt: timestamptz("reset_at").notNull(),
 });
 
-export const productSeries = pgEnum("product_series", ["hds", "uds", "quick-fit", "mpo"]);
+export const productSeries = pgEnum("product_series", SERIES_KEYS);
 
 // Catalog. Prices live in their own table on purpose: public queries only
 // ever read `products`, so a price cannot leak into a page, a sitemap or a
@@ -213,6 +214,15 @@ export const products = pgTable("products", {
   maxFibersVariant: integer("max_fibers_variant"),
   rackUnits: integer("rack_units"),
   polish: text().array(),
+  // Fiber grades from the brief (OS2, OM4); empty until the owner gives them.
+  fiberGrades: text("fiber_grades").array(),
+  // Adapter types (standard, shuttered) and pigtail options (without, standard,
+  // ribbon) from the brief; empty until an admin sets them for the model.
+  adapterTypes: text("adapter_types").array(),
+  pigtails: text().array(),
+  // The variants of the two pictures the model is offered in ("standard",
+  // "crossed"); the customer chooses one in the inquiry. Empty = no choice.
+  layoutVariants: text("layout_variants").array(),
   splice: boolean(),
   // null = not known yet (the catalog text does not say).
   frontDoor: boolean("front_door"),
@@ -328,6 +338,32 @@ export const inquiryStatusHistory = pgTable(
   ],
 );
 
+// A letter an admin wrote to the customer from the portal (D-38). The row is
+// made before sending ("sending"), so a letter that may have left is never
+// without a record; then it becomes "sent" or "failed". Only admins see it.
+export const inquiryMessages = pgTable(
+  "inquiry_messages",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    inquiryId: uuid("inquiry_id")
+      .notNull()
+      .references(() => inquiries.id, { onDelete: "cascade" }),
+    adminId: uuid("admin_id").references(() => admins.id, { onDelete: "set null" }),
+    adminEmail: text("admin_email").notNull(),
+    subject: text().notNull(),
+    body: text().notNull(),
+    state: text().$type<"sending" | "sent" | "failed">().notNull().default("sending"),
+    // Random value made with the form: a double submit sends one letter.
+    clientKey: uuid("client_key").notNull(),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    unique("inquiry_messages_client_key_unique").on(t.clientKey),
+    index("inquiry_messages_inquiry_id_idx").on(t.inquiryId),
+    check("inquiry_messages_state_known", sql`${t.state} in ('sending', 'sent', 'failed')`),
+  ],
+);
+
 // One product of an inquiry. The product name is copied, so an old inquiry
 // stays readable after the product is renamed.
 export const inquiryItems = pgTable(
@@ -346,11 +382,13 @@ export const inquiryItems = pgTable(
     // against the catalog on the server. null = the model has no such choice.
     polish: text(),
     fibers: integer(),
+    // "standard" or "crossed" (src/lib/layout-variant.ts); null = no choice.
+    layout: text(),
   },
   (t) => [
     // The same model may be asked for in several settings, each on its own line.
     unique("inquiry_items_line_unique")
-      .on(t.inquiryId, t.productId, t.polish, t.fibers)
+      .on(t.inquiryId, t.productId, t.polish, t.fibers, t.layout)
       .nullsNotDistinct(),
     index("inquiry_items_product_id_idx").on(t.productId),
     check("inquiry_items_quantity_positive", sql`${t.quantity} > 0`),

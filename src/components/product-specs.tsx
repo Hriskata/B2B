@@ -1,6 +1,8 @@
 import type { PublicProduct } from "@/lib/catalog";
 import { getDict, type Lang } from "@/i18n";
 import { commonSpecRows } from "@/lib/catalog-facts";
+import { ADAPTER_TYPES, PIGTAILS, adapterColorsOf } from "@/lib/adapter-options";
+import { fiberTypesOf, polishesOf } from "@/lib/fiber-variants";
 import { formatFibers } from "@/lib/product-options";
 import { seriesName } from "@/lib/series";
 
@@ -45,6 +47,21 @@ export function ProductSpecs({
   add(t.connector, p.connector);
   add(t.ports, p.ports !== null ? nf.format(p.ports) : null);
   add(t.mpoPorts, p.mpoPorts !== null ? nf.format(p.mpoPorts) : null);
+  // Read out of the variants ("SM/UPC", "MM/UPC"...); nothing when the model has none.
+  const fiberTypes = fiberTypesOf(p.polish).map((f) => t.fiberTypes[f]);
+  add(t.fiberType, fiberTypes.length > 0 ? fiberTypes.join(", ") : null);
+  // The grade (OS2, OM4) only when an admin has set it for this model.
+  add(t.fiberGrade, p.fiberGrades.length > 0 ? p.fiberGrades.join(", ") : null);
+  const polishes = polishesOf(p.polish);
+  add(t.polishType, polishes.length > 0 ? polishes.join(", ") : null);
+  // The color follows the configuration (blue UPC, green APC, violet OM4).
+  const colors = adapterColorsOf(p.polish, p.fiberGrades).map((c) => t.adapterColors[c]);
+  add(t.adapterColor, colors.length > 0 ? colors.join(", ") : null);
+  // Adapter type and pigtails only when an admin has set them for this model.
+  const adapterTypes = ADAPTER_TYPES.filter((a) => p.adapterTypes.includes(a)).map((a) => t.adapterTypes[a]);
+  add(t.adapterType, adapterTypes.length > 0 ? adapterTypes.join(", ") : null);
+  const pigtails = PIGTAILS.filter((a) => p.pigtails.includes(a)).map((a) => t.pigtailOptions[a]);
+  add(t.pigtails, pigtails.length > 0 ? pigtails.join(", ") : null);
   add(t.fibers, formatFibers(p, nf));
   add(t.height, p.rackUnits !== null ? `${p.rackUnits}RU` : null);
   add(t.fibersPerRu, p.fibersPerRu !== null ? nf.format(p.fibersPerRu) : null);

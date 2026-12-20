@@ -3,10 +3,11 @@ import { asc, eq } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { getDb, tables } from "@/db";
 import { writeAudit, type Actor } from "../audit";
+import type { SeriesKey } from "../series-keys";
 
 // Technical data; every value may be unknown (null / empty list).
 export type ProductSpecsInput = {
-  series: "hds" | "uds" | "quick-fit" | "mpo" | null;
+  series: SeriesKey | null;
   connector: string | null;
   ports: number | null;
   mpoPorts: number | null;
@@ -14,12 +15,16 @@ export type ProductSpecsInput = {
   maxFibersVariant: number | null;
   rackUnits: number | null;
   polish: string[];
+  fiberGrades: string[];
+  adapterTypes: string[];
+  pigtails: string[];
+  layoutVariants: string[];
   splice: boolean | null;
   frontDoor: boolean | null;
 };
 
 const SPEC_FIELDS = [
-  "series", "connector", "ports", "mpoPorts", "fibers", "maxFibersVariant", "rackUnits", "polish", "splice", "frontDoor",
+  "series", "connector", "ports", "mpoPorts", "fibers", "maxFibersVariant", "rackUnits", "polish", "fiberGrades", "adapterTypes", "pigtails", "layoutVariants", "splice", "frontDoor",
 ] as const;
 
 export type ProductInput = ProductSpecsInput & {
@@ -34,7 +39,14 @@ export type ProductInput = ProductSpecsInput & {
   priceCents: number | null;
 };
 
-export type AdminProduct = Omit<ProductInput, "polish"> & { id: string; polish: string[] | null };
+export type AdminProduct = Omit<ProductInput, "polish" | "fiberGrades" | "adapterTypes" | "pigtails" | "layoutVariants"> & {
+  id: string;
+  polish: string[] | null;
+  fiberGrades: string[] | null;
+  adapterTypes: string[] | null;
+  pigtails: string[] | null;
+  layoutVariants: string[] | null;
+};
 
 function pickSpecs(input: ProductSpecsInput): ProductSpecsInput {
   return {
@@ -46,6 +58,10 @@ function pickSpecs(input: ProductSpecsInput): ProductSpecsInput {
     maxFibersVariant: input.maxFibersVariant,
     rackUnits: input.rackUnits,
     polish: input.polish,
+    fiberGrades: input.fiberGrades,
+    adapterTypes: input.adapterTypes,
+    pigtails: input.pigtails,
+    layoutVariants: input.layoutVariants,
     splice: input.splice,
     frontDoor: input.frontDoor,
   };
@@ -75,6 +91,10 @@ const selection = {
   maxFibersVariant: tables.products.maxFibersVariant,
   rackUnits: tables.products.rackUnits,
   polish: tables.products.polish,
+  fiberGrades: tables.products.fiberGrades,
+  adapterTypes: tables.products.adapterTypes,
+  pigtails: tables.products.pigtails,
+  layoutVariants: tables.products.layoutVariants,
   splice: tables.products.splice,
   frontDoor: tables.products.frontDoor,
 };
@@ -162,7 +182,7 @@ export async function updateProduct(
       ["name", "description", "descriptionEn", "published", "sortOrder"] as const
     ).filter((field) => current[field] !== input[field]) as string[];
     for (const field of SPEC_FIELDS) {
-      if (JSON.stringify(current[field] ?? (field === "polish" ? [] : null)) !== JSON.stringify(input[field])) {
+      if (JSON.stringify(current[field] ?? (field === "polish" || field === "fiberGrades" || field === "adapterTypes" || field === "pigtails" || field === "layoutVariants" ? [] : null)) !== JSON.stringify(input[field])) {
         changed.push(field);
       }
     }

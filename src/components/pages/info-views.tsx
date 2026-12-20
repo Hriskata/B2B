@@ -56,48 +56,46 @@ export function ContactsView({ lang }: { lang: Lang }) {
 
 export function FaqView({ lang }: { lang: Lang }) {
   const t = getDict(lang).faq;
-  const pending = (
-    <span className="font-medium text-ember-300">{t.pending}</span>
-  );
+  const plain = (items: [string, string][]) =>
+    items.map(([q, a]) => ({ q, a: a as React.ReactNode }));
   // Sign-in related pages exist in both languages.
-  const questions: { q: string; a: React.ReactNode }[] = [
-    { q: t.items.who[0], a: t.items.who[1] },
-    { q: t.items.prices[0], a: t.items.prices[1] },
-    { q: t.items.buy[0], a: t.items.buy[1] },
-    { q: t.items.pay[0], a: t.items.pay[1] },
-    { q: t.items.users[0], a: t.items.users[1] },
+  const groups = [
+    ...t.groups.map((g) => ({ title: g.title, questions: plain(g.items) })),
     {
-      q: t.forgotQuestion,
-      a: (
-        <>
-          {t.forgotBefore}
-          <Link href={localePath(lang, "/forgot-password")} className="underline">
-            {t.forgotLink}
-          </Link>
-          {t.forgotAfter}
-        </>
-      ),
+      title: t.accountTitle,
+      questions: [
+        ...plain(t.accountItems),
+        {
+          q: t.forgotQuestion,
+          a: (
+            <>
+              {t.forgotBefore}
+              <Link href={localePath(lang, "/forgot-password")} className="underline">
+                {t.forgotLink}
+              </Link>
+              {t.forgotAfter}
+            </>
+          ),
+        },
+      ],
     },
-    { q: t.items.delivery[0], a: pending },
-    { q: t.items.invoice[0], a: pending },
   ];
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:py-12">
       <h1>{t.title}</h1>
-      <p
-        role="note"
-        className="mt-4 rounded-sm border border-dashed border-line-ember px-3 py-2 text-sm text-secondary"
-      >
-        {t.draft}
-      </p>
-      <div className="mt-6 flex flex-col gap-3">
-        {questions.map(({ q, a }) => (
-          <details key={q} className="faq-row">
-            <summary>{q}</summary>
-            <div className="mt-3 text-secondary">{a}</div>
-          </details>
-        ))}
-      </div>
+      {groups.map((g) => (
+        <section key={g.title} className="mt-8">
+          <h2 className="t-heading mb-3">{g.title}</h2>
+          <div className="flex flex-col gap-3">
+            {g.questions.map(({ q, a }) => (
+              <details key={q} className="faq-row">
+                <summary>{q}</summary>
+                <div className="mt-3 text-secondary">{a}</div>
+              </details>
+            ))}
+          </div>
+        </section>
+      ))}
     </main>
   );
 }

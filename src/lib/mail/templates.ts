@@ -195,7 +195,7 @@ export function registrationRejectedMail(to: string): Mail {
 // contact and message are typed by the customer and are read in the portal.
 export function inquiryAdminMail(
   to: string,
-  items: { name: string; quantity: number; polish: string | null; fibers: number | null }[],
+  items: { name: string; quantity: number; polish: string | null; fibers: number | null; layout?: string | null }[],
   companyInactive: boolean,
 ): Mail {
   // Catalog names and settings the server checked against the catalog only.
@@ -220,6 +220,33 @@ export function inquiryAdminMail(
   };
 }
 
+// A letter an admin wrote in the portal (D-38). The admin's own text, then a
+// short note in the customer's language saying which inquiry it is about. The
+// number in the subject is there so a reply can later be matched to it.
+export function inquiryReplyMail(
+  to: string,
+  m: { subject: string; body: string; inquiryId: string; inquiryDate: Date; lang: Lang },
+): Mail {
+  const base = getEnv().APP_URL.replace(/\/$/, "");
+  const url = `${base}${localePath(m.lang, `/account/inquiries/${m.inquiryId}`)}`;
+  const date = new Intl.DateTimeFormat(m.lang === "en" ? "en-GB" : "bg-BG", {
+    dateStyle: "medium",
+    timeZone: "Europe/Sofia",
+  }).format(m.inquiryDate);
+  const number = m.inquiryId.slice(0, 8).toUpperCase();
+  return {
+    to,
+    subject: `${m.subject} [№ ${number}]`,
+    text: [
+      m.body,
+      "",
+      "-- ",
+      "ODFFiber",
+      m.lang === "en" ? `About your inquiry of ${date}: ${url}` : `Относно запитването ви от ${date}: ${url}`,
+    ].join("\n"),
+  };
+}
+
 // Status of an inquiry changed to "sent" or "rejected" (decided 28.11.2026),
 // to the customer, in the language of the page the inquiry was sent from.
 // DRAFT texts for the owner to approve. "Sent" means the inquiry was
@@ -231,7 +258,7 @@ export function inquiryStatusMail(
   to: string,
   status: "sent" | "rejected",
   inquiryId: string,
-  items: { name: string; quantity: number; polish: string | null; fibers: number | null }[],
+  items: { name: string; quantity: number; polish: string | null; fibers: number | null; layout?: string | null }[],
   lang: Lang = "bg",
 ): Mail {
   const base = getEnv().APP_URL.replace(/\/$/, "");

@@ -335,7 +335,7 @@ describeDb("sending an inquiry", () => {
         { polish: "SM/APC" },
       ]) {
         const state = await submitInquiryAction(initialFormState, form({}, [{ slug: "odf-12", quantity: 1, ...item }]));
-        expect(state.fieldErrors?.items).toMatch(/полиране и брой влакна/);
+        expect(state.fieldErrors?.items).toMatch(/полиране, брой влакна и вариант/);
       }
       // A setting the model does not have at all.
       await createProduct({ slug: "plain" });
@@ -345,6 +345,42 @@ describeDb("sending an inquiry", () => {
       );
       expect(state.fieldErrors?.items).toBeTruthy();
       expect(await inquiryRows()).toHaveLength(0);
+    });
+  });
+
+  describe("picture variant of a model", () => {
+    it("saves the chosen variant, shows it to the admins by mail and refuses a missing or foreign one", async () => {
+      await createAdmin({ email: "owner@firma.bg", withTotp: false });
+      await createProduct({ slug: "odf-both", name: "Both", layoutVariants: ["standard", "crossed"] });
+      await createProduct({ slug: "odf-one", name: "One", layoutVariants: ["crossed"] });
+      await loginCustomer();
+
+      // Two variants and none chosen: refused, nothing saved.
+      const missing = await submitInquiryAction(initialFormState, form({}, [{ slug: "odf-both", quantity: 1 }]));
+      expect(missing.fieldErrors?.items).toBeTruthy();
+      // A variant the model is not offered in.
+      const foreign = await submitInquiryAction(
+        initialFormState,
+        form({}, [{ slug: "odf-one", quantity: 1, layout: "standard" }]),
+      );
+      expect(foreign.fieldErrors?.items).toBeTruthy();
+      expect(await inquiryRows()).toHaveLength(0);
+
+      const to = await send(
+        form({}, [
+          { slug: "odf-both", quantity: 1, layout: "standard" },
+          { slug: "odf-both", quantity: 2, layout: "crossed" },
+          // The only variant is given without asking.
+          { slug: "odf-one", quantity: 1 },
+        ]),
+      );
+
+      expect(to).toBe("/inquiry/sent");
+      const lines = (await itemRows()).map((i) => [i.productName, i.layout, i.quantity]);
+      expect(lines).toHaveLength(3);
+      expect(lines).toEqual(expect.arrayContaining([["Both", "standard", 1], ["Both", "crossed", 2], ["One", "crossed", 1]]));
+      await vi.waitFor(() => expect(inquiryMails()).toHaveLength(1));
+      expect(inquiryMails()[0].text).toContain("- Both (Crossed (FOTAG)): 2 бр.");
     });
   });
 

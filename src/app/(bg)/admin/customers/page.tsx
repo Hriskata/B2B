@@ -52,13 +52,13 @@ function BlockButton({
 
 async function Content({ searchParams }: { searchParams: PageProps<"/admin/customers">["searchParams"] }) {
   const admin = await requireAdmin();
-  const { month } = await searchParams;
+  const { year } = await searchParams;
   const companies = await listCustomers();
   const canBlock = can(admin.role, "block_accounts");
   if (companies.length === 0) return <p>Все още няма регистрирани фирми.</p>;
   return (
     <>
-    <ProfileCounters month={typeof month === "string" ? month : undefined} />
+    <ProfileCounters year={typeof year === "string" ? year : undefined} />
     <ul className="flex flex-col gap-4">
       {companies.map((c) => (
         <li key={c.id} className="card card-pad">

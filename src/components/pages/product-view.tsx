@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ProductImage } from "@/components/product-image";
+import { VariantPicker } from "@/components/variant-picker";
 import { ProductSpecs } from "@/components/product-specs";
 import { getDict, localePath, type Lang } from "@/i18n";
 import { getPublicProduct } from "@/lib/catalog";
@@ -78,12 +79,22 @@ export async function ProductView({
           <ProductSpecs product={product} lang={lang} />
           <p className="text-sm text-secondary">{t.product.inquiryNote}</p>
           {/* Adds the model to the inquiry list on /inquiry (in the page language). */}
-          <Link
-            href={localePath(lang, `/inquiry?product=${encodeURIComponent(product.slug)}`)}
-            className="btn btn-primary w-fit"
-          >
-            {t.product.inquiry}
-          </Link>
+          {product.layoutVariants.length > 0 ? (
+            <VariantPicker
+              variants={product.layoutVariants}
+              names={t.specs.layoutVariants}
+              legend={t.specs.layoutVariant}
+              inquiryHref={localePath(lang, `/inquiry?product=${encodeURIComponent(product.slug)}`)}
+              inquiryLabel={t.product.inquiry}
+            />
+          ) : (
+            <Link
+              href={localePath(lang, `/inquiry?product=${encodeURIComponent(product.slug)}`)}
+              className="btn btn-primary w-fit"
+            >
+              {t.product.inquiry}
+            </Link>
+          )}
         </div>
         {/* Serialised and escaped by serializeJsonLd; contain no price. */}
         <script

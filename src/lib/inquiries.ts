@@ -33,19 +33,19 @@ export type InquiryInput = {
   lang?: Lang;
   // polish and fibers: the chosen settings (product-options.ts); missing for
   // a model without that choice.
-  items: { slug: string; quantity: number; polish?: string | null; fibers?: number | null }[];
+  items: { slug: string; quantity: number; polish?: string | null; fibers?: number | null; layout?: string | null }[];
 };
 
 export type SubmitResult = "ok" | "rate_limited" | "product_unavailable" | "invalid_options" | "quantity_too_large";
 
-type Line = { slug: string; quantity: number; polish: string | null; fibers: number | null };
+type Line = { slug: string; quantity: number; polish: string | null; fibers: number | null; layout?: string | null };
 
 // The same product in the same settings twice becomes one line with the sum;
 // other settings stay separate lines.
 export function mergeItems(items: Line[]): Line[] {
   const byKey = new Map<string, Line>();
   for (const item of items) {
-    const key = JSON.stringify([item.slug, item.polish, item.fibers]);
+    const key = JSON.stringify([item.slug, item.polish, item.fibers, item.layout ?? null]);
     const seen = byKey.get(key);
     if (seen) seen.quantity += item.quantity;
     else byKey.set(key, { ...item });
@@ -76,6 +76,7 @@ export async function submitInquiry(
       polish: tables.products.polish,
       fibers: tables.products.fibers,
       maxFibersVariant: tables.products.maxFibersVariant,
+      layoutVariants: tables.products.layoutVariants,
     })
     .from(tables.products)
     .where(and(inArray(tables.products.slug, slugs), eq(tables.products.published, true)));
@@ -152,6 +153,7 @@ export async function submitInquiry(
           quantity: item.quantity,
           polish: item.polish,
           fibers: item.fibers,
+          layout: item.layout ?? null,
         };
       }),
     );
@@ -189,6 +191,7 @@ export async function notifyInquiryRecipients(inquiryId: string): Promise<void> 
       quantity: tables.inquiryItems.quantity,
       polish: tables.inquiryItems.polish,
       fibers: tables.inquiryItems.fibers,
+      layout: tables.inquiryItems.layout,
     })
     .from(tables.inquiryItems)
     .where(eq(tables.inquiryItems.inquiryId, inquiryId))

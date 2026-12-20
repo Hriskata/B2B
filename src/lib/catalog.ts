@@ -2,6 +2,8 @@ import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb, tables } from "@/db";
+import type { SeriesKey } from "./series-keys";
+import { LAYOUT_VARIANTS, type LayoutVariant } from "./layout-variant";
 
 // PUBLIC catalog data. These functions are cached and shared by every visitor,
 // so they must never read prices: they select explicit columns of `products`
@@ -9,7 +11,7 @@ import { getDb, tables } from "@/db";
 
 export type ProductSpecs = {
   sku: string | null;
-  series: "hds" | "uds" | "quick-fit" | "mpo" | null;
+  series: SeriesKey | null;
   connector: string | null;
   ports: number | null;
   mpoPorts: number | null;
@@ -19,6 +21,10 @@ export type ProductSpecs = {
   // Computed from fibers and rackUnits, never stored.
   fibersPerRu: number | null;
   polish: string[];
+  fiberGrades: string[];
+  adapterTypes: string[];
+  pigtails: string[];
+  layoutVariants: LayoutVariant[];
   splice: boolean | null;
   // null = not known yet.
   frontDoor: boolean | null;
@@ -46,6 +52,10 @@ const publicColumns = {
   maxFibersVariant: tables.products.maxFibersVariant,
   rackUnits: tables.products.rackUnits,
   polish: tables.products.polish,
+  fiberGrades: tables.products.fiberGrades,
+  adapterTypes: tables.products.adapterTypes,
+  pigtails: tables.products.pigtails,
+  layoutVariants: tables.products.layoutVariants,
   splice: tables.products.splice,
   frontDoor: tables.products.frontDoor,
 };
@@ -54,11 +64,22 @@ function toPublic(row: {
   fibers: number | null;
   rackUnits: number | null;
   polish: string[] | null;
-} & Omit<PublicProduct, "fibersPerRu" | "polish" | "fibers" | "rackUnits">): PublicProduct {
+  fiberGrades: string[] | null;
+  adapterTypes: string[] | null;
+  pigtails: string[] | null;
+  layoutVariants: string[] | null;
+} & Omit<
+  PublicProduct,
+  "fibersPerRu" | "polish" | "fiberGrades" | "adapterTypes" | "pigtails" | "layoutVariants" | "fibers" | "rackUnits"
+>): PublicProduct {
   return {
     ...row,
     fibersPerRu: row.fibers !== null && row.rackUnits ? row.fibers / row.rackUnits : null,
     polish: row.polish ?? [],
+    fiberGrades: row.fiberGrades ?? [],
+    adapterTypes: row.adapterTypes ?? [],
+    pigtails: row.pigtails ?? [],
+    layoutVariants: LAYOUT_VARIANTS.filter((v) => row.layoutVariants?.includes(v)),
   } as PublicProduct;
 }
 

@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/product-card";
 import { getDict, localePath, type Lang } from "@/i18n";
 import { listPublicProducts } from "@/lib/catalog";
 import { applyFilters, parseFilters } from "@/lib/catalog-filter";
+import { connectorsInUse } from "@/lib/connectors";
 import { pageUrl } from "@/lib/page-meta";
 import { itemListJsonLd, serializeJsonLd } from "@/lib/seo";
 import { SERIES_KEYS, seriesName } from "@/lib/series";
@@ -63,7 +64,7 @@ async function Catalog({
   const products = applyFilters(all, filters);
   return (
     <>
-      <CatalogFiltersForm filters={filters} lang={lang} />
+      <CatalogFiltersForm filters={filters} lang={lang} connectors={connectorsInUse(all)} />
       <p className="mb-4 text-sm text-secondary" aria-live="polite">
         {t.shown(products.length, all.length)}
       </p>

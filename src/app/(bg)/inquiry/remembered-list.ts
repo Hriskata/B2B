@@ -1,3 +1,4 @@
+import { isLayoutVariant } from "@/lib/layout-variant";
 const SAFE_SLUG = /^[a-z0-9-]{1,100}$/;
 export const MAX_STORED = 50;
 
@@ -7,7 +8,7 @@ export const MAX_STORED = 50;
 // a full list. A damaged stored value is treated as an empty list. The form
 // checks every stored line against the catalog again, so nothing here is
 // trusted.
-export function withProduct(stored: string | null, slug: string): string | null {
+export function withProduct(stored: string | null, slug: string, layout: string | null = null): string | null {
   if (!SAFE_SLUG.test(slug)) return null;
   let list: unknown[] = [];
   try {
@@ -18,5 +19,5 @@ export function withProduct(stored: string | null, slug: string): string | null 
   }
   if (list.some((x) => (x as { slug?: unknown } | null)?.slug === slug)) return null;
   if (list.length >= MAX_STORED) return null;
-  return JSON.stringify([...list, { slug, quantity: 1, polish: null, fibers: null }]);
+  return JSON.stringify([...list, { slug, quantity: 1, polish: null, fibers: null, layout: isLayoutVariant(layout) ? layout : null }]);
 }

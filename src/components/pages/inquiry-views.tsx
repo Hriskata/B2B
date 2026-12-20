@@ -30,7 +30,7 @@ export function InquiryView({ lang, searchParams }: { lang: Lang; searchParams: 
 async function InquiryBody({ lang, searchParams }: { lang: Lang; searchParams: SearchParams }) {
   const t = getFormText(lang).inquiry;
   const user = await getCurrentUser();
-  const { product } = await searchParams;
+  const { product, layout } = await searchParams;
   if (!user) {
     // They are sent straight to registration (GuestToRegister); the model they
     // came with is kept for later (in this browser). The text below shows only
@@ -47,7 +47,7 @@ async function InquiryBody({ lang, searchParams }: { lang: Lang; searchParams: S
             {t.login}
           </Link>
         </div>
-        <GuestToRegister slug={typeof product === "string" ? product : null} href={localePath(lang, "/register")} />
+        <GuestToRegister slug={typeof product === "string" ? product : null} layout={typeof layout === "string" ? layout : null} href={localePath(lang, "/register")} />
       </>
     );
   }
@@ -63,6 +63,7 @@ async function InquiryBody({ lang, searchParams }: { lang: Lang; searchParams: S
       <InquiryForm
         products={products}
         initialSlug={typeof product === "string" ? product : null}
+        initialLayout={typeof layout === "string" ? layout : null}
         defaultName={user.fullName ?? ""}
         lang={lang}
       />

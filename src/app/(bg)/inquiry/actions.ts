@@ -17,6 +17,7 @@ const itemsSchema = z
       quantity: z.number().int().min(1).max(INQUIRY_LIMITS.quantity),
       // Checked against the catalog in submitInquiry (product-options.ts).
       polish: z.string().max(40).nullish(),
+      layout: z.string().max(20).nullish(),
       fibers: z.number().int().positive().max(100_000).nullish(),
     }),
   )
@@ -110,7 +111,7 @@ async function submit(prev: FormState, formData: FormData, lang: Lang): Promise<
   }
   if (result === "invalid_options") {
     return failure(prev, MESSAGES.invalidInput, {
-      fieldErrors: { items: "Изберете полиране и брой влакна за всеки продукт от предложените варианти." },
+      fieldErrors: { items: "Изберете полиране, брой влакна и вариант за всеки продукт от предложените възможности." },
       values,
     });
   }

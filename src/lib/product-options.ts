@@ -6,17 +6,22 @@
 // Ports have no variants in the catalog data, so they are not a choice.
 // Pure functions: used by the product page, the inquiry form and the server.
 
+import { isLayoutVariant, LAYOUT_VARIANT_NAMES } from "./layout-variant";
+
 export type FiberRange = { min: number; max: number };
 
 export type ProductOptions = {
   polish: string[];
   fibers: FiberRange | null;
+  // The picture variants the model is offered in (layout-variant.ts).
+  layouts: string[];
 };
 
 export type OptionSource = {
   polish: string[] | null;
   fibers: number | null;
   maxFibersVariant: number | null;
+  layoutVariants?: string[] | null;
 };
 
 export function fiberRange(p: Pick<OptionSource, "fibers" | "maxFibersVariant">): FiberRange | null {
@@ -25,7 +30,7 @@ export function fiberRange(p: Pick<OptionSource, "fibers" | "maxFibersVariant">)
 }
 
 export function productOptions(p: OptionSource): ProductOptions {
-  return { polish: p.polish ?? [], fibers: fiberRange(p) };
+  return { polish: p.polish ?? [], fibers: fiberRange(p), layouts: (p.layoutVariants ?? []).filter(isLayoutVariant) };
 }
 
 // "24–96" when there are variants, else the one number; null when unknown.
@@ -38,11 +43,14 @@ export function formatFibers(
   return range ? `${nf.format(range.min)}–${nf.format(range.max)}` : nf.format(p.fibers);
 }
 
-export type ChosenOptions = { polish: string | null; fibers: number | null };
+export type ChosenOptions = { polish: string | null; fibers: number | null; layout?: string | null };
 
 // For the admin portal and the admin email (Bulgarian): "SM/APC, 48 влакна".
 export function choiceText(c: ChosenOptions, lang: "bg" | "en" = "bg"): string {
-  return [c.polish, c.fibers !== null ? `${c.fibers} ${lang === "en" ? "fibers" : "влакна"}` : null].filter(Boolean).join(", ");
+  const layout = isLayoutVariant(c.layout) ? LAYOUT_VARIANT_NAMES[lang][c.layout] : null;
+  return [c.polish, c.fibers !== null ? `${c.fibers} ${lang === "en" ? "fibers" : "влакна"}` : null, layout]
+    .filter(Boolean)
+    .join(", ");
 }
 
 // Checks a choice against the catalog. A model with one polish variant gets
@@ -50,7 +58,7 @@ export function choiceText(c: ChosenOptions, lang: "bg" | "en" = "bg"): string {
 // Returns null when the choice is missing or not offered.
 export function resolveOptions(
   options: ProductOptions,
-  chosen: { polish?: string | null; fibers?: number | null },
+  chosen: { polish?: string | null; fibers?: number | null; layout?: string | null },
 ): ChosenOptions | null {
   let polish: string | null = null;
   if (options.polish.length === 1) {
@@ -71,5 +79,17 @@ export function resolveOptions(
   } else if (chosen.fibers != null) {
     return null;
   }
-  return { polish, fibers };
+
+  // The same rule as for the polish: one variant is given, several are asked.
+  let layout: string | null = null;
+  if (options.layouts.length === 1) {
+    layout = options.layouts[0];
+    if (chosen.layout != null && chosen.layout !== layout) return null;
+  } else if (options.layouts.length > 1) {
+    if (chosen.layout == null || !options.layouts.includes(chosen.layout)) return null;
+    layout = chosen.layout;
+  } else if (chosen.layout != null) {
+    return null;
+  }
+  return { polish, fibers, layout };
 }

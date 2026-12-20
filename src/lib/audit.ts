@@ -25,6 +25,7 @@ export type AuditAction =
   | "inquiry.accept"
   | "inquiry.decline"
   | "inquiry.status"
+  | "inquiry.message"
   | "company_change.approve"
   | "company_change.reject"
   | "registration.approve"
