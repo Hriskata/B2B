@@ -29,7 +29,7 @@
   --text-secondary: #a39a93;
   --text-muted: #7a706a; /* short, non-critical text only */
   --text-on-ember: #ffffff;
-  --surface-light: #ffffff; /* only behind the opaque white product renders */
+  --surface-light: #ffffff; /* only behind the diagrams with dark text */
 
   /* Radii */
   --radius-sm: 10px;
@@ -597,6 +597,14 @@
   /* Product renders are opaque on a white background: a light, rounded tile */
   .image-tile {
     background: var(--surface-light);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  /* Frame of a cut-out product photo: dark, with a faint ember border. */
+  .photo-tile {
+    background: var(--surface-raised);
+    border: 1px solid rgba(215, 0, 15, 0.35);
     border-radius: var(--radius-md);
     overflow: hidden;
   }

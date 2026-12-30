@@ -29,7 +29,7 @@ describe("sitemap", () => {
     const byUrl = new Map(entries.map((e) => [e.url, e]));
 
     for (const url of ["http://localhost:3200/products/hds-odf-002-sc24", "http://localhost:3200/en/products/hds-odf-002-sc24"]) {
-      expect(byUrl.get(url)?.images).toEqual(["http://localhost:3200/images/products/hds-odf-002-sc24.webp"]);
+      expect(byUrl.get(url)?.images).toEqual(["http://localhost:3200/images/products/hds-odf-002-sc24-transparent.webp"]);
     }
     expect(byUrl.get("http://localhost:3200/products/bez-snimka")).not.toHaveProperty("images");
     // Pages that are not products have no picture entry.

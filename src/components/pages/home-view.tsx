@@ -212,7 +212,7 @@ async function NumbersAndSeries({ lang }: { lang: Lang }) {
           {series.map((s) => (
             <li key={s.key}>
               <Link href={localePath(lang, `/series/${s.key}`)} className="card card-interactive flex h-full flex-col overflow-hidden">
-                <div className="relative aspect-[16/9] bg-[var(--surface-light)]">
+                <div className="photo-tile relative m-3 aspect-[16/9]">
                   {s.picture ? (
                     <Image
                       src={s.picture}

@@ -34,9 +34,9 @@ export function ProductImage({
       </div>
     );
   }
-  // The renders are opaque on a white background, so they sit in a light, rounded tile.
+  // The renders are cut out of their background and sit straight on the dark surface.
   return (
-    <div className={`${frame} image-tile`}>
+    <div className={`${frame} photo-tile`}>
       <Image
         src={src}
         alt={alt}

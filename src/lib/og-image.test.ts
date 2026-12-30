@@ -31,7 +31,7 @@ async function bytes(res: Response) {
 
 describe("product render file", () => {
   it("finds a model's render by its SKU", () => {
-    expect(productImageName("HDS-ODF-002-SC24")).toBe("hds-odf-002-sc24.webp");
+    expect(productImageName("HDS-ODF-002-SC24")).toBe("hds-odf-002-sc24-transparent.webp");
   });
 
   it("never turns a SKU into a path, and has nothing for an unknown model", () => {
@@ -42,7 +42,7 @@ describe("product render file", () => {
   });
 
   it("gives the public address of a render", () => {
-    expect(productImageSrc("HDS-ODF-002-SC24")).toBe("/images/products/hds-odf-002-sc24.webp");
+    expect(productImageSrc("HDS-ODF-002-SC24")).toBe("/images/products/hds-odf-002-sc24-transparent.webp");
   });
 });
 
