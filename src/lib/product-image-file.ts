@@ -4,7 +4,7 @@ import path from "node:path";
 // Product renders live in public/images/products/<sku in lower case>.webp
 // (made by scripts/extract-product-images.py from the owner's catalog). The
 // cut-out next to it, <sku>-transparent.webp, is what the site shows; it is
-// made by scripts/cut-product-backgrounds.mjs and must be remade with it.
+// made by scripts/cut-product-backgrounds.py and must be remade with it.
 const IMAGE_DIR = path.join(process.cwd(), "public", "images", "products");
 const SAFE_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
