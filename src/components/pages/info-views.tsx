@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PendingLegal } from "@/components/pending-legal";
 import { getDict, localePath, type Lang } from "@/i18n";
 import { SITE } from "@/lib/site";
+import { privacyText } from "@/i18n/privacy";
 
 // "About", "Contact", "FAQ" and the legal pages, in both languages. Texts
 // come from src/i18n; contact values from src/lib/site.ts (null until the
@@ -104,8 +105,42 @@ export function TermsView({ lang }: { lang: Lang }) {
   return <PendingLegal lang={lang} title={getDict(lang).legal.terms} />;
 }
 
+// A draft (D-40): shown with a clear note, the page stays noindex.
 export function PrivacyView({ lang }: { lang: Lang }) {
-  return <PendingLegal lang={lang} title={getDict(lang).legal.privacy} />;
+  const { note, updated, sections } = privacyText(lang, SITE.operator);
+  const pendingLabel = lang === "bg" ? "ЧАКА" : "PENDING";
+  return (
+    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:py-12">
+      <h1>{getDict(lang).legal.privacy}</h1>
+      <p role="note" className="mt-6 rounded-lg border border-dashed border-line-ember p-4 font-medium">
+        {note}
+      </p>
+      <p className="mt-3 text-sm text-secondary">{updated}</p>
+      {sections.map((section) => (
+        <section key={section.title} className="mt-10">
+          <h2>{section.title}</h2>
+          {section.blocks.map((block, i) =>
+            typeof block === "string" ? (
+              <p key={i} className="mt-3 text-secondary">
+                {block}
+              </p>
+            ) : Array.isArray(block) ? (
+              <ul key={i} className="mt-3 list-disc space-y-1 pl-5 text-secondary">
+                {block.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            ) : (
+              <p key={i} className="mt-3 rounded-lg border border-dashed border-line-ember p-3 text-sm text-secondary">
+                <span className="mr-2 font-medium text-ember-300">{pendingLabel}</span>
+                {block.pending}
+              </p>
+            ),
+          )}
+        </section>
+      ))}
+    </main>
+  );
 }
 
 // The table is a TECHNICAL inventory of what this site really sets (taken
