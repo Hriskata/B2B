@@ -9,7 +9,19 @@ import { inquiryStatusMail } from "../mail/templates";
 // Admin side of the inquiries: the list, the decision on an inquiry of an
 // inactive company, and the statistics per product.
 
-export async function listInquiries(limit = 200) {
+// How many inquiries each status has (for the tabs).
+export async function countInquiriesByStatus(): Promise<Record<InquiryStatus, number>> {
+  const rows = await getDb()
+    .select({ status: tables.inquiries.status, n: sql<number>`count(*)::int` })
+    .from(tables.inquiries)
+    .groupBy(tables.inquiries.status);
+  const out: Record<InquiryStatus, number> = { received: 0, confirmed: 0, sent: 0, rejected: 0 };
+  for (const r of rows) if (isInquiryStatus(r.status)) out[r.status] = r.n;
+  return out;
+}
+
+// The latest inquiries, optionally only those with one status.
+export async function listInquiries(limit = 200, status?: InquiryStatus) {
   const db = getDb();
   const rows = await db
     .select({
@@ -35,6 +47,7 @@ export async function listInquiries(limit = 200) {
     .innerJoin(tables.users, eq(tables.users.id, tables.inquiries.userId))
     .innerJoin(tables.companies, eq(tables.companies.id, tables.inquiries.companyId))
     .leftJoin(tables.admins, eq(tables.admins.id, tables.inquiries.decidedByAdminId))
+    .where(status ? eq(tables.inquiries.status, status) : undefined)
     .orderBy(desc(tables.inquiries.createdAt))
     .limit(Math.min(Math.max(limit, 1), 500));
   if (rows.length === 0) return [];

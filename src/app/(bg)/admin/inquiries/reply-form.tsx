@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { FormMessage, SubmitButton } from "@/components/form-parts";
 import { initialFormState } from "@/lib/form-state";
 import { sendInquiryMessageAction } from "../manage-actions";
+import { StatusIcon } from "./status-look";
 
 // "Отговори" under an inquiry. The ids carry the inquiry id: there is one such
 // form per inquiry on the page. The recipient is shown, not sent: the server
@@ -26,7 +27,10 @@ export function ReplyForm({
   const bodyError = state.fieldErrors?.body;
   return (
     <details className="mt-3">
-      <summary className="btn btn-secondary w-fit cursor-pointer list-none">Отговори</summary>
+      <summary className="btn btn-outline w-fit cursor-pointer list-none">
+        <StatusIcon name="reply" />
+        Отговори
+      </summary>
       <form action={action} className="mt-3 flex max-w-2xl flex-col gap-3" noValidate>
         <input type="hidden" name="inquiryId" value={inquiryId} />
         <input type="hidden" name="clientKey" value={clientKey} />

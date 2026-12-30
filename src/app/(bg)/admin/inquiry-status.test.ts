@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 import { getDb, tables } from "@/db";
+import { countInquiriesByStatus, listInquiries } from "@/lib/admin/inquiries";
 import { getOwnInquiry, listOwnInquiries } from "@/lib/customer-inquiries";
 import { initialFormState } from "@/lib/form-state";
 import { createProduct } from "@/test/catalog-factories";
@@ -141,5 +142,24 @@ describeDb("the customer sees only their own inquiries", () => {
     for (const secret of ["companyInactive", "registryStatus", "decision", "код 77", "declined"]) {
       expect(json).not.toContain(secret);
     }
+  });
+});
+
+describeDb("admin inquiry tabs", () => {
+  it("lists and counts inquiries per status, and an inquiry moves to its new tab", async () => {
+    const p = await createProduct();
+    const user = await createUser({ email: "klient@firma.bg" });
+    const a = await makeInquiry(user, p.id, p.name);
+    const b = await makeInquiry(user, p.id, p.name);
+    await loginAdminAs("editor@firma.bg", "editor");
+
+    expect(await countInquiriesByStatus()).toEqual({ received: 2, confirmed: 0, sent: 0, rejected: 0 });
+    await setInquiryStatusAction(fd({ inquiryId: a.id, status: "confirmed" }));
+
+    expect(await countInquiriesByStatus()).toEqual({ received: 1, confirmed: 1, sent: 0, rejected: 0 });
+    expect((await listInquiries(200, "received")).map((q) => q.id)).toEqual([b.id]);
+    expect((await listInquiries(200, "confirmed")).map((q) => q.id)).toEqual([a.id]);
+    expect(await listInquiries(200, "sent")).toHaveLength(0);
+    expect(await listInquiries(200)).toHaveLength(2);
   });
 });

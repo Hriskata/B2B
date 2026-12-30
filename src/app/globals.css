@@ -233,6 +233,26 @@
     color: var(--text-primary);
   }
 
+  /* Quieter than primary, louder than secondary: an ember tint or outline. */
+  .btn-tonal {
+    background: var(--ember-900);
+    border: 1px solid var(--ember-300);
+    color: var(--text-on-ember);
+  }
+  .btn-tonal:hover:not(:disabled) {
+    color: var(--text-on-ember);
+    box-shadow: var(--glow-sm);
+  }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border-ember);
+    color: var(--ember-300);
+  }
+  .btn-outline:hover:not(:disabled) {
+    background: var(--ember-900);
+    color: var(--text-on-ember);
+  }
+
   /* --- Pill label / badge --- */
   .pill {
     display: inline-flex;

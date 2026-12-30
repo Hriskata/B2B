@@ -1,7 +1,7 @@
 import { Inter } from "next/font/google";
 import { Suspense } from "react";
 import { getDict, type Lang } from "@/i18n";
-import { AdminSidebar } from "./admin-sidebar";
+import { AdminBottomSpace, AdminSidebar } from "./admin-sidebar";
 import { Analytics } from "./analytics";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
@@ -39,6 +39,9 @@ export function SiteShell({
           <div className="flex min-w-0 flex-1 flex-col">{children}</div>
         </div>
         <SiteFooter lang={lang} />
+        <Suspense fallback={null}>
+          <AdminBottomSpace />
+        </Suspense>
         <Suspense fallback={null}>
           <Analytics lang={lang} />
         </Suspense>

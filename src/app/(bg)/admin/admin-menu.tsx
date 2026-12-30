@@ -5,11 +5,11 @@ import { usePathname } from "next/navigation";
 import { adminLogoutAction } from "./actions";
 
 // The admin menu. On a laptop or desktop (lg and wider) it is a fixed column
-// on the left; on a tablet or phone it is a collapsible "Меню" above the page.
+// on the left; on a tablet or phone it is a bar at the bottom of the screen that slides sideways.
 // Only shown with a complete session (the layout decides).
 // Icons are small inline line icons (1.5 stroke), so no icon library is needed.
 
-type Item = { href: string; label: string; icon: React.ReactNode; ownersOnly?: boolean };
+type Item = { href: string; label: string; short?: string; icon: React.ReactNode; ownersOnly?: boolean };
 
 const svg = (children: React.ReactNode) => (
   <svg
@@ -41,6 +41,7 @@ const ITEMS: Item[] = [
   {
     href: "/admin/products",
     label: "Продукти и цени",
+    short: "Продукти",
     icon: svg(
       <>
         <path d="M12 3 4 7v10l8 4 8-4V7z" />
@@ -82,6 +83,7 @@ const ITEMS: Item[] = [
   {
     href: "/admin/customers",
     label: "Клиенти и фирми",
+    short: "Клиенти",
     icon: svg(
       <>
         <path d="M4 20V6l8-3v17M12 9h8v11" />
@@ -92,6 +94,7 @@ const ITEMS: Item[] = [
   {
     href: "/admin/admins",
     label: "Администратори",
+    short: "Админи",
     icon: svg(
       <>
         <path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z" />
@@ -102,6 +105,7 @@ const ITEMS: Item[] = [
   {
     href: "/admin/access",
     label: "Права на достъп",
+    short: "Права",
     ownersOnly: true,
     icon: svg(
       <>
@@ -113,6 +117,7 @@ const ITEMS: Item[] = [
   {
     href: "/admin/audit",
     label: "Журнал на промените",
+    short: "Журнал",
     icon: svg(
       <>
         <path d="M6 3h9l4 4v14H6z" />
@@ -123,6 +128,7 @@ const ITEMS: Item[] = [
   {
     href: "/admin/change-password",
     label: "Смяна на парола",
+    short: "Парола",
     icon: svg(
       <>
         <rect x="5" y="10.5" width="14" height="10" rx="2" />
@@ -184,19 +190,50 @@ export function AdminMenu({ email, role, isOwner }: { email: string; role: strin
   const pathname = usePathname() ?? "/admin";
   return (
     <div className="lg:w-64 lg:shrink-0">
-      {/* Phone and tablet: a collapsible menu above the page. */}
-      <details className="border-b border-line bg-section lg:hidden">
-        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-primary">
-          <span>Меню</span>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-            <path d="M4 7h16M4 12h16M4 17h16" />
-          </svg>
-        </summary>
-        <nav aria-label="Администрация" className="px-4 pb-4">
-          <Links pathname={pathname} isOwner={isOwner} />
-          <Account email={email} role={role} />
-        </nav>
-      </details>
+      {/* Phone and tablet: a bar fixed to the bottom of the screen that slides
+          sideways; the last item is the logout button. */}
+      <nav
+        aria-label="Администрация"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-section pb-[env(safe-area-inset-bottom)] lg:hidden"
+      >
+        <ul className="flex snap-x gap-1 overflow-x-auto overscroll-x-contain px-2 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {ITEMS.filter((item) => isOwner || !item.ownersOnly).map((item) => {
+            const active = isActive(pathname, item.href);
+            return (
+              <li key={item.href} className="shrink-0 snap-start">
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-14 w-20 flex-col items-center justify-center gap-1 rounded-sm border px-1 text-center text-[11px] leading-tight transition-colors ${
+                    active
+                      ? "border-line-ember bg-raised text-primary"
+                      : "border-transparent text-secondary hover:bg-raised hover:text-primary"
+                  }`}
+                >
+                  <span className={active ? "text-ember-300" : ""}>{item.icon}</span>
+                  <span>{item.short ?? item.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+          <li className="shrink-0 snap-start">
+            <form action={adminLogoutAction}>
+              <button
+                type="submit"
+                title={email}
+                className="flex min-h-14 w-20 flex-col items-center justify-center gap-1 rounded-sm border border-transparent px-1 text-center text-[11px] leading-tight text-secondary hover:bg-raised hover:text-primary"
+              >
+                {svg(
+                  <>
+                    <path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10" />
+                  </>,
+                )}
+                <span>Изход</span>
+              </button>
+            </form>
+          </li>
+        </ul>
+      </nav>
 
       {/* Laptop and desktop: a fixed column on the left. */}
       <nav

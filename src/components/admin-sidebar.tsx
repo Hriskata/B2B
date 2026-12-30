@@ -17,3 +17,11 @@ export async function AdminSidebar() {
   if (admin.mustChangePassword) return null;
   return <AdminMenu email={admin.email} role={ROLE_LABEL[admin.role]} isOwner={admin.kind === "owner"} />;
 }
+
+// Empty space at the end of the page, so the bottom menu bar (phone and
+// tablet) never covers the last lines or the footer.
+export async function AdminBottomSpace() {
+  const admin = await getCurrentAdmin("full");
+  if (!admin || admin.mustChangePassword) return null;
+  return <div className="h-20 lg:hidden" aria-hidden="true" />;
+}
