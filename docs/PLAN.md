@@ -525,3 +525,4 @@ MVP е достатъчен, когато фирма може да се реги
   - IRS, TIN Matching (обновена 10.08.2026): https://www.irs.gov/tax-professionals/taxpayer-identification-number-tin-matching - „TIN Matching is only for payers and their authorized agents that submit information returns“.
     [x] (30.12.2026) опитите за вход се броят преди проверката на паролата; дневно почистване на сървъра (U-10); допълнени данни в политиката за поверителност (U-102 остава).
     [x] (30.12.2026) „Регистрации“ в админ портала има раздели „Чакащи“, „Одобрени“ и „Отхвърлени“.
+- [x] 30.12.2026: снимките на 22 модела са подменени с новите от собственика (`C:\Odffiber`, вариант SM UPC). Без нов файл: HDS SC12, UDS LC144, HD LC144 → MPO. Повторно пускане на `scripts/extract-product-images.py` би презаписало новите снимки.
