@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { listAdmins } from "@/lib/admin/admins";
 import { requireAdmin } from "@/lib/auth/current";
 import { canManageAccess, LEVEL_LABEL, levelOf } from "@/lib/permissions";
-import { setAdminAccessAction, setAdminRoleAction } from "../manage-actions";
+import { RoleForm } from "../admins/role-form";
+import { setAdminAccessAction } from "../manage-actions";
 
 export const metadata: Metadata = { title: "Права на достъп (админ)" };
 
@@ -58,22 +59,7 @@ async function Content() {
               {canChange && (
                 <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
                   {a.status === "active" && (
-                    <form action={setAdminRoleAction} className="flex flex-wrap items-end gap-2">
-                      <input type="hidden" name="adminId" value={a.id} />
-                      <div className="flex flex-col gap-1">
-                        <label htmlFor={`role-${a.id}`} className="text-sm font-medium">
-                          Роля
-                        </label>
-                        <select id={`role-${a.id}`} name="role" defaultValue={levelOf(a)} className="input">
-                          <option value="viewer">Само преглед</option>
-                          <option value="editor">Преглед и редакция</option>
-                          <option value="owner">Собственик</option>
-                        </select>
-                      </div>
-                      <button type="submit" className="btn btn-secondary">
-                        Запази ролята
-                      </button>
-                    </form>
+                    <RoleForm admin={a} />
                   )}
                   {a.status === "active" ? (
                     <details className="text-sm">

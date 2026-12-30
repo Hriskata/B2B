@@ -7,6 +7,7 @@ import { AddAdminForm } from "./add-admin-form";
 import { StatusIcon } from "../inquiries/status-look";
 import { resendAdminInviteAction } from "../manage-actions";
 import { DeleteAdminForm } from "./delete-form";
+import { RoleForm } from "./role-form";
 import { ResetTwoFactorForm } from "./reset-form";
 
 export const metadata: Metadata = { title: "Админи" };
@@ -73,6 +74,11 @@ async function Content() {
                 <dt className="text-secondary">Добавен</dt>
                 <dd>{when.format(a.createdAt)}</dd>
               </dl>
+              {isOwner && a.id !== me.id && a.status === "active" && (
+                <div className="mt-3">
+                  <RoleForm admin={a} />
+                </div>
+              )}
               {canManage && a.passwordMustChange && a.status === "active" && (
                 <form action={resendAdminInviteAction} className="mt-3">
                   <input type="hidden" name="adminId" value={a.id} />
