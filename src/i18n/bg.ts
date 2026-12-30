@@ -124,6 +124,7 @@ export const bg = {
     inquiry: "Добави към запитването",
     inquiryNote: "Цената се договаря чрез запитване.",
     photoPlaceholder: "Снимка",
+    similar: "Подобни продукти",
   },
   specs: {
     ports: "Портове",

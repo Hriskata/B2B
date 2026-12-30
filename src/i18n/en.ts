@@ -125,6 +125,7 @@ export const en: Dict = {
     inquiry: "Add to inquiry",
     inquiryNote: "The price is agreed through an inquiry.",
     photoPlaceholder: "Photo",
+    similar: "Similar products",
   },
   specs: {
     ports: "Ports",

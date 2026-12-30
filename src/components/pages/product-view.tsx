@@ -3,16 +3,18 @@ import { SITE } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { ProductCard } from "@/components/product-card";
 import { ProductImage } from "@/components/product-image";
 import { VariantPicker } from "@/components/variant-picker";
 import { ProductSpecs } from "@/components/product-specs";
 import { getDict, localePath, type Lang } from "@/i18n";
-import { getPublicProduct } from "@/lib/catalog";
+import { getPublicProduct, listPublicProducts } from "@/lib/catalog";
 import { getEnv } from "@/lib/env";
 import { alternatesFor, pageUrl } from "@/lib/page-meta";
 import { productImageSrc } from "@/lib/product-image-file";
 import { productDescription, productImageAlt, productTitle } from "@/lib/product-text";
 import { commonSpecData } from "@/lib/catalog-facts";
+import { similarProducts } from "@/lib/similar-products";
 import { breadcrumbJsonLd, productJsonLd, productProperties, serializeJsonLd } from "@/lib/seo";
 
 type Params = Promise<{ slug: string }>;
@@ -56,6 +58,7 @@ export async function ProductView({
   const product = await getPublicProduct(slug);
   if (!product) notFound();
   const t = getDict(lang);
+  const similar = similarProducts(await listPublicProducts(), product);
 
   return (
     <main className="mx-auto w-full max-w-[var(--page-max)] flex-1 px-4 py-8 sm:py-12">
@@ -147,6 +150,16 @@ export async function ProductView({
           }}
         />
       </article>
+      {similar.length > 0 && (
+        <section className="mt-12 sm:mt-16" aria-labelledby="similar-products">
+          <h2 id="similar-products">{t.product.similar}</h2>
+          <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {similar.map((p) => (
+              <ProductCard key={p.slug} product={p} lang={lang} suggestion />
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   );
 }

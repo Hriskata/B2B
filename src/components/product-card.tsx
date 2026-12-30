@@ -8,10 +8,14 @@ import { specSummary } from "./product-specs";
 export function ProductCard({
   product,
   lang,
+  suggestion = false,
 }: {
   product: PublicProduct;
   lang: Lang;
+  // Under a product page: one heading level lower, with an inquiry button.
+  suggestion?: boolean;
 }) {
+  const Title = suggestion ? "h3" : "h2";
   const href = localePath(lang, `/products/${product.slug}`);
   return (
     <li className="card card-interactive flex flex-col overflow-hidden p-3">
@@ -23,15 +27,24 @@ export function ProductCard({
         />
       </Link>
       <div className="flex flex-1 flex-col gap-2 px-2 pb-2 pt-4">
-        <h2 className="t-card-title">
+        <Title className="t-card-title">
           <Link href={href} className="text-primary hover:text-ember-300">
             {product.name}
           </Link>
-        </h2>
+        </Title>
         {product.sku && <p className="t-small text-secondary">{product.sku}</p>}
         <p className="text-sm text-secondary">
           {specSummary(product, lang) ?? productDescription(product, lang)}
         </p>
+        {suggestion && (
+          <Link
+            href={localePath(lang, `/inquiry?product=${encodeURIComponent(product.slug)}`)}
+            className="btn btn-secondary mt-auto w-fit"
+            aria-label={`${getDict(lang).product.inquiry}: ${product.name}`}
+          >
+            {getDict(lang).product.inquiry}
+          </Link>
+        )}
       </div>
     </li>
   );
