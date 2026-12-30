@@ -11,7 +11,7 @@ import type { Db } from "@/db/create";
 // customers, admins, products and the journal are never deleted here.
 //
 // No `server-only` import: the script scripts/cleanup.ts runs it with tsx.
-// To be run regularly (for example daily) once there is a host (phase 7).
+// On a server the `cleanup` service in docker-compose.server.yml runs it daily.
 export const TOKEN_GRACE = "7 days";
 
 export type CleanupResult = {
@@ -52,7 +52,13 @@ export async function cleanupExpired(db: Db): Promise<CleanupResult> {
           db
             .select({ one: sql`1` })
             .from(emailTokens)
-            .where(and(eq(emailTokens.purpose, "change_email"), eq(emailTokens.subjectId, users.id))),
+            .where(
+              and(
+                eq(emailTokens.subjectType, "user"),
+                eq(emailTokens.subjectId, users.id),
+                eq(emailTokens.purpose, "change_email"),
+              ),
+            ),
         ),
       ),
     )
