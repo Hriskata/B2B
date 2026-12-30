@@ -345,7 +345,7 @@ export const en: Dict = {
         rows: [
           ["odffiber_session", "Keeps a customer logged in. Removed when you log out, or after 7 days.", "up to 7 days"],
           ["odffiber_consent", "Remembers your cookie choice, so we do not ask again on every visit.", "180 days"],
-          ["Cloudflare Turnstile", "Protection against automated requests on the registration and forgot password forms. Comes from Cloudflare. We are still checking what exactly it stores.", "set by Cloudflare"],
+          ["Cloudflare Turnstile", "Protection against automated requests on the registration and forgot password forms, and on sign-in after several failed attempts. Comes from Cloudflare. We are still checking what exactly it stores.", "set by Cloudflare"],
         ],
       },
       {

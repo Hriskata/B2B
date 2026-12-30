@@ -2,7 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { loginCustomer } from "@/lib/auth/customer";
+import { loginNeedsCaptcha } from "@/lib/auth/login-captcha";
 import { destroySession } from "@/lib/auth/session";
+import { verifyCaptchaFromForm } from "@/lib/captcha";
 import { getClientIp } from "@/lib/client-ip";
 import { localizeState, readLang } from "@/i18n/forms";
 import { localePath } from "@/i18n";
@@ -26,7 +28,12 @@ async function loginInLanguage(prev: FormState, formData: FormData, lang: "bg" |
     return failure(prev, LOGIN_FAILED, { values });
   }
 
-  const result = await loginCustomer(email.data, password, await getClientIp());
+  const ip = await getClientIp();
+  if ((await loginNeedsCaptcha("user", email.data, ip)) && !(await verifyCaptchaFromForm(formData, ip))) {
+    return failure(prev, MESSAGES.captchaLogin, { values, needsCaptcha: true });
+  }
+
+  const result = await loginCustomer(email.data, password, ip);
   switch (result) {
     case "ok":
       redirect(localePath(lang, "/account"));
@@ -49,7 +56,10 @@ async function loginInLanguage(prev: FormState, formData: FormData, lang: "bg" |
     case "rate_limited":
       return failure(prev, MESSAGES.rateLimited, { values });
     default:
-      return failure(prev, LOGIN_FAILED, { values });
+      return failure(prev, LOGIN_FAILED, {
+        values,
+        needsCaptcha: await loginNeedsCaptcha("user", email.data, ip),
+      });
   }
 }
 

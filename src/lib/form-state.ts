@@ -10,6 +10,8 @@ export type FormState = {
   values?: Record<string, string>;
   // One-time display of admin recovery codes after 2FA setup.
   recoveryCodes?: string[];
+  // The sign-in form shows the captcha from now on (A-45).
+  needsCaptcha?: boolean;
   // Grows with every submit; used to reset the captcha widget.
   nonce: number;
 };
@@ -19,7 +21,7 @@ export const initialFormState: FormState = { status: "idle", nonce: 0 };
 export function failure(
   prev: FormState,
   message: string,
-  extra: Partial<Pick<FormState, "fieldErrors" | "values">> = {},
+  extra: Partial<Pick<FormState, "fieldErrors" | "values" | "needsCaptcha">> = {},
 ): FormState {
   return { status: "error", message, nonce: prev.nonce + 1, ...extra };
 }
@@ -31,6 +33,7 @@ export function success(prev: FormState, message: string): FormState {
 export const MESSAGES = {
   rateLimited: "Твърде много опити. Моля, опитайте отново по-късно.",
   captcha: "Не успяхме да потвърдим, че не сте робот. Опитайте отново.",
+  captchaLogin: "Потвърдете, че не сте робот, и опитайте отново.",
   invalidInput: "Моля, проверете въведените данни.",
   generic: "Възникна грешка. Моля, опитайте отново.",
 } as const;

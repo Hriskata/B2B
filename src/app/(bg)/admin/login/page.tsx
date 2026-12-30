@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { getCaptchaSiteKey } from "@/lib/captcha";
 import { AdminLoginForm } from "./admin-login-form";
 
 export const metadata: Metadata = { title: "Вход за администратори" };
@@ -31,6 +32,7 @@ async function Form({
   const { notice } = await searchParams;
   return (
     <AdminLoginForm
+      siteKey={getCaptchaSiteKey()}
       notice={
         notice === "password-reset"
           ? "Паролата е сменена. Влезте с новата парола."

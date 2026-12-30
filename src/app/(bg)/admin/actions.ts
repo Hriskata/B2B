@@ -9,6 +9,7 @@ import {
 } from "@/lib/auth/admin";
 import { acceptAdminInvite, changeAdminPassword, emailForAdminInviteToken } from "@/lib/admin/admins";
 import { getCurrentAdmin, requireAdminSession } from "@/lib/auth/current";
+import { loginNeedsCaptcha } from "@/lib/auth/login-captcha";
 import { createSession, destroySession } from "@/lib/auth/session";
 import { completeTotpSetup, verifySecondFactor } from "@/lib/auth/totp";
 import { verifyCaptchaFromForm } from "@/lib/captcha";
@@ -31,10 +32,16 @@ export async function adminLoginAction(prev: FormState, formData: FormData): Pro
     return failure(prev, LOGIN_FAILED, { values });
   }
 
-  const result = await loginAdmin(email.data, password, await getClientIp());
+  const ip = await getClientIp();
+  if ((await loginNeedsCaptcha("admin", email.data, ip)) && !(await verifyCaptchaFromForm(formData, ip))) {
+    return failure(prev, MESSAGES.captchaLogin, { values, needsCaptcha: true });
+  }
+
+  const result = await loginAdmin(email.data, password, ip);
   if (result.status !== "next") {
     return failure(prev, result.status === "rate_limited" ? MESSAGES.rateLimited : LOGIN_FAILED, {
       values,
+      needsCaptcha: await loginNeedsCaptcha("admin", email.data, ip),
     });
   }
   redirect(
