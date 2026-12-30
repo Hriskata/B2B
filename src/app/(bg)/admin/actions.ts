@@ -29,7 +29,7 @@ export async function adminLoginAction(prev: FormState, formData: FormData): Pro
 
   const email = emailSchema.safeParse(rawEmail);
   if (!email.success || password.length === 0 || password.length > 128) {
-    return failure(prev, LOGIN_FAILED, { values });
+    return failure(prev, LOGIN_FAILED, { values, needsCaptcha: prev.needsCaptcha });
   }
 
   const ip = await getClientIp();

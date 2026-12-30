@@ -83,7 +83,7 @@ function bg(o: Operator) {
         blocks: [
           [
             "Сесия за вход: до 7 дни или до изход.",
-            "Връзка за потвърждение на имейл: важи 24 часа; за нова парола: 60 минути. Изтритите и изтекли връзки се премахват при периодично почистване след още 7 дни.",
+            "Връзка за потвърждение на имейл: важи 24 часа; за нова парола: 60 минути. Използваните и изтекли връзки се премахват при периодично почистване след още 7 дни.",
             "Броячи на опити (с IP адрес или имейл): прозорецът им е до 1 час, след което се изтриват при почистване.",
             "Отговор от търговския регистър, пазен за повторна проверка: до 24 часа. Състоянието и името на фирмата остават към записа ѝ.",
             "Избор за бисквитките: 180 дни.",
@@ -100,7 +100,7 @@ function bg(o: Operator) {
       {
         title: "7. Автоматизирани решения",
         blocks: [
-          "При регистрация на българска фирма системата проверява ЕИК в регистъра. Ако фирмата е намерена, профилът се одобрява автоматично след потвърждение на имейла. Ако номерът не съществува, регистрацията не се приема. Когато проверката не даде сигурен отговор, и за фирми от други държави, решава човек. Ако смятате, че решение за вас е грешно, пишете ни и човек ще го прегледа.",
+          "При регистрация на българска фирма системата проверява ЕИК в регистъра. Когато регистърът даде сигурен отговор, че фирмата съществува, профилът се одобрява автоматично след потвърждение на имейла, а когато сигурно не съществува, регистрацията не се приема. Когато проверката не даде сигурен отговор, и за фирми от други държави, решава човек. Ако смятате, че решение за вас е грешно, пишете ни и човек ще го прегледа.",
           { pending: "Юристът преценява дали това е решение по чл. 22 от GDPR." },
         ],
       },
@@ -231,7 +231,7 @@ function en(o: Operator) {
       {
         title: "7. Automated decisions",
         blocks: [
-          "When a Bulgarian company registers, the system checks its number in the register. If the company is found, the profile is approved automatically after the email is confirmed. If the number does not exist, the registration is not accepted. When the check gives no certain answer, and for companies from other countries, a person decides. If you think a decision about you is wrong, write to us and a person will review it.",
+          "When a Bulgarian company registers, the system checks its number in the register. When the register clearly answers that the company exists, the profile is approved automatically after the email is confirmed, and when it clearly does not exist, the registration is not accepted. When the check gives no certain answer, and for companies from other countries, a person decides. If you think a decision about you is wrong, write to us and a person will review it.",
           { pending: "The lawyer assesses whether this is a decision under Article 22 GDPR." },
         ],
       },
