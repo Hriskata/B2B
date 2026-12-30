@@ -48,6 +48,8 @@ function bg(o: Operator) {
           "Сайтът е за фирми. Каталогът се разглежда без регистрация. Лични данни са данните на хората, които действат от името на фирма, и данните на едноличен търговец.",
           "Регистрация и профил: име и фамилия, имейл, парола (пазим само нейн необратим хеш, не самата парола), държава, име и номер на фирмата, телефон (ако го добавите), езикът на заявките ви и състоянието на профила. Цел: да създадем и поддържаме профила и да преценим дали регистрацията е на фирма.",
           "Проверка на фирмата (за България): изпращаме ЕИК към търговски регистър чрез доставчик и получаваме дали фирмата съществува, състоянието и името ѝ. Името на едноличен търговец съдържа лични данни.",
+          "Промени в профила: новият имейл за вход, докато не го потвърдите, и заявките за смяна на фирмата със старите и новите ѝ данни. Цел: да извършим промяната, която сте поискали.",
+          "Журнал на действията на администраторите: при решения за регистрация или профил в него се записват имейлът и името и номерът на фирмата. Цел: да се знае кой какво е променил.",
           "Запитвания и кореспонденция: име и телефон на лицето за контакт, съобщението, избраните модели и бройки, статусът и неговата история, писмата, които ви пращаме по запитването. Цел: да отговорим, да подготвим оферта и да изпълним заявката.",
           "Сигурност: IP адрес и имейл в броячи за ограничаване на опитите за вход, регистрация и нова парола; данни за сесията; проверка срещу роботи. Цел: защита на профилите и на сайта.",
           "Основания:",
@@ -83,12 +85,12 @@ function bg(o: Operator) {
         blocks: [
           [
             "Сесия за вход: до 7 дни или до изход.",
-            "Връзка за потвърждение на имейл: важи 24 часа; за нова парола: 60 минути. Използваните и изтекли връзки се премахват при периодично почистване след още 7 дни.",
+            "Връзка за потвърждение на имейл: важи 24 часа; за смяна на имейл: 24 часа; за нова парола: 60 минути. Използваните и изтекли връзки се премахват при периодично почистване след още 7 дни, а с тях и непотвърденият нов имейл.",
             "Броячи на опити (с IP адрес или имейл): прозорецът им е до 1 час, след което се изтриват при почистване.",
             "Отговор от търговския регистър, пазен за повторна проверка: до 24 часа. Състоянието и името на фирмата остават към записа ѝ.",
             "Избор за бисквитките: 180 дни.",
           ],
-          { pending: "Срокът за профилите, запитванията, писмата и журнала на действията на администраторите (или критериите, по които се определя)." },
+          { pending: "Срокът за профилите, заявките за смяна на фирма, запитванията, писмата и журнала на действията на администраторите (или критериите, по които се определя)." },
         ],
       },
       {
@@ -179,6 +181,8 @@ function en(o: Operator) {
           "The site is for companies. The catalog can be read without registration. Personal data here means data of people acting for a company, and data of sole traders.",
           "Registration and profile: name, email, password (we keep only an irreversible hash, not the password), country, company name and number, phone (if you add it), the language of your requests and the state of the profile. Purpose: to create and keep the profile and to check that the registration is for a company.",
           "Company check (Bulgaria): we send the company number (EIK) to the trade register through a provider and receive whether the company exists, its status and its name. The name of a sole trader contains personal data.",
+          "Profile changes: a new sign-in email until you confirm it, and requests to change the company with its old and new data. Purpose: to make the change you asked for.",
+          "Journal of administrator actions: decisions about a registration or a profile record the email and the company name and number there. Purpose: to know who changed what.",
           "Inquiries and correspondence: name and phone of the contact person, the message, the chosen models and quantities, the status and its history, the letters we send you about the inquiry. Purpose: to answer, to prepare an offer and to fulfil the request.",
           "Security: IP address and email in counters that limit sign-in, registration and password reset attempts; session data; a check against bots. Purpose: to protect the profiles and the site.",
           "Legal bases:",
@@ -214,12 +218,12 @@ function en(o: Operator) {
         blocks: [
           [
             "Sign-in session: up to 7 days or until you sign out.",
-            "Email confirmation link: valid for 24 hours; password reset link: 60 minutes. Used and expired links are removed by a periodic cleanup 7 days later.",
+            "Email confirmation link: valid for 24 hours; email change link: 24 hours; password reset link: 60 minutes. Used and expired links are removed by a periodic cleanup 7 days later, together with an unconfirmed new email.",
             "Attempt counters (with IP address or email): their window is at most 1 hour, after which the cleanup deletes them.",
             "Trade register answer kept for a repeated check: up to 24 hours. The status and name of the company stay with its record.",
             "Cookie choice: 180 days.",
           ],
-          { pending: "The period for profiles, inquiries, letters and the journal of administrator actions (or the criteria used to set it)." },
+          { pending: "The period for profiles, company change requests, inquiries, letters and the journal of administrator actions (or the criteria used to set it)." },
         ],
       },
       {

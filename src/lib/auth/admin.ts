@@ -5,7 +5,7 @@ import { sendMail } from "../mail/send";
 import { resetPasswordMail } from "../mail/templates";
 import { getEnv } from "../env";
 import { hashPassword, verifyAgainstDummy, verifyPassword } from "../password";
-import { hit, isLimited, LIMITS, reset } from "../rate-limit";
+import { hit, isLimited, LIMITS, release, reset } from "../rate-limit";
 import { createSession, revokeAllSessions } from "./session";
 import {
   consumeEmailToken,
@@ -34,6 +34,14 @@ export async function loginAdmin(
   ) {
     return { status: "rate_limited" };
   }
+  // Counted BEFORE the password is checked, in one statement each, so attempts
+  // sent at the same moment cannot all pass the limit. Given back on success.
+  if (
+    !(await hit(accountKey, LIMITS.loginFailuresPerAccount)) ||
+    !(await hit(ipKey, LIMITS.loginFailuresPerIp))
+  ) {
+    return { status: "rate_limited" };
+  }
 
   const admin = (
     await getDb().select().from(tables.admins).where(eq(tables.admins.email, email))
@@ -47,12 +55,11 @@ export async function loginAdmin(
 
   // A blocked admin gets the same answer as a wrong password.
   if (!admin || !passwordOk || admin.status !== "active") {
-    await hit(accountKey, LIMITS.loginFailuresPerAccount);
-    await hit(ipKey, LIMITS.loginFailuresPerIp);
     return { status: "invalid" };
   }
 
   await reset(accountKey);
+  await release(ipKey);
   if (getEnv().ADMIN_2FA_DISABLED) {
     // Local testing switch (see env.ts): password only, full session at once.
     await createSession("admin", admin.id, "full");

@@ -40,6 +40,22 @@ services:
       db:
         condition: service_healthy
 
+  # Deletes expired sessions, counters, links and old register answers once a
+  # day (the privacy policy relies on it). Needs scripts/, so the build stage.
+  cleanup:
+    build:
+      context: .
+      target: build
+    restart: unless-stopped
+    command: ["sh", "-c", "while true; do npx tsx scripts/cleanup.ts; sleep 86400; done"]
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-odffiber}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-odffiber}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
   app:
     build: .
     restart: unless-stopped

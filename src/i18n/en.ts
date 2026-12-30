@@ -350,7 +350,7 @@ export const en: Dict = {
         title: "Functional",
         ask: "Make the site more convenient. Stored only when you do the action, and not affected by the banner choice.",
         rows: [
-          ["odffiber_inquiry_items", "Keeps the list of models for an inquiry until you send it. It stays only in your browser (local storage, not a cookie) and is not sent to us.", "until you send the inquiry or clear it"],
+          ["odffiber_inquiry_items", "Keeps the list of models for an inquiry until you send it. It stays only in your browser (local storage, not a cookie) and is sent to us only when you submit the inquiry.", "until you send the inquiry or clear it"],
         ],
       },
       {

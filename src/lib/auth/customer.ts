@@ -9,7 +9,7 @@ import { sendMail } from "../mail/send";
 import type { Lang } from "../../i18n";
 import { alreadyRegisteredMail, resetPasswordMail, verifyEmailMail } from "../mail/templates";
 import { hashPassword, verifyAgainstDummy, verifyPassword } from "../password";
-import { hit, isLimited, LIMITS, reset } from "../rate-limit";
+import { hit, isLimited, LIMITS, release, reset } from "../rate-limit";
 import { createSession, revokeAllSessions } from "./session";
 import {
   consumeEmailToken,
@@ -211,6 +211,14 @@ export async function loginCustomer(
   ) {
     return "rate_limited";
   }
+  // Counted BEFORE the password is checked, in one statement each, so attempts
+  // sent at the same moment cannot all pass the limit. Given back on success.
+  if (
+    !(await hit(accountKey, LIMITS.loginFailuresPerAccount)) ||
+    !(await hit(ipKey, LIMITS.loginFailuresPerIp))
+  ) {
+    return "rate_limited";
+  }
 
   const found = (
     await getDb()
@@ -228,12 +236,11 @@ export async function loginCustomer(
   }
 
   if (!user || !passwordOk) {
-    await hit(accountKey, LIMITS.loginFailuresPerAccount);
-    await hit(ipKey, LIMITS.loginFailuresPerIp);
     return "invalid";
   }
 
   await reset(accountKey);
+  await release(ipKey);
   // Only someone who knows the password learns these two states.
   if (user.status === "blocked" || found.companyBlockedAt) return "blocked";
   if (user.status === "pending_review") return "pending_review";

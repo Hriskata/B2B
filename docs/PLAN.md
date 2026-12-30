@@ -523,3 +523,4 @@ MVP е достатъчен, когато фирма може да се реги
   - IRS, Valid EINs (обновена 04.11.2026): https://www.irs.gov/businesses/small-businesses-self-employed/valid-eins - първите две цифри показват центъра, издал номера; таблица с валидните префикси.
   - IRS, Internal Revenue Manual 21.7.13: https://www.irs.gov/irm/part21/irm_21-007-013r - префиксите 41 и 42 са добавени към интернет префиксите (2025-2026); списъкът с недостъпните префикси не е прочетен (страницата е много дълга).
   - IRS, TIN Matching (обновена 10.08.2026): https://www.irs.gov/tax-professionals/taxpayer-identification-number-tin-matching - „TIN Matching is only for payers and their authorized agents that submit information returns“.
+    [x] (30.12.2026) опитите за вход се броят преди проверката на паролата; дневно почистване на сървъра (U-10); допълнени данни в политиката за поверителност (U-102 остава).

@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { getDb, tables } from "@/db";
 import { createAdmin, createUser } from "@/test/factories";
@@ -39,7 +40,7 @@ describeDb("cleanupExpired", () => {
 
     const result = await cleanupExpired(db);
 
-    expect(result).toEqual({ sessions: 1, rateLimits: 1, emailTokens: 2, companyChecks: 1 });
+    expect(result).toEqual({ sessions: 1, rateLimits: 1, emailTokens: 2, companyChecks: 1, pendingEmails: 0 });
     expect((await db.select().from(tables.companyCheckCache)).map((c) => c.eik)).toEqual(["111111111"]);
     expect((await db.select().from(tables.sessions)).map((s) => s.tokenHash)).toEqual(["live"]);
     expect((await db.select().from(tables.rateLimits)).map((r) => r.key)).toEqual(["live"]);
@@ -48,6 +49,22 @@ describeDb("cleanupExpired", () => {
       "used-today",
       "valid",
     ]);
+  });
+
+  it("clears a new email only when its link is gone", async () => {
+    const db = getDb();
+    const waiting = await createUser({ email: "waiting@firma.bg" });
+    const stale = await createUser({ email: "stale@firma.bg" });
+    await db.update(tables.users).set({ pendingEmail: "new-a@firma.bg" }).where(eq(tables.users.id, waiting.id));
+    await db.update(tables.users).set({ pendingEmail: "new-b@firma.bg" }).where(eq(tables.users.id, stale.id));
+    await db.insert(tables.emailTokens).values({
+      tokenHash: "t", purpose: "change_email", subjectType: "user", subjectId: waiting.id, expiresAt: new Date(Date.now() + DAY),
+    });
+
+    expect((await cleanupExpired(db)).pendingEmails).toBe(1);
+
+    const pending = (await db.select().from(tables.users)).map((u) => u.pendingEmail).filter(Boolean);
+    expect(pending).toEqual(["new-a@firma.bg"]);
   });
 
   it("never deletes accounts or the journal", async () => {
@@ -69,6 +86,7 @@ describeDb("cleanupExpired", () => {
       rateLimits: 0,
       emailTokens: 0,
       companyChecks: 0,
+      pendingEmails: 0,
     });
   });
 });

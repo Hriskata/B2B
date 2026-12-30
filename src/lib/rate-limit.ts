@@ -32,6 +32,11 @@ export async function isLimited(key: string, limit: number): Promise<boolean> {
   return !!row && row.resetAt.getTime() > Date.now() && row.count >= limit;
 }
 
+// Gives one counted event back: the attempt turned out to be a good one.
+export async function release(key: string): Promise<void> {
+  await getDb().execute(sql`update rate_limits set count = count - 1 where key = ${key} and count > 0`);
+}
+
 export async function reset(key: string): Promise<void> {
   await getDb().delete(tables.rateLimits).where(eq(tables.rateLimits.key, key));
 }
