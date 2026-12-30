@@ -16,6 +16,7 @@ export type AuditAction =
   | "company.unblock"
   | "admin.2fa_reset"
   | "admin.create"
+  | "admin.delete"
   | "admin.invite_resend"
   | "admin.password_change"
   | "admin.kind_change"

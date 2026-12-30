@@ -18,6 +18,7 @@ const LABEL: Record<AuditAction, string> = {
   "admin.create": "Добавен администратор",
   "admin.invite_resend": "Нова покана за администратор",
   "admin.password_change": "Смяна на парола на админ",
+  "admin.delete": "Изтрит админ",
   "admin.kind_change": "Смяна на типа на админ (поддръжка / собственик)",
   "admin.role_change": "Смяна на ролята на админ (преглед / преглед и редакция)",
   "admin.block": "Спрян достъп на админ",

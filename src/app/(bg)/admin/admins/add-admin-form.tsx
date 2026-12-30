@@ -34,37 +34,17 @@ export function AddAdminForm({ canAddOwner }: { canAddOwner: boolean }) {
         >
           <option value="viewer">Само преглед</option>
           <option value="editor">Преглед и редакция</option>
+          {canAddOwner && <option value="owner">Собственик</option>}
         </select>
         {state.fieldErrors?.role && (
           <p role="alert" className="text-sm text-ember-300">
             {state.fieldErrors.role}
           </p>
         )}
-      </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="f-kind" className="font-medium">
-          Тип
-        </label>
-        <select
-          id="f-kind"
-          name="kind"
-          defaultValue={state.values?.kind ?? "support"}
-          aria-invalid={state.fieldErrors?.kind ? true : undefined}
-          aria-describedby="f-kind-hint"
-          className="input"
-        >
-          <option value="support">Поддръжка на сайта</option>
-          {canAddOwner && <option value="owner">Собственик</option>}
-        </select>
-        <p id="f-kind-hint" className="text-sm text-secondary">
-          Само собствениците получават имейл при ново запитване и виждат страницата „Права на достъп“.{" "}
-          {canAddOwner ? "" : "Нов собственик може да добави само собственик с роля „Преглед и редакция“."}
+        <p className="text-sm text-secondary">
+          Собственикът има всички права, получава имейл при ново запитване, управлява правата и може да трие
+          администратори.{canAddOwner ? "" : " Нов собственик може да добави само собственик."}
         </p>
-        {state.fieldErrors?.kind && (
-          <p role="alert" className="text-sm text-ember-300">
-            {state.fieldErrors.kind}
-          </p>
-        )}
       </div>
       {/* The server asks for these again: an open session alone is not enough. */}
       <Field

@@ -9,7 +9,7 @@ import { createProduct } from "@/test/catalog-factories";
 import { codeFor, createAdmin, createUser, fd, PASSWORD } from "@/test/factories";
 import { cookieJar, redirectedTo } from "@/test/next-mocks";
 import { adminLoginAction, adminVerifyAction } from "./actions";
-import { decideInquiryAction, setAdminKindAction } from "./manage-actions";
+import { decideInquiryAction, setAdminRoleAction } from "./manage-actions";
 
 const describeDb = describe.skipIf(!process.env.TEST_DATABASE_URL);
 
@@ -91,30 +91,30 @@ describeDb("deciding on an inquiry of an inactive company", () => {
   });
 });
 
-describeDb("admin kind: support or owner", () => {
-  it("only an owner who may edit changes it; the journal records it; rights stay the same", async () => {
+describeDb("making an owner", () => {
+  it("only an owner may do it; the journal records it; the owner gets every right", async () => {
     const { admin: target } = await createAdmin({ email: "target@firma.bg", role: "viewer" });
 
     await loginAdminAs("viewer@firma.bg", "viewer");
-    await setAdminKindAction(fd({ adminId: target.id, kind: "owner" }));
+    await setAdminRoleAction(fd({ adminId: target.id, role: "owner" }));
     expect((await getDb().select().from(tables.admins).where(eq(tables.admins.id, target.id)))[0].kind).toBe("support");
 
     // A support editor cannot make anyone an owner.
     await loginAdminAs("editor@firma.bg", "editor");
-    await setAdminKindAction(fd({ adminId: target.id, kind: "owner" }));
+    await setAdminRoleAction(fd({ adminId: target.id, role: "owner" }));
     expect((await getDb().select().from(tables.admins).where(eq(tables.admins.id, target.id)))[0].kind).toBe("support");
 
     await loginAdminAs("owner@firma.bg", "editor", "owner");
-    await setAdminKindAction(fd({ adminId: target.id, kind: "owner" }));
+    await setAdminRoleAction(fd({ adminId: target.id, role: "owner" }));
     const [row] = await getDb().select().from(tables.admins).where(eq(tables.admins.id, target.id));
-    expect(row).toMatchObject({ kind: "owner", role: "viewer" });
+    expect(row).toMatchObject({ kind: "owner", role: "editor" });
     const [entry] = await audit();
-    expect(entry).toMatchObject({ action: "admin.kind_change", targetId: target.id });
-    expect(entry.details).toMatchObject({ kind: "owner" });
+    expect(entry).toMatchObject({ action: "admin.role_change", targetId: target.id });
+    expect(entry.details).toMatchObject({ from: "viewer", to: "owner" });
 
-    await setAdminKindAction(fd({ adminId: target.id, kind: "root" }));
+    await setAdminRoleAction(fd({ adminId: target.id, role: "root" }));
     // The same kind again (a double click) changes nothing and is not journaled.
-    await setAdminKindAction(fd({ adminId: target.id, kind: "owner" }));
+    await setAdminRoleAction(fd({ adminId: target.id, role: "owner" }));
     expect((await audit()).length).toBe(1);
   });
 

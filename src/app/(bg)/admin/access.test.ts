@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getDb, tables } from "@/db";
 import { changeAdminAccess } from "@/lib/admin/admins";
 import { getCurrentAdmin } from "@/lib/auth/current";
@@ -8,7 +8,7 @@ import { canManageAccess } from "@/lib/permissions";
 import { codeFor, createAdmin, fd, PASSWORD } from "@/test/factories";
 import { cookieJar, redirectedTo } from "@/test/next-mocks";
 import { adminLoginAction, adminVerifyAction } from "./actions";
-import { createAdminAction, setAdminAccessAction, setAdminKindAction, setAdminRoleAction } from "./manage-actions";
+import { createAdminAction, deleteAdminAction, setAdminAccessAction, setAdminRoleAction } from "./manage-actions";
 
 const describeDb = describe.skipIf(!process.env.TEST_DATABASE_URL);
 
@@ -108,7 +108,7 @@ describeDb("access page: who may change the rights of other admins", () => {
     const { admin: owner } = await loginAs("owner@firma.bg", "editor", "owner");
     await setAdminRoleAction(fd({ adminId: owner.id, role: "viewer" }));
     await setAdminAccessAction(fd({ adminId: owner.id, status: "blocked" }));
-    await setAdminKindAction(fd({ adminId: owner.id, kind: "support" }));
+    await setAdminRoleAction(fd({ adminId: owner.id, role: "editor" }));
     expect(await row(owner.id)).toMatchObject({ role: "editor", status: "active", kind: "owner" });
     expect(await audit()).toHaveLength(0);
   });
@@ -142,7 +142,7 @@ describeDb("access page: who may change the rights of other admins", () => {
 describeDb("the owner rule holds for the type change too", () => {
   it("a sole owner cannot step down, not even with their own id in upper case", async () => {
     const { admin: owner } = await loginAs("owner@firma.bg", "editor", "owner");
-    await setAdminKindAction(fd({ adminId: owner.id.toUpperCase(), kind: "support" }));
+    await setAdminRoleAction(fd({ adminId: owner.id.toUpperCase(), role: "editor" }));
     await setAdminRoleAction(fd({ adminId: owner.id.toUpperCase(), role: "viewer" }));
     await setAdminAccessAction(fd({ adminId: owner.id.toUpperCase(), status: "blocked" }));
     expect(await row(owner.id)).toMatchObject({ kind: "owner", role: "editor", status: "active" });
@@ -198,10 +198,38 @@ describeDb("only an owner makes owners", () => {
     const { secret } = await loginAs("dev@firma.bg", "editor", "support");
     const state = await createAdminAction(
       initialFormState,
-      fd({ email: "sneaky@firma.bg", role: "editor", kind: "owner", password: PASSWORD, code: await codeFor(secret) }),
+      fd({ email: "sneaky@firma.bg", role: "owner", password: PASSWORD, code: await codeFor(secret) }),
     );
     expect(state.status).toBe("error");
     const found = await getDb().select().from(tables.admins).where(eq(tables.admins.email, "sneaky@firma.bg"));
     expect(found).toHaveLength(0);
+  });
+});
+
+describeDb("deleting an admin", () => {
+  const remove = (targetId: string, code: string, password = PASSWORD) =>
+    deleteAdminAction(initialFormState, fd({ targetId, password, code }));
+  const exists = async (id: string) =>
+    (await getDb().select().from(tables.admins).where(eq(tables.admins.id, id))).length === 1;
+
+  it("only an owner, with password and code; never themselves; journaled", async () => {
+    const { admin: target } = await createAdmin({ email: "gone@firma.bg", role: "editor" });
+
+    const editor = await loginAs("editor@firma.bg", "editor", "support");
+    await remove(target.id, await codeFor(editor.secret));
+    expect(await exists(target.id)).toBe(true);
+
+    const owner = await loginAs("owner@firma.bg", "editor", "owner");
+    await remove(target.id, await codeFor(owner.secret), "Wrong-pass9");
+    await remove(owner.admin.id, await codeFor(owner.secret));
+    expect(await exists(target.id)).toBe(true);
+    expect(await exists(owner.admin.id)).toBe(true);
+
+    vi.useFakeTimers({ toFake: ["Date"] }); // a new 2FA step: a code works once
+    vi.setSystemTime(Date.now() + 60_000);
+    await remove(target.id, await codeFor(owner.secret, Math.floor(Date.now() / 1000)));
+    vi.useRealTimers();
+    expect(await exists(target.id)).toBe(false);
+    expect((await audit()).map((e) => e.action)).toContain("admin.delete");
   });
 });

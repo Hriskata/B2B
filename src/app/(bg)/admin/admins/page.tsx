@@ -2,22 +2,16 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { listAdmins } from "@/lib/admin/admins";
 import { requireAdmin } from "@/lib/auth/current";
-import { can, canManageAccess } from "@/lib/permissions";
+import { can, canManageAccess, LEVEL_LABEL, levelOf } from "@/lib/permissions";
 import { AddAdminForm } from "./add-admin-form";
-import { resendAdminInviteAction, setAdminKindAction } from "../manage-actions";
+import { StatusIcon } from "../inquiries/status-look";
+import { resendAdminInviteAction } from "../manage-actions";
+import { DeleteAdminForm } from "./delete-form";
 import { ResetTwoFactorForm } from "./reset-form";
 
 export const metadata: Metadata = { title: "Админи" };
 
-const ROLE_LABEL = {
-  viewer: "Само преглед",
-  editor: "Преглед и редакция",
-} as const;
-
-const KIND_LABEL = {
-  support: "Поддръжка на сайта",
-  owner: "Собственик",
-} as const;
+const when = new Intl.DateTimeFormat("bg-BG", { dateStyle: "medium", timeZone: "Europe/Sofia" });
 
 export default function AdminAdminsPage() {
   return (
@@ -30,8 +24,8 @@ export default function AdminAdminsPage() {
   );
 }
 
-// New admins are added here (role "Преглед и редакция" only; a new owner only by an
-// owner): they get an
+// New admins are added here (role "Преглед и редакция" and up; a new owner only
+// by an owner): they get an
 // emailed link to set their own password, which can be sent again while they
 // have none. The admin:create script still works too.
 async function Content() {
@@ -39,8 +33,8 @@ async function Content() {
   const admins = await listAdmins();
   const canReset = can(me.role, "reset_admin_2fa");
   const canManage = can(me.role, "manage_admins");
-  // Owners only: the type decides who may use the access page.
-  const canSetKind = canManageAccess(me);
+  // Owners only: add another owner, delete an admin.
+  const isOwner = canManageAccess(me);
   return (
     <div className="flex flex-col gap-8">
       {can(me.role, "manage_admins") && (
@@ -48,7 +42,7 @@ async function Content() {
           <h2 id="add-admin" className="mb-3">
             Добавяне на администратор
           </h2>
-          <AddAdminForm canAddOwner={canSetKind} />
+          <AddAdminForm canAddOwner={isOwner} />
         </section>
       )}
       <section aria-labelledby="admin-list">
@@ -67,34 +61,31 @@ async function Content() {
                   <span className="pill ml-2 align-middle">тестов акаунт</span>
                 )}
               </p>
-              <p className="text-sm text-secondary">
-                {KIND_LABEL[a.kind]} · {ROLE_LABEL[a.role]} ·{" "}
-                {a.status === "active" ? "Активен" : "Достъпът е спрян"} · 2FA:{" "}
-                {a.totpEnabledAt ? "включена" : "не е настроена"}
-                {a.passwordMustChange && " · още не е задал собствена парола"}
-              </p>
+              <dl className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[max-content_1fr]">
+                <dt className="text-secondary">Роля</dt>
+                <dd>{LEVEL_LABEL[levelOf(a)]}</dd>
+                <dt className="text-secondary">Достъп</dt>
+                <dd>{a.status === "active" ? "Активен" : "Спрян"}</dd>
+                <dt className="text-secondary">2FA</dt>
+                <dd>{a.totpEnabledAt ? "Включена" : "Не е настроена"}</dd>
+                <dt className="text-secondary">Парола</dt>
+                <dd>{a.passwordMustChange ? "Още не е задал собствена" : "Зададена"}</dd>
+                <dt className="text-secondary">Добавен</dt>
+                <dd>{when.format(a.createdAt)}</dd>
+              </dl>
               {canManage && a.passwordMustChange && a.status === "active" && (
-                <form action={resendAdminInviteAction} className="mt-2 text-sm">
+                <form action={resendAdminInviteAction} className="mt-3">
                   <input type="hidden" name="adminId" value={a.id} />
-                  <button type="submit" className="underline">
+                  <button type="submit" className="btn btn-tonal">
+                    <StatusIcon name="reply" />
                     Изпрати поканата отново
-                  </button>
-                </form>
-              )}
-              {canSetKind && a.id !== me.id && (
-                <form action={setAdminKindAction} className="mt-2 text-sm">
-                  <input type="hidden" name="adminId" value={a.id} />
-                  <input type="hidden" name="kind" value={a.kind === "owner" ? "support" : "owner"} />
-                  <button type="submit" className="underline">
-                    {a.kind === "owner"
-                      ? "Направи „Поддръжка на сайта“ (без имейли за запитвания и без „Права на достъп“)"
-                      : "Направи „Собственик“ (получава имейли за запитвания и вижда „Права на достъп“)"}
                   </button>
                 </form>
               )}
               {canReset && a.id !== me.id && (
                 <ResetTwoFactorForm targetId={a.id} targetEmail={a.email} />
               )}
+              {isOwner && a.id !== me.id && <DeleteAdminForm targetId={a.id} targetEmail={a.email} />}
             </li>
           ))}
         </ul>

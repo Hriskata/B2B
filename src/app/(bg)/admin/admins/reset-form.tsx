@@ -20,7 +20,7 @@ export function ResetTwoFactorForm({
   );
   return (
     <details className="mt-3">
-      <summary className="cursor-pointer text-sm underline">
+      <summary className="btn btn-tonal cursor-pointer list-none">
         Нулирай 2FA на този админ
       </summary>
       <form

@@ -38,6 +38,26 @@ const GRANTS: Record<AdminRole, readonly Permission[]> = {
   ],
 };
 
+// The three roles the portal shows (D-43). "owner" is stored as the editor
+// role plus the owner kind, so it needs no new database value.
+export type AdminLevel = AdminRole | "owner";
+
+export const LEVEL_LABEL: Record<AdminLevel, string> = {
+  viewer: "Само преглед",
+  editor: "Преглед и редакция",
+  owner: "Собственик",
+};
+
+export const isAdminLevel = (v: unknown): v is AdminLevel => v === "viewer" || v === "editor" || v === "owner";
+
+export function levelOf(admin: { role: AdminRole; kind: AdminKind }): AdminLevel {
+  return admin.role === "editor" && admin.kind === "owner" ? "owner" : admin.role;
+}
+
+export function fromLevel(level: AdminLevel): { role: AdminRole; kind: AdminKind } {
+  return level === "owner" ? { role: "editor", kind: "owner" } : { role: level, kind: "support" };
+}
+
 export function can(role: AdminRole, permission: Permission): boolean {
   return GRANTS[role]?.includes(permission) ?? false;
 }

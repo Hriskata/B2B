@@ -8,6 +8,7 @@ import { z } from "zod";
 import {
   changeAdminAccess,
   createAdminAccount,
+  deleteAdminAccount,
   resendAdminInvite,
   resetAdminTwoFactor,
 } from "@/lib/admin/admins";
@@ -19,7 +20,7 @@ import { setCompanyBlocked, setUserBlocked } from "@/lib/admin/accounts";
 import { isRegistrationGroup, REVIEW_NOTICE_COOKIE, reviewRegistration } from "@/lib/admin/registrations";
 import { createProduct, updateProduct } from "@/lib/admin/products";
 import { authorize, authorizeOwner } from "@/lib/auth/current";
-import { can, canManageAccess } from "@/lib/permissions";
+import { can, canManageAccess, fromLevel, isAdminLevel } from "@/lib/permissions";
 import { isValidSlug } from "@/lib/catalog";
 import { normalizeConnector } from "@/lib/connectors";
 import { parseAdapterTypes, parsePigtails } from "@/lib/adapter-options";
@@ -284,20 +285,19 @@ export async function createAdminAction(prev: FormState, formData: FormData): Pr
   if (!auth.ok) return failure(prev, NO_PERMISSION);
 
   const rawEmail = field(formData, "email");
-  const role = field(formData, "role");
-  const kind = field(formData, "kind");
-  const values = { email: rawEmail, role, kind };
+  const level = field(formData, "role");
+  const values = { email: rawEmail, role: level };
   const email = emailSchema.safeParse(rawEmail);
   const fieldErrors: Record<string, string> = {};
   if (!email.success) fieldErrors.email = "Въведете валиден имейл адрес.";
-  if (role !== "viewer" && role !== "editor") fieldErrors.role = "Изберете роля от списъка.";
-  if (kind !== "support" && kind !== "owner") fieldErrors.kind = "Изберете тип от списъка.";
-  if (!email.success || (role !== "viewer" && role !== "editor") || (kind !== "support" && kind !== "owner")) {
+  if (!isAdminLevel(level)) fieldErrors.role = "Изберете роля от списъка.";
+  if (!email.success || !isAdminLevel(level)) {
     return failure(prev, MESSAGES.invalidInput, { fieldErrors, values });
   }
-  // Only an owner makes owners: otherwise a support admin could invite an
-  // owner account of their own and open the access page through it.
-  if (kind === "owner" && !canManageAccess(auth.admin)) return failure(prev, NO_PERMISSION, { values });
+  // Only an owner makes owners: otherwise an editor could invite an owner
+  // account of their own and open the access page through it.
+  if (level === "owner" && !canManageAccess(auth.admin)) return failure(prev, NO_PERMISSION, { values });
+  const { role, kind } = fromLevel(level);
 
   const result = await createAdminAccount(
     { id: auth.admin.id, email: auth.admin.email },
@@ -335,25 +335,41 @@ export async function resendAdminInviteAction(formData: FormData): Promise<void>
   refresh();
 }
 
-// Support or owner: who gets the inquiry emails and who may use the access
-// page. Owners only, so nobody can promote themselves.
-export async function setAdminKindAction(formData: FormData): Promise<void> {
-  const auth = await authorizeOwner();
-  if (!auth.ok) return;
-  const kind = field(formData, "kind");
-  if (kind !== "support" && kind !== "owner") return;
-  await changeAdminAccess({ id: auth.admin.id, email: auth.admin.email }, field(formData, "adminId"), { kind });
-  refresh();
-}
-
 // The access page (owners only, see canManageAccess): another admin's role.
 export async function setAdminRoleAction(formData: FormData): Promise<void> {
   const auth = await authorizeOwner();
   if (!auth.ok) return;
-  const role = field(formData, "role");
-  if (role !== "viewer" && role !== "editor") return;
-  await changeAdminAccess({ id: auth.admin.id, email: auth.admin.email }, field(formData, "adminId"), { role });
+  const level = field(formData, "role");
+  if (!isAdminLevel(level)) return;
+  await changeAdminAccess({ id: auth.admin.id, email: auth.admin.email }, field(formData, "adminId"), { level });
   refresh();
+}
+
+// Deletes another admin. Owners only, with their password and 2FA code again.
+export async function deleteAdminAction(prev: FormState, formData: FormData): Promise<FormState> {
+  const auth = await authorizeOwner();
+  if (!auth.ok) return failure(prev, NO_PERMISSION);
+  const result = await deleteAdminAccount(
+    { id: auth.admin.id, email: auth.admin.email },
+    field(formData, "targetId"),
+    field(formData, "password"),
+    field(formData, "code"),
+  );
+  switch (result) {
+    case "ok":
+      refresh();
+      return success(prev, "Администраторът е изтрит.");
+    case "rate_limited":
+      return failure(prev, MESSAGES.rateLimited);
+    case "self":
+      return failure(prev, "Не можете да изтриете собствения си профил.");
+    case "forbidden":
+      return failure(prev, NO_PERMISSION);
+    case "not_found":
+      return failure(prev, "Админът не е намерен.");
+    default:
+      return failure(prev, "Невалидна парола или код.");
+  }
 }
 
 // The access page: stop or restore another admin's access. The form asks for

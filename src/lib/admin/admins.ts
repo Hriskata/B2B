@@ -17,7 +17,7 @@ import { sendMail } from "../mail/send";
 import { adminInviteMail, twoFactorResetMail } from "../mail/templates";
 import { hashPassword, validatePassword, verifyPassword } from "../password";
 import { hit, isLimited, LIMITS, reset } from "../rate-limit";
-import type { AdminKind, AdminRole } from "../permissions";
+import { fromLevel, levelOf, type AdminKind, type AdminLevel, type AdminRole } from "../permissions";
 
 // A new admin from the portal gets an emailed one-time link to set their own
 // password (decided 11.11.2026; the temporary password is gone). Until then
@@ -45,6 +45,7 @@ export type { AdminKind } from "../permissions";
 
 export type AccessChange =
   | { role: AdminRole }
+  | { level: AdminLevel }
   | { status: "active" | "blocked" }
   | { kind: AdminKind };
 export type AccessResult = "ok" | "not_found" | "self" | "unchanged" | "last_owner" | "forbidden";
@@ -87,18 +88,23 @@ export async function changeAdminAccess(
       const [target] = await tx.select().from(tables.admins).where(eq(tables.admins.id, id)).for("update");
       if (!target) return "not_found";
       const same =
-        "role" in change
+        "level" in change
+          ? levelOf(target) === change.level
+          : "role" in change
           ? target.role === change.role
           : "kind" in change
             ? target.kind === change.kind
             : target.status === change.status;
       if (same) return "unchanged";
-      await tx.update(tables.admins).set(change).where(eq(tables.admins.id, id));
+      await tx
+        .update(tables.admins)
+        .set("level" in change ? fromLevel(change.level) : change)
+        .where(eq(tables.admins.id, id));
       const left = await tx.select({ id: tables.admins.id }).from(tables.admins).where(canManageNow);
       if (left.length === 0) return tx.rollback();
       await writeAudit(tx, actor, {
         action:
-          "role" in change
+          "role" in change || "level" in change
             ? "admin.role_change"
             : "kind" in change
               ? "admin.kind_change"
@@ -108,7 +114,9 @@ export async function changeAdminAccess(
         targetType: "admin",
         targetId: id,
         details:
-          "role" in change
+          "level" in change
+            ? { targetEmail: target.email, from: levelOf(target), to: change.level }
+            : "role" in change
             ? { targetEmail: target.email, from: target.role, to: change.role }
             : "kind" in change
               ? { targetEmail: target.email, kind: change.kind }
@@ -127,6 +135,44 @@ export async function changeAdminAccess(
   if (result === "ok" && "status" in change && change.status === "blocked") {
     await revokeAllSessions("admin", id);
   }
+  return result;
+}
+
+// An owner deletes another admin for good (D-43), proving who they are again.
+// The journal and the inquiries keep the email or lose the link (set null);
+// recovery codes go with the row. The actor stays, so an owner always remains.
+export async function deleteAdminAccount(
+  actor: Actor,
+  adminId: string,
+  password: string,
+  code: string,
+): Promise<ResetResult | "forbidden"> {
+  const id = adminId.toLowerCase();
+  if (!UUID.test(id)) return "not_found";
+  if (id === actor.id.toLowerCase()) return "self";
+  const reauth = await reauthenticateAdmin(actor.id, password, code);
+  if (reauth !== "ok") return reauth;
+  const result = await getDb().transaction(async (tx) => {
+    // Locked, so two owners cannot delete each other at the same moment.
+    const owners = await tx.select({ id: tables.admins.id }).from(tables.admins).where(canManageNow).for("update");
+    if (!owners.some((o) => o.id === actor.id)) return "forbidden" as const;
+    const [target] = await tx.delete(tables.admins).where(eq(tables.admins.id, id)).returning({
+      email: tables.admins.email,
+      role: tables.admins.role,
+      kind: tables.admins.kind,
+    });
+    if (!target) return "not_found" as const;
+    await deleteUnusedTokens("admin_invite", "admin", id, tx);
+    await deleteUnusedTokens("reset_password", "admin", id, tx);
+    await writeAudit(tx, actor, {
+      action: "admin.delete",
+      targetType: "admin",
+      targetId: id,
+      details: { targetEmail: target.email, role: levelOf(target) },
+    });
+    return "ok" as const;
+  });
+  if (result === "ok") await revokeAllSessions("admin", id);
   return result;
 }
 
