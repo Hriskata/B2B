@@ -37,7 +37,7 @@ async function LoginBody({ lang, searchParams }: { lang: Lang; searchParams: Sea
   const { notice } = await searchParams;
   const notices = getFormText(lang).login.notices;
   const text = typeof notice === "string" && Object.hasOwn(notices, notice) ? notices[notice] : undefined;
-  return <LoginForm notice={text} lang={lang} />;
+  return <LoginForm siteKey={getCaptchaSiteKey()} notice={text} lang={lang} />;
 }
 
 export function RegisterView({ lang }: { lang: Lang }) {

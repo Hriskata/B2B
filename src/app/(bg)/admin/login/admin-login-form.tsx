@@ -2,10 +2,11 @@
 
 import { useActionState } from "react";
 import { Field, FormMessage, SubmitButton } from "@/components/form-parts";
+import { Turnstile } from "@/components/turnstile";
 import { initialFormState } from "@/lib/form-state";
 import { adminLoginAction } from "../actions";
 
-export function AdminLoginForm({ notice }: { notice?: string }) {
+export function AdminLoginForm({ siteKey, notice }: { siteKey: string; notice?: string }) {
   const [state, action] = useActionState(adminLoginAction, initialFormState);
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
@@ -34,6 +35,7 @@ export function AdminLoginForm({ notice }: { notice?: string }) {
         state={state}
         maxLength={128}
       />
+      {state.needsCaptcha && <Turnstile siteKey={siteKey} resetKey={state.nonce} />}
       <SubmitButton>Продължи</SubmitButton>
     </form>
   );

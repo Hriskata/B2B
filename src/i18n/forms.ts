@@ -249,6 +249,7 @@ export function readLang(formData: FormData): Lang {
 const EN_MESSAGES: Record<string, string> = {
   "Твърде много опити. Моля, опитайте отново по-късно.": "Too many attempts. Please try again later.",
   "Не успяхме да потвърдим, че не сте робот. Опитайте отново.": "We could not confirm that you are not a robot. Please try again.",
+  "Потвърдете, че не сте робот, и опитайте отново.": "Confirm that you are not a robot and try again.",
   "Моля, проверете въведените данни.": "Please check the data you entered.",
   "Възникна грешка. Моля, опитайте отново.": "Something went wrong. Please try again.",
   "Невалиден имейл адрес.": "Invalid email address.",

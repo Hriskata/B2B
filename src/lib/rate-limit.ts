@@ -40,6 +40,9 @@ export async function reset(key: string): Promise<void> {
 export const LIMITS = {
   loginFailuresPerAccount: { limit: 5, windowSeconds: 15 * 60 },
   loginFailuresPerIp: { limit: 20, windowSeconds: 15 * 60 },
+  // Failed sign-ins after which the form also asks for the captcha (A-45).
+  loginCaptchaPerAccount: { limit: 3, windowSeconds: 15 * 60 },
+  loginCaptchaPerIp: { limit: 10, windowSeconds: 15 * 60 },
   mfaFailuresPerAdmin: { limit: 5, windowSeconds: 15 * 60 },
   registerPerIp: { limit: 10, windowSeconds: 60 * 60 },
   registerPerEmail: { limit: 3, windowSeconds: 60 * 60 },

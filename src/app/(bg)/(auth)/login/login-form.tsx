@@ -3,12 +3,21 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Field, FormMessage, SubmitButton } from "@/components/form-parts";
+import { Turnstile } from "@/components/turnstile";
 import { getFormText } from "@/i18n/forms";
 import { localePath, type Lang } from "@/i18n";
 import { initialFormState } from "@/lib/form-state";
 import { loginAction } from "./actions";
 
-export function LoginForm({ notice, lang = "bg" }: { notice?: string; lang?: Lang }) {
+export function LoginForm({
+  siteKey,
+  notice,
+  lang = "bg",
+}: {
+  siteKey: string;
+  notice?: string;
+  lang?: Lang;
+}) {
   const [state, action] = useActionState(loginAction, initialFormState);
   const t = getFormText(lang);
   return (
@@ -39,6 +48,7 @@ export function LoginForm({ notice, lang = "bg" }: { notice?: string; lang?: Lan
         state={state}
         maxLength={128}
       />
+      {state.needsCaptcha && <Turnstile siteKey={siteKey} resetKey={state.nonce} lang={lang} />}
       <SubmitButton pendingText={t.wait}>{t.login.submit}</SubmitButton>
       <p className="flex flex-col gap-1 text-sm">
         <Link href={localePath(lang, "/forgot-password")} className="underline">

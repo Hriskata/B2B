@@ -38,7 +38,7 @@ async function register(overrides: Record<string, string> = {}) {
 async function login(email: string, password: string) {
   let state;
   const to = await redirectedTo(async () => {
-    state = await loginAction(initialFormState, fd({ email, password }));
+    state = await loginAction(initialFormState, fd({ email, password, "cf-turnstile-response": "ok" }));
   });
   return { to, state: state as unknown as Awaited<ReturnType<typeof loginAction>> | undefined };
 }

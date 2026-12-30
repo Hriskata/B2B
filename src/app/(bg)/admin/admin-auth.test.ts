@@ -24,7 +24,7 @@ const ADMIN_COOKIE = "odffiber_admin_session";
 async function passwordStep(email = "admin@firma.bg", password = PASSWORD) {
   let state;
   const to = await redirectedTo(async () => {
-    state = await adminLoginAction(initialFormState, fd({ email, password }));
+    state = await adminLoginAction(initialFormState, fd({ email, password, "cf-turnstile-response": "ok" }));
   });
   return { to, state: state as Awaited<ReturnType<typeof adminLoginAction>> | undefined };
 }
