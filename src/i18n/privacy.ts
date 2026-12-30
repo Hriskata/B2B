@@ -132,6 +132,24 @@ function bg(o: Operator) {
           "Ако живеете или работите в друга държава от ЕС, можете да се обърнете и към надзорния орган там (чл. 77 от GDPR). Имате и право на защита по съдебен ред.",
         ],
       },
+      {
+        title: "11. Как пазим данните",
+        blocks: [
+          [
+            "паролите се пазят само като необратим хеш;",
+            "администраторите влизат с двуфакторна защита и имат различни права;",
+            "опитите за вход, регистрация и нова парола са ограничени;",
+            "сесиите изтичат сами;",
+            "действията на администраторите се записват в журнал.",
+          ],
+        ],
+      },
+      {
+        title: "12. Промени в политиката",
+        blocks: [
+          "Когато променим какви данни събираме или как ги ползваме, обновяваме тази страница и датата ѝ.",
+        ],
+      },
     ] as PrivacySection[],
   };
 }
@@ -245,6 +263,51 @@ function en(o: Operator) {
           "If you live or work in another EU country, you may also contact the supervisory authority there (Article 77 GDPR). You also have the right to a judicial remedy.",
         ],
       },
+      {
+        title: "11. How we protect the data",
+        blocks: [
+          [
+            "passwords are kept only as an irreversible hash;",
+            "administrators sign in with two-factor protection and have different rights;",
+            "sign-in, registration and password reset attempts are limited;",
+            "sessions expire on their own;",
+            "the actions of administrators are recorded in a journal.",
+          ],
+        ],
+      },
+      {
+        title: "12. Changes to this policy",
+        blocks: [
+          "When we change what data we collect or how we use it, we update this page and its date.",
+        ],
+      },
     ] as PrivacySection[],
+  };
+}
+
+// Text above the cookie table on /cookies (D-40). The table itself is in the
+// language dictionaries.
+export function cookieIntro(lang: Lang, email: string | null): { note: string; updated: string; blocks: string[] } {
+  if (lang === "bg") {
+    return {
+      note: "ЧЕРНОВА: текстът не е прегледан от юрист и още не е официалната политика на сайта.",
+      updated: "Чернова от 30.12.2026 г.",
+      blocks: [
+        "Бисквитките са малки файлове, които сайтът записва в браузъра ви. Освен тях един списък се пази в локалното хранилище на браузъра; той също е описан по-долу.",
+        "Строго необходимите записи са нужни, за да работи услугата, която сами поискате (например вход), и за тях не се иска съгласие. Статистическите се зареждат само след като натиснете „Приемам“; можете и да откажете.",
+        "Избора си можете да промените или да оттеглите по всяко време от „Настройки на бисквитките“ в долната част на сайта. Можете и да изтриете или блокирате бисквитките от настройките на браузъра си: тогава ще бъдете попитани отново, а без необходимите бисквитки няма да можете да влезете в профила си.",
+        `Въпроси: ${email ?? "ЧАКА ДАННИ"}. Как обработваме личните данни е описано в Политиката за поверителност.`,
+      ],
+    };
+  }
+  return {
+    note: "DRAFT: this text has not been reviewed by a lawyer and is not yet the official policy of the site.",
+    updated: "Draft of 30 December 2026.",
+    blocks: [
+      "Cookies are small files that the site stores in your browser. Besides them, one list is kept in the local storage of the browser; it is described below too.",
+      "Strictly necessary entries are needed to provide a service you ask for yourself (for example signing in), so no consent is asked for them. Statistics load only after you press “Accept”; you can also decline.",
+      "You can change or withdraw your choice at any time from “Cookie settings” at the bottom of the site. You can also delete or block cookies in your browser settings: you will then be asked again, and without the necessary cookies you cannot sign in to your profile.",
+      `Questions: ${email ?? "DATA PENDING"}. How we process personal data is described in the Privacy policy.`,
+    ],
   };
 }

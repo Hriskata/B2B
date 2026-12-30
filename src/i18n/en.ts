@@ -341,8 +341,6 @@ export const en: Dict = {
     pendingText:
       "This document has not been written yet. It will be drafted only from legal sources provided by the site owner and reviewed by a lawyer before launch.",
     cookiesHeading: "Cookies used by this site",
-    cookiesNote:
-      "This is a list of what the site stores for visitors and customers, not a legal text. The legal text of the policy will be added from sources provided by the owner.",
     cols: ["Name", "Purpose", "Duration"],
     groups: [
       {
