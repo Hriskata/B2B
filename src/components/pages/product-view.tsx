@@ -70,6 +70,7 @@ export async function ProductView({
         {/* Half of the page (84% of the screen, 1120 to 1760 px) from 768 px up, else full width. */}
         <ProductImage
           sku={product.sku}
+          imageHash={product.imageHash}
           alt={productImageAlt(product, lang)}
           priority
           sizes="(min-width: 2100px) 880px, (min-width: 1334px) 42vw, (min-width: 1120px) 540px, (min-width: 768px) 50vw, 100vw"
@@ -125,7 +126,7 @@ export async function ProductView({
                   name: product.name,
                   description: productDescription(product, lang),
                   sku: product.sku,
-                  image: productImageSrc(product.sku),
+                  image: productImageSrc(product.sku, product.imageHash),
                   brand: SITE.name,
                   color: commonSpecData(lang).colour,
                   properties: productProperties(

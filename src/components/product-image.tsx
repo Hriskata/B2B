@@ -7,6 +7,7 @@ const CARD_SIZES = "(min-width: 1024px) 320px, (min-width: 640px) 45vw, 100vw";
 
 export function ProductImage({
   sku = null,
+  imageHash = null,
   alt = "",
   priority = false,
   className = "",
@@ -14,6 +15,7 @@ export function ProductImage({
   placeholder,
 }: {
   sku?: string | null;
+  imageHash?: string | null;
   alt?: string;
   priority?: boolean;
   className?: string;
@@ -21,7 +23,7 @@ export function ProductImage({
   // Text of the grey tile when there is no picture, in the page language.
   placeholder: string;
 }) {
-  const src = productImageSrc(sku);
+  const src = productImageSrc(sku, imageHash);
   const frame = `relative aspect-[4/3] w-full overflow-hidden ${className}`;
   // A model without a render keeps the grey placeholder, so the layout is the same.
   if (!src) {

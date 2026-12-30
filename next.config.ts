@@ -9,7 +9,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   cacheComponents: true,
   // 404 for URLs that match no route; needed because the site has two root layouts (bg, en).
-  experimental: { globalNotFound: true },
+  experimental: {
+    globalNotFound: true,
+    // Room for a product photo of up to 5 MB (src/lib/photo-limits.ts).
+    serverActions: { bodySizeLimit: "6mb" },
+  },
   partialPrefetching: true,
   // Bots that get title, description and Open Graph in <head> (blocking
   // metadata). Next.js's own list plus link-preview fetchers it lacks (Viber,

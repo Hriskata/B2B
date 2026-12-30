@@ -37,7 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...products.map((p) => ({
       path: `/products/${p.slug}`,
-      image: productImageSrc(p.sku),
+      image: productImageSrc(p.sku, p.imageHash),
       lastModified: changed.get(p.slug),
     })),
   ];

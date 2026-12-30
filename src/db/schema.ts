@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  customType,
   jsonb,
   check,
   index,
@@ -47,6 +48,8 @@ export const emailTokenPurpose = pgEnum("email_token_purpose", [
   // The link sent to the NEW address to confirm an email change (28.11.2026).
   "change_email",
 ]);
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -241,6 +244,23 @@ export const products = pgTable("products", {
   createdAt: timestamptz("created_at").notNull().defaultNow(),
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
 });
+
+// The photo of a model uploaded from the admin portal (D-46), already
+// re-encoded to WebP. It replaces the file in public/images/products. In the
+// database because the files of the app container do not survive a release.
+export const productImages = pgTable(
+  "product_images",
+  {
+    productId: uuid("product_id")
+      .primaryKey()
+      .references(() => products.id, { onDelete: "cascade" }),
+    // SHA-256 of `data`; the public address of the photo.
+    hash: text().notNull(),
+    data: bytea().notNull(),
+    updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index("product_images_hash_idx").on(t.hash)],
+);
 
 export const productPrices = pgTable(
   "product_prices",

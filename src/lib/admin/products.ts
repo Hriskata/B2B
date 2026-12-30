@@ -42,6 +42,8 @@ export type ProductInput = ProductSpecsInput & {
 
 export type AdminProduct = Omit<ProductInput, "polish" | "fiberGrades" | "adapterTypes" | "pigtails" | "layoutVariants"> & {
   id: string;
+  sku: string | null;
+  imageHash: string | null;
   polish: string[] | null;
   fiberGrades: string[] | null;
   adapterTypes: string[] | null;
@@ -83,6 +85,8 @@ function hasCode(error: unknown, code: string): boolean {
 const selection = {
   id: tables.products.id,
   slug: tables.products.slug,
+  sku: tables.products.sku,
+  imageHash: tables.productImages.hash,
   name: tables.products.name,
   description: tables.products.description,
   descriptionEn: tables.products.descriptionEn,
@@ -111,6 +115,7 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
     .select(selection)
     .from(tables.products)
     .leftJoin(tables.productPrices, eq(tables.productPrices.productId, tables.products.id))
+    .leftJoin(tables.productImages, eq(tables.productImages.productId, tables.products.id))
     .orderBy(asc(tables.products.sortOrder), asc(tables.products.name));
 }
 
@@ -120,6 +125,7 @@ export async function getAdminProduct(id: string): Promise<AdminProduct | null> 
     .select(selection)
     .from(tables.products)
     .leftJoin(tables.productPrices, eq(tables.productPrices.productId, tables.products.id))
+    .leftJoin(tables.productImages, eq(tables.productImages.productId, tables.products.id))
     .where(eq(tables.products.id, id));
   return rows[0] ?? null;
 }
@@ -180,6 +186,7 @@ export async function updateProduct(
         .select(selection)
         .from(tables.products)
         .leftJoin(tables.productPrices, eq(tables.productPrices.productId, tables.products.id))
+        .leftJoin(tables.productImages, eq(tables.productImages.productId, tables.products.id))
         .where(eq(tables.products.id, id))
         .for("update", { of: tables.products })
     )[0];

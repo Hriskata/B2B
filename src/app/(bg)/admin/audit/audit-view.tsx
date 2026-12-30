@@ -10,6 +10,8 @@ const LABEL: Record<AuditAction, string> = {
   "product.create": "Нов продукт",
   "product.update": "Промяна на продукт",
   "price.change": "Промяна на цена",
+  "product.photo_set": "Качена снимка на продукт",
+  "product.photo_remove": "Махната снимка на продукт",
   "group.create": "Нова група продукти",
   "group.delete": "Изтрита група продукти",
   "user.block": "Блокиран профил",

@@ -35,6 +35,8 @@ export type PublicProduct = {
   name: string;
   description: string;
   descriptionEn: string | null;
+  // Set when a photo was uploaded from the admin portal (D-46).
+  imageHash?: string | null;
 } & ProductSpecs;
 
 // Explicit columns only: never `select()` of the whole table, and never prices.
@@ -44,6 +46,7 @@ const publicColumns = {
   description: tables.products.description,
   descriptionEn: tables.products.descriptionEn,
   sku: tables.products.sku,
+  imageHash: tables.productImages.hash,
   series: sql<string | null>`coalesce(${tables.products.series}::text, ${tables.products.groupKey})`,
   connector: tables.products.connector,
   ports: tables.products.ports,
@@ -97,6 +100,7 @@ export async function listPublicProducts(): Promise<PublicProduct[]> {
   const rows = await getDb()
     .select(publicColumns)
     .from(tables.products)
+    .leftJoin(tables.productImages, eq(tables.productImages.productId, tables.products.id))
     .where(eq(tables.products.published, true))
     .orderBy(asc(tables.products.sortOrder), asc(tables.products.name));
   return rows.map(toPublic);
@@ -110,6 +114,7 @@ export async function getPublicProduct(slug: string): Promise<PublicProduct | nu
   const rows = await getDb()
     .select(publicColumns)
     .from(tables.products)
+    .leftJoin(tables.productImages, eq(tables.productImages.productId, tables.products.id))
     .where(and(eq(tables.products.slug, slug), eq(tables.products.published, true)));
   return rows[0] ? toPublic(rows[0]) : null;
 }

@@ -184,7 +184,7 @@ async function NumbersAndSeries({ lang }: { lang: Lang }) {
     // The picture of the densest model that has one.
     const picture = [...models]
       .sort((a, b) => (b.fibers ?? 0) - (a.fibers ?? 0))
-      .map((p) => productImageSrc(p.sku))
+      .map((p) => productImageSrc(p.sku, p.imageHash))
       .find((src) => src !== null);
     const units = [...new Set(models.flatMap((p) => (p.rackUnits === null ? [] : [p.rackUnits])))]
       .sort((a, b) => a - b)

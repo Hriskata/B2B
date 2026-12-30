@@ -1,5 +1,7 @@
 "use server";
 
+import { removeProductPhoto, setProductPhoto } from "@/lib/admin/product-photos";
+import { MAX_PHOTO_BYTES } from "@/lib/photo-limits";
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -521,3 +523,29 @@ export async function resetAdminTwoFactorAction(
       return failure(prev, "Невалидна парола или код.");
   }
 }
+
+export async function uploadPhotoAction(prev: FormState, formData: FormData): Promise<FormState> {
+  const auth = await authorize("edit_catalog");
+  if (!auth.ok) return failure(prev, NO_PERMISSION);
+  const file = formData.get("photo");
+  if (!(file instanceof File) || file.size === 0) return failure(prev, "Изберете файл.");
+  if (file.size > MAX_PHOTO_BYTES) return failure(prev, BAD_PHOTO);
+  const result = await setProductPhoto(
+    { id: auth.admin.id, email: auth.admin.email },
+    field(formData, "productId"),
+    Buffer.from(await file.arrayBuffer()),
+  );
+  if (result === "not_found") return failure(prev, "Продуктът не е намерен.");
+  if (result === "bad_image") return failure(prev, BAD_PHOTO);
+  refresh();
+  return success(prev, "Снимката е качена.");
+}
+
+export async function removePhotoAction(formData: FormData): Promise<void> {
+  const auth = await authorize("edit_catalog");
+  if (!auth.ok) return;
+  await removeProductPhoto({ id: auth.admin.id, email: auth.admin.email }, field(formData, "productId"));
+  refresh();
+}
+
+const BAD_PHOTO = "Файлът трябва да е JPG, PNG или WebP до 5 MB.";

@@ -10,6 +10,8 @@ export type AuditAction =
   | "product.create"
   | "product.update"
   | "price.change"
+  | "product.photo_set"
+  | "product.photo_remove"
   | "group.create"
   | "group.delete"
   | "user.block"

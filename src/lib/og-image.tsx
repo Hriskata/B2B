@@ -9,6 +9,7 @@ import { getDict, type Lang } from "@/i18n";
 import { listPublicProducts, type PublicProduct } from "./catalog";
 import { productImageName, productImagePath } from "./product-image-file";
 import { groupName } from "./groups";
+import { readProductPhoto } from "./product-photo";
 import { SITE } from "./site";
 
 // Pictures shown when a page is shared (Open Graph: LinkedIn, Facebook,
@@ -59,11 +60,12 @@ function loadFonts(): Promise<Fonts> {
 
 // The renderer does not read WebP, so the render is converted to PNG and
 // embedded. Missing or broken file: no picture, the text stays.
-async function productPicture(sku: string | null): Promise<string | null> {
-  const name = productImageName(sku);
-  if (!name) return null;
+async function productPicture({ sku, imageHash }: PublicProduct): Promise<string | null> {
   try {
-    const png = await sharp(productImagePath(name))
+    const name = productImageName(sku);
+    const source = imageHash ? await readProductPhoto(imageHash) : name ? productImagePath(name) : null;
+    if (!source) return null;
+    const png = await sharp(source)
       .resize({ width: 920, height: 690, fit: "inside" })
       .png()
       .toBuffer();
@@ -103,7 +105,7 @@ function Brand() {
 
 export async function productOgImage(p: PublicProduct, lang: Lang): Promise<ImageResponse> {
   const t = getDict(lang);
-  const [picture, fontList] = await Promise.all([productPicture(p.sku), loadFonts()]);
+  const [picture, fontList] = await Promise.all([productPicture(p), loadFonts()]);
   const summary = specSummary(p, lang);
   const series = await groupName(p.series, lang);
   const facts = [p.connector, p.sku].filter(Boolean).join(" · ");

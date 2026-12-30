@@ -10,7 +10,8 @@ export const metadata: Metadata = { title: "Нов продукт (админ)" 
 export default function NewProductPage() {
   return (
     <main className="mx-auto w-full max-w-[var(--page-max)] flex-1 px-4 py-8">
-      <h1 className="mb-6">Нов продукт</h1>
+      <h1 className="mb-2">Нов продукт</h1>
+      <p className="mb-6 text-sm text-secondary">Снимка се качва след запазване, от страницата на продукта.</p>
       <Suspense>
         <Content />
       </Suspense>

@@ -23,8 +23,10 @@ export function productImagePath(name: string): string {
   return path.join(IMAGE_DIR, name);
 }
 
-// Public address of a model's render ("/images/products/<name>.webp"), or null.
-export function productImageSrc(sku: string | null): string | null {
+// Public address of a model's picture, or null: the photo uploaded from the
+// admin portal (D-46), otherwise the render ("/images/products/<name>.webp").
+export function productImageSrc(sku: string | null, imageHash?: string | null): string | null {
+  if (imageHash) return `/product-images/${imageHash}`;
   const name = productImageName(sku);
   return name ? `/images/products/${name}` : null;
 }

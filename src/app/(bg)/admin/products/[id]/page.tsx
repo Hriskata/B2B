@@ -6,6 +6,8 @@ import { requireAdmin } from "@/lib/auth/current";
 import { centsToInput } from "@/lib/money";
 import { listGroups } from "@/lib/groups";
 import { can } from "@/lib/permissions";
+import { productImageSrc } from "@/lib/product-image-file";
+import { PhotoForm } from "../photo-form";
 import { ProductForm } from "../product-form";
 
 export const metadata: Metadata = { title: "Продукт (админ)" };
@@ -34,6 +36,12 @@ async function Content({
   return (
     <>
       <h1 className="mb-6">{product.name}</h1>
+      <PhotoForm
+        productId={product.id}
+        src={productImageSrc(product.sku, product.imageHash)}
+        uploaded={product.imageHash !== null}
+        canEdit={can(admin.role, "edit_catalog")}
+      />
       <ProductForm
       groups={await listGroups("bg")}
         canEdit={can(admin.role, "edit_catalog")}

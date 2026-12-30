@@ -47,7 +47,7 @@ describeDb("public catalog data", () => {
 
     // An explicit allow-list: a new column (or a price) must be added here on purpose.
     const allowed = [
-      "adapterTypes", "connector", "description", "descriptionEn", "fiberGrades", "fibers", "fibersPerRu", "frontDoor", "layoutVariants", "maxFibersVariant", "mpoPorts",
+      "adapterTypes", "connector", "description", "descriptionEn", "fiberGrades", "fibers", "fibersPerRu", "frontDoor", "imageHash", "layoutVariants", "maxFibersVariant", "mpoPorts",
       "name", "pigtails", "polish", "ports", "rackUnits", "series", "sku", "slug", "splice",
     ];
     expect(Object.keys(list[0]).sort()).toEqual(allowed);

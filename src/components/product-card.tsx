@@ -22,6 +22,7 @@ export function ProductCard({
       <Link href={href} className="block" aria-label={product.name}>
         <ProductImage
           sku={product.sku}
+          imageHash={product.imageHash}
           alt={product.name}
           placeholder={getDict(lang).product.photoPlaceholder}
         />
