@@ -6,6 +6,8 @@ import { requireAdmin } from "@/lib/auth/current";
 import { listGroups } from "@/lib/groups";
 import { can } from "@/lib/permissions";
 import { deleteGroupAction } from "../../manage-actions";
+import { StatusConfirm } from "../../inquiries/status-confirm";
+import { StatusIcon } from "../../inquiries/status-look";
 import { AddGroupForm } from "./add-group-form";
 
 export const metadata: Metadata = { title: "Групи продукти (админ)" };
@@ -49,15 +51,23 @@ async function Content() {
                 </p>
               </div>
               {editor && !g.builtIn && count === 0 && (
-                <details className="text-sm">
-                  <summary className="cursor-pointer underline">Изтрий</summary>
+                <StatusConfirm
+                  name="delete-group"
+                  label={
+                    <>
+                      <StatusIcon name="rejected" />
+                      Изтрий
+                    </>
+                  }
+                  className="btn-outline"
+                >
                   <form action={deleteGroupAction} className="mt-2">
                     <input type="hidden" name="key" value={g.key} />
                     <button type="submit" className="btn btn-outline">
                       Да, изтрий групата
                     </button>
                   </form>
-                </details>
+                </StatusConfirm>
               )}
             </li>
           );

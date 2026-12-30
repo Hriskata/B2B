@@ -71,4 +71,25 @@ describeDb("added product groups (D-45)", () => {
     await deleteGroupAction(fd({ key: "first-group" }));
     expect(await groups()).toHaveLength(0);
   });
+
+  it("refuses a mixed-script address and a repeated name", async () => {
+    await loginAs("editor");
+    await add("Кутии", "Boxes");
+
+    expect((await add("Нова", "Нова серия 5")).status).toBe("error");
+    expect((await add("Външни", "Външни ODF")).status).toBe("error");
+    expect((await add("кутии", "Other boxes")).status).toBe("error");
+    expect((await add("Всички", "Everything")).status).toBe("error");
+    expect((await add("Кафе", "Café")).status).toBe("success");
+    expect((await groups()).map((g) => g.key).sort()).toEqual(["boxes", "cafe"]);
+  });
+
+  it("a series set over a group (older version after a rollback) wins", async () => {
+    await getDb().insert(tables.productGroups).values({ key: "boxes", nameBg: "Кутии", nameEn: "Boxes" });
+    await getDb()
+      .insert(tables.products)
+      .values({ slug: "both", name: "Both", description: "d", published: true, groupKey: "boxes", series: "hds" });
+
+    expect((await listPublicProducts())[0].series).toBe("hds");
+  });
 });

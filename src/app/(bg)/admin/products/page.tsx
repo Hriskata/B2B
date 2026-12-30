@@ -63,7 +63,7 @@ async function Content({
       <nav aria-label="Серии продукти" className="mb-6 flex flex-wrap gap-2">
         {tabs.map((t) => (
           <Link
-            key={t.label}
+            key={t.key ?? "all"}
             href={t.key ? `/admin/products?series=${t.key}` : "/admin/products"}
             aria-current={t.key === current?.key ? "page" : undefined}
             className={`rounded-sm border px-3 py-2 text-sm transition-colors ${

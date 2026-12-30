@@ -72,9 +72,12 @@ function pickSpecs(input: ProductSpecsInput) {
 
 const PG_UNIQUE_VIOLATION = "23505";
 
-function isUniqueViolation(error: unknown): boolean {
+// The group chosen in the form was deleted while the product was being saved.
+const PG_FOREIGN_KEY_VIOLATION = "23503";
+
+function hasCode(error: unknown, code: string): boolean {
   const e = error as { code?: string; cause?: { code?: string } };
-  return e?.code === PG_UNIQUE_VIOLATION || e?.cause?.code === PG_UNIQUE_VIOLATION;
+  return e?.code === code || e?.cause?.code === code;
 }
 
 const selection = {
@@ -86,7 +89,7 @@ const selection = {
   published: tables.products.published,
   sortOrder: tables.products.sortOrder,
   priceCents: tables.productPrices.amountCents,
-  series: sql<string | null>`coalesce(${tables.products.groupKey}, ${tables.products.series}::text)`,
+  series: sql<string | null>`coalesce(${tables.products.series}::text, ${tables.products.groupKey})`,
   connector: tables.products.connector,
   ports: tables.products.ports,
   mpoPorts: tables.products.mpoPorts,
@@ -124,7 +127,7 @@ export async function getAdminProduct(id: string): Promise<AdminProduct | null> 
 export async function createProduct(
   actor: Actor,
   input: ProductInput,
-): Promise<{ ok: true; id: string } | { ok: false; error: "slug_taken" }> {
+): Promise<{ ok: true; id: string } | { ok: false; error: "slug_taken" | "group_gone" }> {
   try {
     const id = await getDb().transaction(async (tx) => {
       const [row] = await tx
@@ -159,7 +162,8 @@ export async function createProduct(
     updateTag("products");
     return { ok: true, id };
   } catch (error) {
-    if (isUniqueViolation(error)) return { ok: false, error: "slug_taken" };
+    if (hasCode(error, PG_UNIQUE_VIOLATION)) return { ok: false, error: "slug_taken" };
+    if (hasCode(error, PG_FOREIGN_KEY_VIOLATION)) return { ok: false, error: "group_gone" };
     throw error;
   }
 }
@@ -169,8 +173,8 @@ export async function updateProduct(
   actor: Actor,
   id: string,
   input: Omit<ProductInput, "slug">,
-): Promise<"ok" | "not_found"> {
-  const result = await getDb().transaction(async (tx) => {
+): Promise<"ok" | "not_found" | "group_gone"> {
+  const save = getDb().transaction(async (tx) => {
     const current = (
       await tx
         .select(selection)
@@ -237,6 +241,13 @@ export async function updateProduct(
     }
     return "ok" as const;
   });
+  let result: Awaited<typeof save>;
+  try {
+    result = await save;
+  } catch (error) {
+    if (hasCode(error, PG_FOREIGN_KEY_VIOLATION)) return "group_gone";
+    throw error;
+  }
   if (result === "ok") updateTag("products");
   return result;
 }

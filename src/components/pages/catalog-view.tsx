@@ -9,7 +9,7 @@ import { applyFilters, parseFilters } from "@/lib/catalog-filter";
 import { connectorsInUse } from "@/lib/connectors";
 import { pageUrl } from "@/lib/page-meta";
 import { itemListJsonLd, serializeJsonLd } from "@/lib/seo";
-import { builtInGroups, listGroups, type Group } from "@/lib/groups";
+import { builtInGroups, listGroups, listGroupsOrBuiltIn, type Group } from "@/lib/groups";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -52,7 +52,7 @@ function GroupNav({ lang, groups }: { lang: Lang; groups: Group[] }) {
 
 async function AllGroupNav({ lang }: { lang: Lang }) {
   await connection();
-  return <GroupNav lang={lang} groups={await listGroups(lang)} />;
+  return <GroupNav lang={lang} groups={await listGroupsOrBuiltIn(lang)} />;
 }
 
 // Runs at request time (so the build needs no database); the product list

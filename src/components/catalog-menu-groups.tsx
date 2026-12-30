@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { getDict, localePath, type Lang } from "@/i18n";
-import { builtInGroups, listGroups, type Group } from "@/lib/groups";
+import { builtInGroups, listGroupsOrBuiltIn, type Group } from "@/lib/groups";
 import { CatalogMenu } from "./catalog-menu";
 
 function Menu({ lang, groups }: { lang: Lang; groups: Group[] }) {
@@ -22,5 +22,5 @@ export function BuiltInCatalogMenu({ lang }: { lang: Lang }) {
 
 export async function FullCatalogMenu({ lang }: { lang: Lang }) {
   await connection();
-  return <Menu lang={lang} groups={await listGroups(lang)} />;
+  return <Menu lang={lang} groups={await listGroupsOrBuiltIn(lang)} />;
 }

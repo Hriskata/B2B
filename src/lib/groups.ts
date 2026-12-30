@@ -30,6 +30,18 @@ export async function listGroups(lang: Lang): Promise<Group[]> {
   ];
 }
 
+// For public chrome (header menu, catalog links): a database failure must not
+// take the page down, so it shows the built-in groups. The catch stays outside
+// "use cache", or the short list would be cached.
+export async function listGroupsOrBuiltIn(lang: Lang): Promise<Group[]> {
+  try {
+    return await listGroups(lang);
+  } catch {
+    console.error("catalog groups could not be read");
+    return builtInGroups(lang);
+  }
+}
+
 export async function groupName(key: string | null, lang: Lang): Promise<string | null> {
   if (key === null) return null;
   if (isSeriesKey(key)) return seriesName(key, lang);

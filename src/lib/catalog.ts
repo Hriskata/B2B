@@ -44,7 +44,7 @@ const publicColumns = {
   description: tables.products.description,
   descriptionEn: tables.products.descriptionEn,
   sku: tables.products.sku,
-  series: sql<string | null>`coalesce(${tables.products.groupKey}, ${tables.products.series}::text)`,
+  series: sql<string | null>`coalesce(${tables.products.series}::text, ${tables.products.groupKey})`,
   connector: tables.products.connector,
   ports: tables.products.ports,
   mpoPorts: tables.products.mpoPorts,

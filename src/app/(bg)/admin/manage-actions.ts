@@ -193,7 +193,9 @@ export async function saveProductAction(prev: FormState, formData: FormData): Pr
     const result = await createProduct(actor, { ...common, slug: values.slug });
     if (!result.ok) {
       return failure(prev, MESSAGES.invalidInput, {
-        fieldErrors: { slug: "Вече има продукт с този адрес." },
+        fieldErrors: result.error === "group_gone"
+          ? { series: "Изберете серия от списъка." }
+          : { slug: "Вече има продукт с този адрес." },
         values,
       });
     }
@@ -202,6 +204,9 @@ export async function saveProductAction(prev: FormState, formData: FormData): Pr
 
   const result = await updateProduct(actor, id, common);
   if (result === "not_found") return failure(prev, "Продуктът не е намерен.");
+  if (result === "group_gone") {
+    return failure(prev, MESSAGES.invalidInput, { fieldErrors: { series: "Изберете серия от списъка." }, values });
+  }
   refresh();
   return success(prev, "Промените са запазени.");
 }
