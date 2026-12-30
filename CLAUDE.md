@@ -94,7 +94,7 @@ B2B сайт с каталог на физически продукт, койт�
 - Проверка на миграциите за промени, които чупят предишната версия: `npm run check:migrations` (и в CI)
 - Проверка за работа: `GET /api/health` (използва се и от Docker healthcheck)
 
-Next.js е версия 16.4. Преди писане на код виж `AGENTS.md` и документацията в `node_modules/next/dist/docs/`.
+Next.js е версия 16.5. Преди писане на код виж `AGENTS.md` и документацията в `node_modules/next/dist/docs/`.
 
 ## Кога една фаза е „готова“
 

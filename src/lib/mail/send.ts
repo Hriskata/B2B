@@ -24,7 +24,7 @@ export function smtpOptions(env: SmtpEnv) {
     secure: env.SMTP_SECURE,
     requireTLS: !env.SMTP_SECURE && !LOCAL_SMTP_HOSTS.has(env.SMTP_HOST.toLowerCase()),
     auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS } : undefined,
-    connectionTimeout: 5000,
+    connectionTimeout: 15000,
     greetingTimeout: 5000,
     socketTimeout: 10000,
   };
