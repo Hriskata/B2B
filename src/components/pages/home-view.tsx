@@ -48,10 +48,10 @@ export function HomeView({ lang }: { lang: Lang }) {
             className="absolute inset-x-0 inset-y-[-10%] bg-[radial-gradient(closest-side,var(--ember-600),var(--ember-900)_55%,transparent)]"
           />
           <Image
-            src="/images/hero-uds-lc432.webp"
+            src="/images/hero-uds-lc432-transparent.webp"
             alt={t.heroAlt}
-            width={1200}
-            height={659}
+            width={1289}
+            height={663}
             loading="eager"
             fetchPriority="high"
             sizes="(min-width: 1024px) 60vw, 100vw"
