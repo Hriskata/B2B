@@ -178,13 +178,14 @@ export const en: Dict = {
     ctaInquiry: "Send an inquiry",
     ctaCatalog: "Browse the catalogue",
     heroAlt: "Rendering of the UDS-ODF-003-LC432 panel",
-    howTitle: "How it works",
     how: [
       ["Choose models", "Browse the catalogue and add models to your inquiry, with settings and quantities."],
       ["Register your company", "An inquiry is sent by a registered company. Registration is for businesses only."],
       ["Send the inquiry", "The price and the payment (by bank transfer, outside the site) are agreed with you after the inquiry."],
     ] as [string, string][],
-    howQuestions: "Questions?",
+    allQuestions: "All questions",
+    fibersUnit: "fibers",
+    modelCount: (n: number) => `${n} ${n === 1 ? "model" : "models"}`,
     faqLink: "Questions and answers",
     note: "For businesses only. The price is agreed through an inquiry.",
     stats: {
@@ -202,8 +203,7 @@ export const en: Dict = {
     showcase: {
       sku: "HDS-ODF-001-SC12",
       eyebrow: "The product up close",
-      lead: "Point at a part of the panel or pick a description: the two are linked. Descriptions come from the catalogue only; those marked “AWAITING CONFIRMATION” wait for the owner’s answer.",
-      pending: "AWAITING CONFIRMATION",
+      lead: "Point at a part of the panel or pick a description: the two are linked.",
       insideTitle: "Inside the housing (not visible in the picture)",
       listLabel: "Parts of the product",
       imageFailed: "The picture could not be loaded.",
@@ -211,8 +211,7 @@ export const en: Dict = {
       items: {
         housing: {
           name: "Housing",
-          short: "Powder coating, black.",
-          more: "Material, dimensions and weight: on request.",
+          short: "Material, dimensions and weight: on request.",
         },
         adapters: {
           name: "SC adapters",
@@ -223,11 +222,6 @@ export const en: Dict = {
           name: "Front door",
           short: "The front door is part of the model.",
           more: "The catalogue does not state the door material: on request.",
-        },
-        ear: {
-          name: "Mounting ears",
-          short: "Flanges that fix the panel in a rack, 1RU high.",
-          more: "They are visible in the picture but not described in the catalogue.",
         },
         pigtails: {
           name: "Pigtails",

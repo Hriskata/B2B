@@ -16,7 +16,7 @@ export const SHOWCASE_SKU = "HDS-ODF-001-SC12";
 export const PICTURE = { width: 1200, height: 460 } as const;
 
 export type MaterialId =
-  "housing" | "adapters" | "door" | "ear" | "pigtails" | "splice";
+  "housing" | "adapters" | "door" | "pigtails" | "splice";
 
 export type MaterialLayout = {
   id: MaterialId;
@@ -29,7 +29,6 @@ export type MaterialLayout = {
 export const MATERIAL_LAYOUT: MaterialLayout[] = [
   { id: "housing", x: 33, y: 27, label: "top" },
   { id: "door", x: 95.5, y: 39, label: "top" },
-  { id: "ear", x: 32.5, y: 71, label: "bottom" },
   { id: "adapters", x: 66.5, y: 48, label: "bottom" },
   { id: "pigtails" },
   { id: "splice" },

@@ -19,19 +19,17 @@ export async function ProductShowcase({ lang }: { lang: Lang }) {
   const t = dict.home.showcase;
   const text = t.items;
   const nf = new Intl.NumberFormat(dict.localeTag, { useGrouping: false });
-  const pending = t.pending;
 
   const texts: Record<
     string,
     Omit<ShowcaseItem, "id" | "x" | "y" | "label" | "mask">
   > = {
-    housing: { ...text.housing, pending },
+    housing: { ...text.housing, more: "" },
     adapters: {
       name: text.adapters.name,
       short: text.adapters.short(p.ports),
       more: p.polish.length ? text.adapters.more(p.polish.join(", ")) : "",
     },
-    ear: { ...text.ear, pending },
     pigtails: {
       name: text.pigtails.name,
       short: text.pigtails.short(p.fibers),
@@ -84,7 +82,6 @@ export async function ProductShowcase({ lang }: { lang: Lang }) {
           labels={{
             list: t.listLabel,
             inside: t.insideTitle,
-            pending: t.pending,
             failed: t.imageFailed,
           }}
         />
