@@ -9,15 +9,7 @@ import { MATERIAL_LAYOUT, SHOWCASE_SKU } from "./materials";
 
 // The first catalog model with its parts. Every number comes from the catalog
 // row; a part the row does not support is left out, nothing is invented.
-// publicOnly: without the parts that still wait for the owner's confirmation
-// marks (used by the home page mockup).
-export async function ProductShowcase({
-  lang,
-  publicOnly = false,
-}: {
-  lang: Lang;
-  publicOnly?: boolean;
-}) {
+export async function ProductShowcase({ lang }: { lang: Lang }) {
   await connection();
   const products = await listPublicProducts();
   const p = products.find((x) => x.sku === SHOWCASE_SKU);
@@ -27,19 +19,17 @@ export async function ProductShowcase({
   const t = dict.home.showcase;
   const text = t.items;
   const nf = new Intl.NumberFormat(dict.localeTag, { useGrouping: false });
-  const pending = publicOnly ? undefined : t.pending;
 
   const texts: Record<
     string,
     Omit<ShowcaseItem, "id" | "x" | "y" | "label" | "mask">
   > = {
-    housing: { ...text.housing, pending },
+    housing: { ...text.housing, more: "" },
     adapters: {
       name: text.adapters.name,
       short: text.adapters.short(p.ports),
       more: p.polish.length ? text.adapters.more(p.polish.join(", ")) : "",
     },
-    ear: { ...text.ear, pending },
     pigtails: {
       name: text.pigtails.name,
       short: text.pigtails.short(p.fibers),
@@ -55,8 +45,6 @@ export async function ProductShowcase({
   const hidden = new Set<string>();
   if (p.frontDoor !== true) hidden.add("door");
   if (p.splice !== true) hidden.add("splice");
-  // Not described in the catalog: left out rather than shown as confirmed.
-  if (publicOnly) hidden.add("ear");
 
   const items: ShowcaseItem[] = MATERIAL_LAYOUT.filter(
     (m) => !hidden.has(m.id),
@@ -75,7 +63,7 @@ export async function ProductShowcase({
         {p.name}
       </h2>
       <p className="mx-auto mt-3 max-w-2xl text-center text-secondary">
-        {publicOnly ? "Посочете част от панела или изберете описание." : t.lead}
+        {t.lead}
       </p>
       <ul className="mt-6 flex flex-wrap justify-center gap-2">
         {facts.map(([label, value]) => (
@@ -94,7 +82,6 @@ export async function ProductShowcase({
           labels={{
             list: t.listLabel,
             inside: t.insideTitle,
-            pending: t.pending,
             failed: t.imageFailed,
           }}
         />

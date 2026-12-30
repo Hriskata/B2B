@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import { TrackLink } from "@/components/track-link";
 
 // Phone only: the main button stays within reach, but only while no other
-// inquiry button is on screen (one filled red button at a time).
+// inquiry button or the footer (which has its own) is on screen.
 export function StickyCta({ href, label }: { href: string; label: string }) {
   const [hidden, setHidden] = useState(true);
   useEffect(() => {
@@ -16,16 +16,16 @@ export function StickyCta({ href, label }: { href: string; label: string }) {
       }
       setHidden(visible.size > 0);
     });
-    document.querySelectorAll("[data-main-cta]").forEach((el) => observer.observe(el));
+    document.querySelectorAll("[data-main-cta], footer").forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
 
   if (hidden) return null;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-section p-3 sm:hidden">
-      <Link href={href} className="btn btn-primary w-full">
+    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-section p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden">
+      <TrackLink href={href} place="sticky" cta="inquiry" className="btn btn-primary w-full">
         {label}
-      </Link>
+      </TrackLink>
     </div>
   );
 }

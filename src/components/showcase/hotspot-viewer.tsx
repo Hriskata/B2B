@@ -14,7 +14,6 @@ export type ShowcaseItem = MaterialLayout & {
   name: string;
   short: string;
   more: string;
-  pending?: string;
 };
 
 type Line = { id: string; d: string };
@@ -34,7 +33,7 @@ export function HotspotViewer({
   items: ShowcaseItem[];
   src: string;
   alt: string;
-  labels: { list: string; inside: string; pending: string; failed: string };
+  labels: { list: string; inside: string; failed: string };
 }) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
@@ -127,11 +126,6 @@ export function HotspotViewer({
           <span className="flex items-center gap-3">
             {n > 0 ? <span className="showcase-num">{n}</span> : null}
             <span className="text-primary">{item.name}</span>
-            {item.pending ? (
-              <span className="ml-auto rounded-full border border-dashed border-line px-2 py-1 text-[11px] leading-none text-secondary">
-                {labels.pending}
-              </span>
-            ) : null}
           </span>
           <span className="mt-1 block text-sm text-secondary">
             {item.short}
