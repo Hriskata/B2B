@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { getDb, tables } from "@/db";
 import { writeAudit, type Actor } from "../audit";
 import { revokeAllSessions } from "../auth/session";
@@ -118,6 +118,19 @@ export async function notifyAdminsOfPendingRegistration(userId: string): Promise
   if (failed > 0) {
     console.error(`Review notice not sent to ${failed} owner(s) for registration ${userId}`);
   }
+}
+
+// Who made the latest decision on each profile, from the journal (userId ->
+// admin email). Automatic approvals have no entry.
+export async function registrationDeciders(userIds: string[]): Promise<Map<string, string>> {
+  if (userIds.length === 0) return new Map();
+  const log = tables.auditLog;
+  const rows = await getDb()
+    .select({ userId: log.targetId, email: log.actorEmail })
+    .from(log)
+    .where(and(inArray(log.action, ["registration.approve", "registration.reject"]), inArray(log.targetId, userIds)))
+    .orderBy(asc(log.createdAt));
+  return new Map(rows.map((r) => [r.userId!, r.email])); // the latest wins
 }
 
 const UUID = /^[0-9a-f-]{36}$/i;

@@ -6,6 +6,7 @@ import {
   countRegistrations,
   isRegistrationGroup,
   listRegistrations,
+  registrationDeciders,
   REVIEW_NOTICE_COOKIE,
   type RegistrationGroup,
 } from "@/lib/admin/registrations";
@@ -124,6 +125,7 @@ async function Content({
   const tab: RegistrationGroup = isRegistrationGroup(raw) ? raw : "waiting";
   const [counts, registrations] = await Promise.all([countRegistrations(), listRegistrations(tab)]);
   const canReview = can(admin.role, "review_registrations");
+  const deciders = tab === "waiting" ? new Map() : await registrationDeciders(registrations.map((r) => r.userId));
   return (
     <>
       <nav
@@ -165,6 +167,9 @@ async function Content({
                 <span className="ml-2 text-sm text-secondary">
                   {when.format((r.rejectedAt ?? r.approvedAt)!)}
                 </span>
+              )}
+              {(r.approvedAt || r.rejectedAt) && deciders.has(r.userId) && (
+                <span className="ml-2 text-sm text-secondary">от {deciders.get(r.userId)}</span>
               )}
               {r.status === "blocked" && <span className="pill ml-2">Профилът е блокиран</span>}
             </p>

@@ -5,7 +5,7 @@ import { forgotPasswordAction } from "@/app/(bg)/(auth)/forgot-password/actions"
 import { loginAction } from "@/app/(bg)/(auth)/login/actions";
 import { registerAction } from "@/app/(bg)/(auth)/register/actions";
 import { verifyEmailAction } from "@/app/(bg)/(auth)/verify-email/actions";
-import { countRegistrations, listRegistrations, REVIEW_NOTICE_COOKIE } from "@/lib/admin/registrations";
+import { countRegistrations, listRegistrations, registrationDeciders, REVIEW_NOTICE_COOKIE } from "@/lib/admin/registrations";
 import { getCurrentAdmin, getCurrentUser } from "@/lib/auth/current";
 import { initialFormState } from "@/lib/form-state";
 import { codeFor, createAdmin, createUser, fd, PASSWORD } from "@/test/factories";
@@ -329,6 +329,7 @@ describeDb("reversing a decision", () => {
     expect((await userRow()).status).toBe("rejected");
 
     await move(id, "approve", "rejected");
+    expect((await registrationDeciders([id])).get(id)).toBe("ed@firma.bg");
     expect(await userRow()).toMatchObject({ status: "active", rejectedAt: null });
     expect((await auditRows()).filter((r) => r.action.startsWith("registration."))).toHaveLength(2);
   });
