@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
-import { listPendingRegistrations, REVIEW_NOTICE_COOKIE } from "@/lib/admin/registrations";
+import Link from "next/link";
+import {
+  countRegistrations,
+  isRegistrationGroup,
+  listRegistrations,
+  REVIEW_NOTICE_COOKIE,
+  type RegistrationGroup,
+} from "@/lib/admin/registrations";
 import { requireAdmin } from "@/lib/auth/current";
 import { countryName, formatCompanyNumber, ruleFor } from "@/lib/company-number";
 import { can } from "@/lib/permissions";
@@ -16,8 +23,14 @@ const when = new Intl.DateTimeFormat("bg-BG", {
   timeZone: "Europe/Sofia",
 });
 
-// Registrations waiting for manual review: every foreign company and every
-// Bulgarian one the register did not confirm as active.
+const GROUP_LABEL: Record<RegistrationGroup, string> = {
+  waiting: "Чакащи",
+  approved: "Одобрени",
+  rejected: "Отхвърлени",
+};
+
+// Registrations in three sections. Waiting for manual review: every foreign
+// company and every Bulgarian one the register did not confirm as active.
 // "Преглед" sees them; only "преглед + редакция" may decide (checked again by
 // the action on the server).
 // What the register said, for the admin who decides.
@@ -60,19 +73,21 @@ const NOTICES = new Map<string, string>([
   ],
 ]);
 
-export default function AdminRegistrationsPage() {
+export default function AdminRegistrationsPage({
+  searchParams,
+}: PageProps<"/admin/registrations">) {
   return (
     <main className="mx-auto w-full max-w-[var(--page-max)] flex-1 px-4 py-8">
-      <h1 className="mb-2">Чакащи регистрации</h1>
+      <h1 className="mb-2">Регистрации</h1>
       <p className="mb-6 text-sm text-secondary">
-        Регистрации, които чакат ръчен преглед. При одобрение клиентът може да
-        изпраща запитвания, а при отхвърляне не може да влезе. И в двата случая
-        получава имейл, а решението се записва в журнала.
+        В „Чакащи“ са регистрациите за ръчен преглед. При одобрение клиентът може
+        да изпраща запитвания, а при отхвърляне не може да влезе. И в двата
+        случая получава имейл, а решението се записва в журнала. „Одобрени“
+        съдържа и одобрените автоматично.
       </p>
       <Suspense>
         <Notice />
-        <Content />
-        <CompanyChanges />
+        <Content searchParams={searchParams} />
       </Suspense>
     </main>
   );
@@ -92,17 +107,61 @@ async function Notice() {
   );
 }
 
-async function Content() {
+async function Content({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const admin = await requireAdmin();
-  const pending = await listPendingRegistrations();
+  const raw = (await searchParams).status;
+  const tab: RegistrationGroup = isRegistrationGroup(raw) ? raw : "waiting";
+  const [counts, registrations] = await Promise.all([countRegistrations(), listRegistrations(tab)]);
   const canReview = can(admin.role, "review_registrations");
-  if (pending.length === 0) return <p>Няма регистрации, които чакат преглед.</p>;
   return (
+    <>
+      <nav
+        aria-label="Раздели с регистрации"
+        className="mb-6 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {(Object.keys(GROUP_LABEL) as RegistrationGroup[]).map((g) => (
+          <Link
+            key={g}
+            href={g === "waiting" ? "/admin/registrations" : `/admin/registrations?status=${g}`}
+            aria-current={g === tab ? "page" : undefined}
+            className={`shrink-0 rounded-sm border px-3 py-2 text-sm transition-colors ${
+              g === tab
+                ? "border-line-ember bg-raised text-primary"
+                : "border-line text-secondary hover:bg-raised hover:text-primary"
+            }`}
+          >
+            {GROUP_LABEL[g]} <span className="ml-1 text-secondary">{counts[g]}</span>
+          </Link>
+        ))}
+      </nav>
+      {counts[tab] > registrations.length && (
+        <p className="mb-4 text-sm text-secondary">
+          Показани са последните {registrations.length} от {counts[tab]}.
+        </p>
+      )}
+      {registrations.length === 0 && <p>Няма регистрации в „{GROUP_LABEL[tab]}“.</p>}
     <ul className="flex flex-col gap-4">
-      {pending.map((r) => (
+      {registrations.map((r) => (
         <li key={r.userId} className="card card-pad">
           <h2>{r.companyName}</h2>
-          {r.companyBlockedAt && (
+          {tab !== "waiting" && (
+            <p className="mt-1">
+              <span className="pill">
+                {tab === "rejected" ? "Отхвърлена" : r.approvedAt ? "Одобрена от админ" : "Одобрена автоматично"}
+              </span>
+              {(r.rejectedAt ?? r.approvedAt) && (
+                <span className="ml-2 text-sm text-secondary">
+                  {when.format((r.rejectedAt ?? r.approvedAt)!)}
+                </span>
+              )}
+              {r.status === "blocked" && <span className="pill ml-2">Профилът е блокиран</span>}
+            </p>
+          )}
+          {tab === "waiting" && r.companyBlockedAt && (
             <p className="mt-1 text-sm text-ember-300">
               Фирмата е блокирана: и след одобрение профилът няма да може да влезе.
             </p>
@@ -129,7 +188,7 @@ async function Content() {
             <dt className="text-secondary">Имейлът е потвърден</dt>
             <dd>{r.emailVerifiedAt ? when.format(r.emailVerifiedAt) : "-"}</dd>
           </dl>
-          {canReview && (
+          {tab === "waiting" && canReview && (
             <div className="mt-4 flex flex-wrap items-start gap-3">
               <form action={reviewRegistrationAction}>
                 <input type="hidden" name="userId" value={r.userId} />
@@ -159,6 +218,8 @@ async function Content() {
         </li>
       ))}
     </ul>
+      {tab === "waiting" && <CompanyChanges />}
+    </>
   );
 }
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
 import { getDb, tables } from "@/db";
 import { writeAudit, type Actor } from "../audit";
 import { activeOwnerEmails } from "./owners";
@@ -27,10 +27,43 @@ export type PendingRegistration = {
   registryState: string | null;
   registryStatus: string | null;
   registryName: string | null;
+  status: string;
+  approvedAt: Date | null;
+  rejectedAt: Date | null;
 };
 
-export async function listPendingRegistrations(): Promise<PendingRegistration[]> {
-  return getDb()
+// The three sections of the page. A profile with an unconfirmed email is in
+// none of them yet. "approved" holds both automatic and manual approvals,
+// including profiles blocked afterwards.
+export type RegistrationGroup = "waiting" | "approved" | "rejected";
+
+export const isRegistrationGroup = (v: unknown): v is RegistrationGroup =>
+  v === "waiting" || v === "approved" || v === "rejected";
+
+const users = tables.users;
+const IN_GROUP: Record<RegistrationGroup, SQL> = {
+  waiting: sql`${users.status} = 'pending_review'`,
+  approved: sql`(${users.status} = 'active' or (${users.status} = 'blocked' and ${users.emailVerifiedAt} is not null and (${users.approvedAt} is not null or not ${users.needsReview})))`,
+  rejected: sql`${users.status} = 'rejected'`,
+};
+
+export async function countRegistrations(): Promise<Record<RegistrationGroup, number>> {
+  const [row] = await getDb()
+    .select({
+      waiting: sql<number>`(count(*) filter (where ${IN_GROUP.waiting}))::int`,
+      approved: sql<number>`(count(*) filter (where ${IN_GROUP.approved}))::int`,
+      rejected: sql<number>`(count(*) filter (where ${IN_GROUP.rejected}))::int`,
+    })
+    .from(users);
+  return row;
+}
+
+// Waiting: the oldest first (all of them). The others: the newest first.
+export async function listRegistrations(
+  group: RegistrationGroup = "waiting",
+  limit = 200,
+): Promise<PendingRegistration[]> {
+  const query = getDb()
     .select({
       userId: tables.users.id,
       email: tables.users.email,
@@ -44,11 +77,18 @@ export async function listPendingRegistrations(): Promise<PendingRegistration[]>
       registryState: tables.companies.registryState,
       registryStatus: tables.companies.registryStatus,
       registryName: tables.companies.registryName,
+      status: tables.users.status,
+      approvedAt: tables.users.approvedAt,
+      rejectedAt: tables.users.rejectedAt,
     })
     .from(tables.users)
     .innerJoin(tables.companies, eq(tables.companies.id, tables.users.companyId))
-    .where(eq(tables.users.status, "pending_review"))
-    .orderBy(asc(tables.users.createdAt));
+    .where(IN_GROUP[group]);
+  return group === "waiting"
+    ? query.orderBy(asc(users.createdAt))
+    : query
+        .orderBy(desc(sql`coalesce(${users.approvedAt}, ${users.rejectedAt}, ${users.createdAt})`))
+        .limit(limit);
 }
 
 // One mail per active owner (D-10, D-15).

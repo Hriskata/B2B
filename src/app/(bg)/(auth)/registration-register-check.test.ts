@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { getDb, tables } from "@/db";
-import { listPendingRegistrations } from "@/lib/admin/registrations";
+import { listRegistrations } from "@/lib/admin/registrations";
 import { initialFormState } from "@/lib/form-state";
 import { companyRegister } from "@/test/company-register";
 import { createAdmin, createUser, fd, PASSWORD } from "@/test/factories";
@@ -99,7 +99,7 @@ describeDb("registration and the company register", () => {
     expect(user).toMatchObject({ status: "pending_review", needsReview: true });
     expect(company.registryState).toBe(state);
     expect(sentMails.map((m) => m.subject)).toContain("Нова регистрация чака преглед");
-    const [pending] = await listPendingRegistrations();
+    const [pending] = await listRegistrations();
     expect(pending.registryState).toBe(state);
   });
 

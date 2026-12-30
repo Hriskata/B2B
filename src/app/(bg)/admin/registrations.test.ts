@@ -5,7 +5,7 @@ import { forgotPasswordAction } from "@/app/(bg)/(auth)/forgot-password/actions"
 import { loginAction } from "@/app/(bg)/(auth)/login/actions";
 import { registerAction } from "@/app/(bg)/(auth)/register/actions";
 import { verifyEmailAction } from "@/app/(bg)/(auth)/verify-email/actions";
-import { listPendingRegistrations, REVIEW_NOTICE_COOKIE } from "@/lib/admin/registrations";
+import { countRegistrations, listRegistrations, REVIEW_NOTICE_COOKIE } from "@/lib/admin/registrations";
 import { getCurrentAdmin, getCurrentUser } from "@/lib/auth/current";
 import { initialFormState } from "@/lib/form-state";
 import { codeFor, createAdmin, createUser, fd, PASSWORD } from "@/test/factories";
@@ -254,7 +254,7 @@ describeDb("manual review: decisions", () => {
   it("lists a waiting profile of a blocked company with the block shown", async () => {
     const user = await pendingUser();
     await getDb().update(tables.companies).set({ blockedAt: new Date() });
-    const [entry] = await listPendingRegistrations();
+    const [entry] = await listRegistrations();
     expect(entry).toMatchObject({ userId: user.id });
     expect(entry.companyBlockedAt).not.toBeNull();
   });
@@ -293,5 +293,19 @@ describeDb("manual review: decisions", () => {
     );
     expect(state.status).toBe("success");
     expect(sentMails).toHaveLength(0);
+  });
+});
+
+describeDb("sections of the registrations page", () => {
+  it("puts each profile in the section of its state", async () => {
+    await createUser({ email: "wait@firma.de", status: "pending_review", country: "DE", companyNumber: "DE111111111" });
+    await createUser({ email: "ok@firma.bg", status: "active", companyNumber: "111111111" });
+    await createUser({ email: "no@firma.de", status: "rejected", country: "DE", companyNumber: "DE222222222" });
+    await createUser({ email: "new@firma.bg", status: "unverified", companyNumber: "222222222" });
+
+    expect(await countRegistrations()).toEqual({ waiting: 1, approved: 1, rejected: 1 });
+    for (const [group, email] of [["waiting", "wait@firma.de"], ["approved", "ok@firma.bg"], ["rejected", "no@firma.de"]] as const) {
+      expect((await listRegistrations(group)).map((r) => r.email)).toEqual([email]);
+    }
   });
 });
