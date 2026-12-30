@@ -5,22 +5,45 @@ import { listAdminProducts } from "@/lib/admin/products";
 import { requireAdmin } from "@/lib/auth/current";
 import { formatMoney } from "@/lib/money";
 import { can } from "@/lib/permissions";
+import { isSeriesKey, SERIES_KEYS, seriesName } from "@/lib/series";
 
 export const metadata: Metadata = { title: "Продукти (админ)" };
 
-export default function AdminProductsPage() {
+export default function AdminProductsPage({ searchParams }: PageProps<"/admin/products">) {
   return (
     <main className="mx-auto w-full max-w-[var(--page-max)] flex-1 px-4 py-8">
       <Suspense>
-        <Content />
+        <Content searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function Content() {
+// One subpage per series, as in the public catalog ("?series="); all by default.
+async function Content({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const admin = await requireAdmin();
-  const products = await listAdminProducts();
+  const all = await listAdminProducts();
+  const raw = (await searchParams).series;
+  // "none" lists the models without a series; its tab shows only if there are any.
+  const groups = [
+    ...SERIES_KEYS.map((key) => ({ key: key as string, label: seriesName(key)! })),
+    { key: "none", label: "Без серия" },
+  ].map((g) => ({
+    ...g,
+    products: all.filter((p) => (isSeriesKey(p.series) ? p.series : "none") === g.key),
+  }));
+  const current = groups.find((g) => g.key === raw);
+  const products = current ? current.products : all;
+  const tabs = [
+    { key: undefined, label: "Всички", count: all.length },
+    ...groups
+      .filter((g) => g.key !== "none" || g.products.length > 0)
+      .map((g) => ({ key: g.key, label: g.label, count: g.products.length })),
+  ];
   const editor = can(admin.role, "edit_catalog");
   return (
     <>
@@ -32,6 +55,22 @@ async function Content() {
           </Link>
         )}
       </div>
+      <nav aria-label="Серии продукти" className="mb-6 flex flex-wrap gap-2">
+        {tabs.map((t) => (
+          <Link
+            key={t.label}
+            href={t.key ? `/admin/products?series=${t.key}` : "/admin/products"}
+            aria-current={t.key === current?.key ? "page" : undefined}
+            className={`rounded-sm border px-3 py-2 text-sm transition-colors ${
+              t.key === current?.key
+                ? "border-line-ember bg-raised text-primary"
+                : "border-line text-secondary hover:bg-raised hover:text-primary"
+            }`}
+          >
+            {t.label} <span className="ml-1 text-secondary">{t.count}</span>
+          </Link>
+        ))}
+      </nav>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
           <thead>
@@ -65,7 +104,7 @@ async function Content() {
             ))}
           </tbody>
         </table>
-        {products.length === 0 && <p className="py-4">Няма продукти.</p>}
+        {products.length === 0 && <p className="py-4">{current ? `Няма продукти в „${current.label}“.` : "Няма продукти."}</p>}
       </div>
     </>
   );
