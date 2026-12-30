@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PendingLegal } from "@/components/pending-legal";
 import { getDict, localePath, type Lang } from "@/i18n";
 import { SITE } from "@/lib/site";
+import { cookieIntro, privacyText } from "@/i18n/privacy";
 
 // "About", "Contact", "FAQ" and the legal pages, in both languages. Texts
 // come from src/i18n; contact values from src/lib/site.ts (null until the
@@ -104,8 +105,42 @@ export function TermsView({ lang }: { lang: Lang }) {
   return <PendingLegal lang={lang} title={getDict(lang).legal.terms} />;
 }
 
+// A draft (D-40): shown with a clear note, the page stays noindex.
 export function PrivacyView({ lang }: { lang: Lang }) {
-  return <PendingLegal lang={lang} title={getDict(lang).legal.privacy} />;
+  const { note, updated, sections } = privacyText(lang, SITE.operator);
+  const pendingLabel = lang === "bg" ? "ЧАКА" : "PENDING";
+  return (
+    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:py-12">
+      <h1>{getDict(lang).legal.privacy}</h1>
+      <p role="note" className="mt-6 rounded-lg border border-dashed border-line-ember p-4 font-medium">
+        {note}
+      </p>
+      <p className="mt-3 text-sm text-secondary">{updated}</p>
+      {sections.map((section) => (
+        <section key={section.title} className="mt-10">
+          <h2>{section.title}</h2>
+          {section.blocks.map((block, i) =>
+            typeof block === "string" ? (
+              <p key={i} className="mt-3 text-secondary">
+                {block}
+              </p>
+            ) : Array.isArray(block) ? (
+              <ul key={i} className="mt-3 list-disc space-y-1 pl-5 text-secondary">
+                {block.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            ) : (
+              <p key={i} className="mt-3 rounded-lg border border-dashed border-line-ember p-3 text-sm text-secondary">
+                <span className="mr-2 font-medium text-ember-300">{pendingLabel}</span>
+                {block.pending}
+              </p>
+            ),
+          )}
+        </section>
+      ))}
+    </main>
+  );
 }
 
 // The table is a TECHNICAL inventory of what this site really sets (taken
@@ -117,11 +152,21 @@ function monoFor(name: string): string {
 
 export function CookiesView({ lang }: { lang: Lang }) {
   const t = getDict(lang).legal;
+  const intro = cookieIntro(lang, SITE.operator.email);
   return (
-    <PendingLegal lang={lang} title={t.cookies}>
+    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:py-12">
+      <h1>{t.cookies}</h1>
+      <p role="note" className="mt-6 rounded-lg border border-dashed border-line-ember p-4 font-medium">
+        {intro.note}
+      </p>
+      <p className="mt-3 text-sm text-secondary">{intro.updated}</p>
+      {intro.blocks.map((block) => (
+        <p key={block} className="mt-3 text-secondary">
+          {block}
+        </p>
+      ))}
       <section className="mt-8">
         <h2>{t.cookiesHeading}</h2>
-        <p className="mt-2 text-sm text-secondary">{t.cookiesNote}</p>
         {t.groups.map((group) => (
           <div key={group.title} className="mt-8">
             <h3 className="text-lg font-semibold">{group.title}</h3>
@@ -168,6 +213,6 @@ export function CookiesView({ lang }: { lang: Lang }) {
         ))}
         <p className="mt-8 text-sm text-secondary">{t.notes}</p>
       </section>
-    </PendingLegal>
+    </main>
   );
 }
