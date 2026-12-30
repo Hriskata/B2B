@@ -79,7 +79,7 @@ describeDb("admin writes to the customer of an inquiry", () => {
   it("marks the inquiry confirmed only when asked, and the note follows the customer's language", async () => {
     const q = await makeInquiry({ lang: "en" });
     await loginAdminAs("editor@firma.bg", "editor");
-    await send(q.id, { markConfirmed: "on" });
+    expect(await redirectedTo(() => send(q.id, { markConfirmed: "on" }))).toBe("/admin/inquiries?status=confirmed");
     expect(await statusOf(q.id)).toBe("confirmed");
     expect(letters()[0].text).toContain("About your inquiry of");
     expect(letters()[0].text).toContain(`/en/account/inquiries/${q.id}`);

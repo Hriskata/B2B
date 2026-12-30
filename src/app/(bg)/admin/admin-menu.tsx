@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { adminLogoutAction } from "./actions";
 
 // The admin menu. On a laptop or desktop (lg and wider) it is a fixed column
@@ -188,6 +189,11 @@ function Account({ email, role }: { email: string; role: string }) {
 
 export function AdminMenu({ email, role, isOwner }: { email: string; role: string; isOwner: boolean }) {
   const pathname = usePathname() ?? "/admin";
+  const bar = useRef<HTMLUListElement>(null);
+  // The bottom bar slides, so bring the current page's item into view.
+  useEffect(() => {
+    bar.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [pathname]);
   return (
     <div className="lg:w-64 lg:shrink-0">
       {/* Phone and tablet: a bar fixed to the bottom of the screen that slides
@@ -196,7 +202,7 @@ export function AdminMenu({ email, role, isOwner }: { email: string; role: strin
         aria-label="Администрация"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-section pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <ul className="flex snap-x gap-1 overflow-x-auto overscroll-x-contain px-2 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <ul ref={bar} className="flex snap-x gap-1 overflow-x-auto overscroll-x-contain px-2 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {ITEMS.filter((item) => isOwner || !item.ownersOnly).map((item) => {
             const active = isActive(pathname, item.href);
             return (

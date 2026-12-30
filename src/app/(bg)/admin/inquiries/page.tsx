@@ -124,10 +124,15 @@ async function Content({
             }`}
           >
             {STATUS_LABEL[s]}{" "}
-            <span className="ml-1 text-muted">{counts[s]}</span>
+            <span className="ml-1 text-secondary">{counts[s]}</span>
           </Link>
         ))}
       </nav>
+      {counts[tab] > inquiries.length && (
+        <p className="mb-4 text-sm text-secondary">
+          Показани са последните {inquiries.length} от {counts[tab]}.
+        </p>
+      )}
       {inquiries.length === 0 && (
         <p>Няма запитвания със статус „{STATUS_LABEL[tab]}“.</p>
       )}
@@ -255,7 +260,7 @@ async function Content({
               isInquiryStatus(q.status) &&
               allowedNextStatuses(q.status).length > 0 && (
                 <div className="relative mt-3 flex flex-wrap items-start gap-2">
-                  {/* The three buttons look and work the same: each opens a short
+                  {/* The three buttons work the same (A-31): each opens a short
                   note about what the customer will get, then a confirmation. */}
                   {allowedNextStatuses(q.status).map((next) => (
                     <StatusConfirm

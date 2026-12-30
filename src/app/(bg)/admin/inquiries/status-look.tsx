@@ -31,7 +31,7 @@ export function StatusIcon({ name }: { name: keyof typeof PATHS }) {
 
 // The badge at the top of a card: the newest ones shout, the closed ones do not.
 export const STATUS_BADGE: Record<InquiryStatus, string> = {
-  received: "border-transparent bg-ember-500 text-white shadow-glow-sm",
+  received: "border-transparent bg-ember-500 text-white",
   confirmed: "border-ember-300 bg-ember-900 text-white",
   sent: "border-transparent bg-primary text-base",
   rejected: "border-dashed border-line-ember text-ember-300",

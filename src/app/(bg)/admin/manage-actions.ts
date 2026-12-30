@@ -425,6 +425,9 @@ export async function sendInquiryMessageAction(prev: FormState, formData: FormDa
   refresh(); // the list shows the letter, and the form gets a new key
   switch (result) {
     case "sent":
+      // A confirmed inquiry leaves the open tab together with its form, so
+      // follow it: the letter is listed on the card in the new tab.
+      if (markConfirmed) redirect("/admin/inquiries?status=confirmed");
       return success(prev, "Писмото е изпратено.");
     case "in_progress":
       return failure(prev, "Писмото още се изпраща. Изчакайте и проверете списъка с изпратени писма.", { values });
