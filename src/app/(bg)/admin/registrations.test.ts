@@ -309,3 +309,35 @@ describeDb("sections of the registrations page", () => {
     }
   });
 });
+
+describeDb("reversing a decision", () => {
+  const move = (userId: string, decision: string, from: string) =>
+    redirectedTo(() => reviewRegistrationAction(fd({ userId, decision, from })));
+
+  it("moves approved to rejected and back, ends the sessions, and ignores a stale page", async () => {
+    await createUser({ status: "active" });
+    const { id } = await userRow();
+    await customerLogin();
+    await loginAdminAs("ed@firma.bg", "editor");
+
+    expect(await move(id, "reject", "approved")).toBe("/admin/registrations?status=approved");
+    expect(await userRow()).toMatchObject({ status: "rejected", approvedAt: null });
+    expect((await getDb().select().from(tables.sessions)).filter((r) => r.subjectType === "user")).toHaveLength(0);
+
+    // A page that still shows the profile as waiting changes nothing.
+    await review(id, "approve");
+    expect((await userRow()).status).toBe("rejected");
+
+    await move(id, "approve", "rejected");
+    expect(await userRow()).toMatchObject({ status: "active", rejectedAt: null });
+    expect((await auditRows()).filter((r) => r.action.startsWith("registration."))).toHaveLength(2);
+  });
+
+  it("does not move a blocked profile", async () => {
+    await createUser({ status: "blocked" });
+    const { id } = await userRow();
+    await loginAdminAs("ed@firma.bg", "editor");
+    await move(id, "reject", "approved");
+    expect((await userRow()).status).toBe("blocked");
+  });
+});

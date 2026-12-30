@@ -16,7 +16,7 @@ import { decideInquiry, notifyCustomerOfStatus, setInquiryStatus } from "@/lib/a
 import { sendInquiryMessage } from "@/lib/admin/inquiry-messages";
 import { isAdminSettableStatus, statusSendsMail } from "@/lib/inquiry-status";
 import { setCompanyBlocked, setUserBlocked } from "@/lib/admin/accounts";
-import { REVIEW_NOTICE_COOKIE, reviewRegistration } from "@/lib/admin/registrations";
+import { isRegistrationGroup, REVIEW_NOTICE_COOKIE, reviewRegistration } from "@/lib/admin/registrations";
 import { createProduct, updateProduct } from "@/lib/admin/products";
 import { authorize, authorizeOwner } from "@/lib/auth/current";
 import { can, canManageAccess } from "@/lib/permissions";
@@ -226,17 +226,20 @@ export async function setCompanyBlockedAction(formData: FormData): Promise<void>
   refresh();
 }
 
-// Approves or rejects a registration waiting for manual review. The customer
+// Approves or rejects a registration, waiting or decided before. The customer
 // is told by email; the decision goes to the journal.
 export async function reviewRegistrationAction(formData: FormData): Promise<void> {
   const auth = await authorize("review_registrations");
   if (!auth.ok) return;
   const decision = field(formData, "decision");
   if (decision !== "approve" && decision !== "reject") return;
+  const raw = field(formData, "from");
+  const from = isRegistrationGroup(raw) ? raw : "waiting";
   const result = await reviewRegistration(
     { id: auth.admin.id, email: auth.admin.email },
     field(formData, "userId"),
     decision,
+    from,
   );
   // Another admin may have decided first: say so, the earlier decision stands.
   // The notice goes in a short-lived cookie, not in the address, so a link
@@ -250,7 +253,7 @@ export async function reviewRegistrationAction(formData: FormData): Promise<void
     path: "/admin/registrations",
     maxAge: 30,
   });
-  redirect("/admin/registrations");
+  redirect(from === "waiting" ? "/admin/registrations" : `/admin/registrations?status=${from}`);
 }
 
 // Approves or rejects a customer's request to change the company data of

@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
 import { getDb, tables } from "@/db";
 import { writeAudit, type Actor } from "../audit";
+import { revokeAllSessions } from "../auth/session";
 import { activeOwnerEmails } from "./owners";
 import { countryName } from "../company-number";
 import { sendMail } from "../mail/send";
@@ -125,25 +126,31 @@ const UUID = /^[0-9a-f-]{36}$/i;
 // review page (set by the action, never taken from the address).
 export const REVIEW_NOTICE_COOKIE = "odffiber_review_notice";
 
-// Only a registration that still waits can be decided, once. The customer is
-// told by email after the change is saved.
+const FROM_STATUS = { waiting: "pending_review", approved: "active", rejected: "rejected" } as const;
+
+// Decides a waiting registration, or reverses an earlier decision (D-41).
+// `from` is the section the admin saw the profile in: if it has moved since,
+// nothing is applied. A blocked profile is not moved (unblock it first). The
+// customer is told by email after the change is saved.
 export async function reviewRegistration(
   actor: Actor,
   userId: string,
   decision: "approve" | "reject",
+  from: RegistrationGroup = "waiting",
 ): Promise<"ok" | "mail_failed" | "not_found"> {
   if (!UUID.test(userId)) return "not_found";
   const approve = decision === "approve";
+  if (from === (approve ? "approved" : "rejected")) return "not_found";
   const now = new Date();
   const reviewed = await getDb().transaction(async (tx) => {
     const [user] = await tx
       .update(tables.users)
       .set(
         approve
-          ? { status: "active", approvedAt: now }
-          : { status: "rejected", rejectedAt: now },
+          ? { status: "active", approvedAt: now, rejectedAt: null }
+          : { status: "rejected", rejectedAt: now, approvedAt: null },
       )
-      .where(and(eq(tables.users.id, userId), eq(tables.users.status, "pending_review")))
+      .where(and(eq(tables.users.id, userId), eq(tables.users.status, FROM_STATUS[from])))
       .returning({ email: tables.users.email, companyId: tables.users.companyId });
     if (!user) return null;
     const company = (
@@ -154,6 +161,7 @@ export async function reviewRegistration(
       targetType: "user",
       targetId: userId,
       details: {
+        from,
         email: user.email,
         company: company.name,
         country: company.country,
@@ -166,6 +174,7 @@ export async function reviewRegistration(
     return user;
   });
   if (!reviewed) return "not_found";
+  if (!approve) await revokeAllSessions("user", userId);
   // The decision stands either way; the admin is told if the mail did not go.
   const sent = await sendMail(
     approve ? registrationApprovedMail(reviewed.email) : registrationRejectedMail(reviewed.email),

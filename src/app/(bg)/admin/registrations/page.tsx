@@ -188,6 +188,32 @@ async function Content({
             <dt className="text-secondary">Имейлът е потвърден</dt>
             <dd>{r.emailVerifiedAt ? when.format(r.emailVerifiedAt) : "-"}</dd>
           </dl>
+          {tab !== "waiting" && canReview && r.status === "blocked" && (
+            <p className="mt-3 text-sm text-secondary">
+              За да преместите профила, първо го отблокирайте в „Клиенти и фирми“.
+            </p>
+          )}
+          {/* Two clicks on purpose: the customer is told at once. */}
+          {tab !== "waiting" && canReview && r.status !== "blocked" && (
+            <details className="mt-4">
+              <summary className="btn btn-secondary cursor-pointer list-none">
+                {tab === "approved" ? "Премести в „Отхвърлени“" : "Премести в „Одобрени“"}
+              </summary>
+              <form action={reviewRegistrationAction} className="mt-3 flex flex-col items-start gap-2">
+                <input type="hidden" name="userId" value={r.userId} />
+                <input type="hidden" name="from" value={tab} />
+                <input type="hidden" name="decision" value={tab === "approved" ? "reject" : "approve"} />
+                <p className="text-sm text-secondary">
+                  {tab === "approved"
+                    ? "Клиентът ще бъде изведен от профила си, няма да може да влиза и ще получи имейл, че регистрацията не е одобрена."
+                    : "Клиентът ще може да влиза и да изпраща запитвания и ще получи имейл за одобрението."}
+                </p>
+                <button type="submit" className="btn btn-primary">
+                  Потвърждавам
+                </button>
+              </form>
+            </details>
+          )}
           {tab === "waiting" && canReview && (
             <div className="mt-4 flex flex-wrap items-start gap-3">
               <form action={reviewRegistrationAction}>
