@@ -61,9 +61,12 @@ function loadFonts(): Promise<Fonts> {
 // The renderer does not read WebP, so the render is converted to PNG and
 // embedded. Missing or broken file: no picture, the text stays.
 async function productPicture({ sku, imageHash }: PublicProduct): Promise<string | null> {
+  // Read outside the try: a database error must fail the request, not be
+  // cached as a picture without the product.
+  const uploaded = imageHash ? await readProductPhoto(imageHash) : null;
   try {
     const name = productImageName(sku);
-    const source = imageHash ? await readProductPhoto(imageHash) : name ? productImagePath(name) : null;
+    const source = imageHash ? uploaded : name ? productImagePath(name) : null;
     if (!source) return null;
     const png = await sharp(source)
       .resize({ width: 920, height: 690, fit: "inside" })
