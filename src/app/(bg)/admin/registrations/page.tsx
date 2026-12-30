@@ -14,6 +14,13 @@ import { countryName, formatCompanyNumber, ruleFor } from "@/lib/company-number"
 import { can } from "@/lib/permissions";
 import { listPendingCompanyChanges } from "@/lib/admin/company-changes";
 import { reviewCompanyChangeAction, reviewRegistrationAction } from "../manage-actions";
+// The same buttons as on the inquiries page (D-42).
+import { StatusConfirm } from "../inquiries/status-confirm";
+import { STATUS_BADGE, StatusIcon } from "../inquiries/status-look";
+
+const PANEL =
+  "absolute inset-x-0 z-10 mt-2 flex scroll-mb-24 flex-col gap-2 rounded-md border border-line-ember bg-card p-3 sm:top-full sm:right-auto sm:w-72 sm:max-w-[calc(100vw-2rem)] lg:scroll-mb-4";
+const BADGE = "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-semibold";
 
 export const metadata: Metadata = { title: "Регистрации (админ)" };
 
@@ -149,8 +156,9 @@ async function Content({
         <li key={r.userId} className="card card-pad">
           <h2>{r.companyName}</h2>
           {tab !== "waiting" && (
-            <p className="mt-1">
-              <span className="pill">
+            <p className="mt-2">
+              <span className={`${BADGE} ${STATUS_BADGE[tab === "rejected" ? "rejected" : "confirmed"]}`}>
+                <StatusIcon name={tab === "rejected" ? "rejected" : "confirmed"} />
                 {tab === "rejected" ? "Отхвърлена" : r.approvedAt ? "Одобрена от админ" : "Одобрена автоматично"}
               </span>
               {(r.rejectedAt ?? r.approvedAt) && (
@@ -195,50 +203,65 @@ async function Content({
           )}
           {/* Two clicks on purpose: the customer is told at once. */}
           {tab !== "waiting" && canReview && r.status !== "blocked" && (
-            <details className="mt-4">
-              <summary className="btn btn-secondary cursor-pointer list-none">
-                {tab === "approved" ? "Премести в „Отхвърлени“" : "Премести в „Одобрени“"}
-              </summary>
-              <form action={reviewRegistrationAction} className="mt-3 flex flex-col items-start gap-2">
-                <input type="hidden" name="userId" value={r.userId} />
-                <input type="hidden" name="from" value={tab} />
-                <input type="hidden" name="decision" value={tab === "approved" ? "reject" : "approve"} />
-                <p className="text-sm text-secondary">
-                  {tab === "approved"
-                    ? "Клиентът ще бъде изведен от профила си, няма да може да влиза и ще получи имейл, че регистрацията не е одобрена."
-                    : "Клиентът ще може да влиза и да изпраща запитвания и ще получи имейл за одобрението."}
-                </p>
-                <button type="submit" className="btn btn-primary">
-                  Потвърждавам
-                </button>
-              </form>
-            </details>
+            <div className="relative mt-4 flex flex-wrap items-start gap-2">
+              <StatusConfirm
+                name={`registration-${r.userId}`}
+                label={
+                  <>
+                    <StatusIcon name={tab === "approved" ? "rejected" : "confirmed"} />
+                    {tab === "approved" ? "Премести в „Отхвърлени“" : "Премести в „Одобрени“"}
+                  </>
+                }
+                className={tab === "approved" ? "btn-outline" : "btn-primary"}
+              >
+                <form action={reviewRegistrationAction} className={PANEL}>
+                  <input type="hidden" name="userId" value={r.userId} />
+                  <input type="hidden" name="from" value={tab} />
+                  <input type="hidden" name="decision" value={tab === "approved" ? "reject" : "approve"} />
+                  <p className="text-sm text-secondary">
+                    {tab === "approved"
+                      ? "Клиентът ще бъде изведен от профила си, няма да може да влиза и ще получи имейл, че регистрацията не е одобрена."
+                      : "Клиентът ще може да влиза и да изпраща запитвания и ще получи имейл за одобрението."}
+                  </p>
+                  <button type="submit" className="btn btn-primary">
+                    Потвърждавам
+                  </button>
+                </form>
+              </StatusConfirm>
+            </div>
           )}
           {tab === "waiting" && canReview && (
-            <div className="mt-4 flex flex-wrap items-start gap-3">
+            <div className="relative mt-4 flex flex-wrap items-start gap-2">
               <form action={reviewRegistrationAction}>
                 <input type="hidden" name="userId" value={r.userId} />
                 <input type="hidden" name="decision" value="approve" />
                 <button type="submit" className="btn btn-primary">
+                  <StatusIcon name="confirmed" />
                   Одобри
                 </button>
               </form>
               {/* Two clicks on purpose: the customer is told at once. */}
-              <details>
-                <summary className="btn btn-secondary cursor-pointer list-none">
-                  Отхвърли
-                </summary>
-                <form action={reviewRegistrationAction} className="mt-3 flex flex-col gap-2">
+              <StatusConfirm
+                name={`registration-${r.userId}`}
+                label={
+                  <>
+                    <StatusIcon name="rejected" />
+                    Отхвърли
+                  </>
+                }
+                className="btn-outline"
+              >
+                <form action={reviewRegistrationAction} className={PANEL}>
                   <input type="hidden" name="userId" value={r.userId} />
                   <input type="hidden" name="decision" value="reject" />
                   <p className="text-sm text-secondary">
                     Клиентът ще получи имейл, че регистрацията не е одобрена.
                   </p>
-                  <button type="submit" className="btn btn-secondary">
+                  <button type="submit" className="btn btn-primary">
                     Потвърждавам отхвърлянето
                   </button>
                 </form>
-              </details>
+              </StatusConfirm>
             </div>
           )}
         </li>
@@ -301,6 +324,7 @@ async function CompanyChanges() {
                     <input type="hidden" name="requestId" value={c.id} />
                     <input type="hidden" name="decision" value="approve" />
                     <button type="submit" className="btn btn-primary">
+                      <StatusIcon name="confirmed" />
                       Одобри
                     </button>
                   </form>
@@ -308,7 +332,8 @@ async function CompanyChanges() {
                 <form action={reviewCompanyChangeAction}>
                   <input type="hidden" name="requestId" value={c.id} />
                   <input type="hidden" name="decision" value="reject" />
-                  <button type="submit" className="btn btn-secondary">
+                  <button type="submit" className="btn btn-outline">
+                    <StatusIcon name="rejected" />
                     Отхвърли и уведоми клиента
                   </button>
                 </form>
