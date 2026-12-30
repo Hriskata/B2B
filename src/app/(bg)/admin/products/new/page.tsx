@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth/current";
+import { listGroups } from "@/lib/groups";
 import { can } from "@/lib/permissions";
 import { EMPTY_SPECS, ProductForm } from "../product-form";
 
@@ -24,6 +25,7 @@ async function Content() {
   }
   return (
     <ProductForm
+      groups={await listGroups("bg")}
       canEdit
       initial={{
         slug: "",

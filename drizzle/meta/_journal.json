@@ -141,6 +141,13 @@
       "when": 1797609803125,
       "tag": "0019_old_spot",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798661082054,
+      "tag": "0020_noisy_white_tiger",
+      "breakpoints": true
     }
   ]
 }

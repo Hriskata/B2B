@@ -1,8 +1,7 @@
 import "server-only";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb, tables } from "@/db";
-import type { SeriesKey } from "./series-keys";
 import { LAYOUT_VARIANTS, type LayoutVariant } from "./layout-variant";
 
 // PUBLIC catalog data. These functions are cached and shared by every visitor,
@@ -11,7 +10,8 @@ import { LAYOUT_VARIANTS, type LayoutVariant } from "./layout-variant";
 
 export type ProductSpecs = {
   sku: string | null;
-  series: SeriesKey | null;
+  // A built-in series or an added group (groups.ts).
+  series: string | null;
   connector: string | null;
   ports: number | null;
   mpoPorts: number | null;
@@ -44,7 +44,7 @@ const publicColumns = {
   description: tables.products.description,
   descriptionEn: tables.products.descriptionEn,
   sku: tables.products.sku,
-  series: tables.products.series,
+  series: sql<string | null>`coalesce(${tables.products.groupKey}, ${tables.products.series}::text)`,
   connector: tables.products.connector,
   ports: tables.products.ports,
   mpoPorts: tables.products.mpoPorts,

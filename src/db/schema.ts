@@ -190,6 +190,15 @@ export const rateLimits = pgTable("rate_limits", {
 
 export const productSeries = pgEnum("product_series", SERIES_KEYS);
 
+// Catalog groups added from the admin portal, on top of the built-in series
+// above (D-45). The key is the address /series/<key> and never changes.
+export const productGroups = pgTable("product_groups", {
+  key: text().primaryKey(),
+  nameBg: text("name_bg").notNull(),
+  nameEn: text("name_en").notNull(),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+});
+
 // Catalog. Prices live in their own table on purpose: public queries only
 // ever read `products`, so a price cannot leak into a page, a sitemap or a
 // cached response by selecting too many columns.
@@ -207,6 +216,8 @@ export const products = pgTable("products", {
   // Fibers per rack unit is computed, never stored.
   sku: text().unique(),
   series: productSeries(),
+  // Set instead of `series` for a model in an added group.
+  groupKey: text("group_key").references(() => productGroups.key),
   connector: text(),
   ports: integer(),
   mpoPorts: integer("mpo_ports"),

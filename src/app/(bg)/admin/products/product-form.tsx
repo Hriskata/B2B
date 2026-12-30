@@ -9,7 +9,6 @@ import {
   SubmitButton,
 } from "@/components/form-parts";
 import { initialFormState, type FormState } from "@/lib/form-state";
-import { SERIES_KEYS, seriesName } from "@/lib/series";
 import { saveProductAction } from "../manage-actions";
 
 export type ProductFormValues = {
@@ -109,9 +108,12 @@ const YES_NO_UNKNOWN: [string, string][] = [
 export function ProductForm({
   initial,
   canEdit,
+  groups,
 }: {
   initial: ProductFormValues;
   canEdit: boolean;
+  // The built-in series and the added groups.
+  groups: { key: string; name: string }[];
 }) {
   const [state, action] = useActionState(saveProductAction, initialFormState);
   const isNew = !initial.id;
@@ -193,10 +195,7 @@ export function ProductForm({
           disabled={!canEdit}
           options={[
             ["", "Без серия"],
-            ...SERIES_KEYS.map((k): [string, string] => [
-              k,
-              seriesName(k) ?? k,
-            ]),
+            ...groups.map((g): [string, string] => [g.key, g.name]),
           ]}
         />
         <Field

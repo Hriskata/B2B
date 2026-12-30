@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
 import { getDb, tables } from "@/db";
 import { isValidSlug } from "@/lib/catalog";
-import { seriesName } from "@/lib/series";
+import { groupExists } from "@/lib/groups";
 
 // Runs before a product page renders. The page is streamed behind a static
 // shell that is sent with status 200, so a missing product cannot become a
@@ -17,7 +17,7 @@ export async function proxy(request: NextRequest) {
   // The English pages live under /en with the same structure.
   const pathname = request.nextUrl.pathname.replace(/^\/en(?=\/)/, "");
 
-  // Series: a fixed list, so no database is needed to answer 404.
+  // Series: the built-in ones need no database, added groups do.
   if (pathname.startsWith("/series/")) {
     let key = "";
     try {
@@ -25,7 +25,13 @@ export async function proxy(request: NextRequest) {
     } catch {
       // Broken %-sequence: not a series.
     }
-    return seriesName(key)
+    let known: boolean;
+    try {
+      known = isValidSlug(key) && (await groupExists(key));
+    } catch {
+      return NextResponse.next();
+    }
+    return known
       ? NextResponse.next()
       : NextResponse.rewrite(new URL("/not-found-product", request.url));
   }

@@ -9,7 +9,8 @@ import { getDict, localePath, type Lang } from "@/i18n";
 import { listPublicProducts } from "@/lib/catalog";
 import { alternatesFor, pageUrl, siteOgImages } from "@/lib/page-meta";
 import { breadcrumbJsonLd, itemListJsonLd, serializeJsonLd } from "@/lib/seo";
-import { seriesName } from "@/lib/series";
+import { groupName } from "@/lib/groups";
+import { isSeriesKey } from "@/lib/series";
 
 type Params = Promise<{ key: string }>;
 
@@ -19,7 +20,9 @@ export async function seriesMetadata(
 ): Promise<Metadata> {
   const { key } = await params;
   const t = getDict(lang);
-  const name = seriesName(key, lang);
+  // An added group is looked up in the database, so only at request time.
+  if (!isSeriesKey(key)) await connection();
+  const name = await groupName(key, lang);
   if (!name) return { title: t.seriesPage.notFoundTitle };
   // APP_URL is runtime configuration: not read while the build prerenders.
   await connection();
@@ -50,7 +53,8 @@ export async function SeriesView({
 }) {
   const { key } = await params;
   const t = getDict(lang).seriesPage;
-  const name = seriesName(key, lang);
+  if (!isSeriesKey(key)) await connection();
+  const name = await groupName(key, lang);
   if (!name) notFound();
 
   return (
@@ -65,6 +69,8 @@ export async function SeriesView({
       <Suspense fallback={<p className="mt-6">{t.loading}</p>}>
         <Models seriesKey={key} lang={lang} />
       </Suspense>
+      {/* The catalog's common features are stated for its own series only. */}
+      {isSeriesKey(key) && (
       <section className="mt-10">
         <h2 className="mb-3">{t.commonTitle}</h2>
         <ul className="list-disc pl-5 text-secondary">
@@ -74,6 +80,7 @@ export async function SeriesView({
         </ul>
         <p className="mt-3 text-sm text-secondary">{t.commonNote}</p>
       </section>
+      )}
     </main>
   );
 }
@@ -81,6 +88,7 @@ export async function SeriesView({
 async function Models({ seriesKey, lang }: { seriesKey: string; lang: Lang }) {
   await connection();
   const t = getDict(lang).seriesPage;
+  const name = (await groupName(seriesKey, lang)) ?? seriesKey;
   const products = (await listPublicProducts()).filter(
     (p) => p.series === seriesKey,
   );
@@ -114,7 +122,7 @@ async function Models({ seriesKey, lang }: { seriesKey: string; lang: Lang }) {
         dangerouslySetInnerHTML={{
           __html: serializeJsonLd(
             itemListJsonLd(
-              seriesName(seriesKey, lang) ?? seriesKey,
+              name,
               products.map((p) => ({ name: p.name, url: pageUrl(lang, `/products/${p.slug}`) })),
             ),
           ),

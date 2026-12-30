@@ -5,7 +5,7 @@ import { commonSpecRows } from "@/lib/catalog-facts";
 import { getEnv } from "@/lib/env";
 import { formatFibers } from "@/lib/product-options";
 import { portMix } from "@/lib/product-text";
-import { SERIES_KEYS } from "@/lib/series";
+import { listGroups } from "@/lib/groups";
 import { SITE } from "@/lib/site";
 
 // Catalog text typed by an admin: no brackets (they would break a Markdown
@@ -25,7 +25,7 @@ export async function GET() {
   const url = (path: string) => `${root}${localePath("en", path)}`;
   const urlBg = (path: string) => `${root}${localePath("bg", path)}`;
   const nf = new Intl.NumberFormat("en", { useGrouping: false });
-  const products = await listPublicProducts();
+  const [products, groups] = await Promise.all([listPublicProducts(), listGroups("en")]);
 
   const facts = (p: (typeof products)[number]) => {
     const ports = portMix(p);
@@ -48,9 +48,9 @@ export async function GET() {
     `The site is in Bulgarian (${urlBg("/")}) and English (${url("/")}).`,
     "",
     "## Series",
-    ...SERIES_KEYS.map((key) => {
+    ...groups.map(({ key, name }) => {
       const count = products.filter((p) => p.series === key).length;
-      return `- [${plainText(en.series[key])}](${url(`/series/${key}`)}): ${count} ${count === 1 ? "model" : "models"}`;
+      return `- [${plainText(name)}](${url(`/series/${key}`)}): ${count} ${count === 1 ? "model" : "models"}`;
     }),
     "",
     "## Models",

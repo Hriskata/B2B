@@ -1,13 +1,14 @@
 import "server-only";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { getDb, tables } from "@/db";
 import { writeAudit, type Actor } from "../audit";
-import type { SeriesKey } from "../series-keys";
+import { isSeriesKey } from "../series";
 
 // Technical data; every value may be unknown (null / empty list).
 export type ProductSpecsInput = {
-  series: SeriesKey | null;
+  // A built-in series or an added group.
+  series: string | null;
   connector: string | null;
   ports: number | null;
   mpoPorts: number | null;
@@ -48,9 +49,11 @@ export type AdminProduct = Omit<ProductInput, "polish" | "fiberGrades" | "adapte
   layoutVariants: string[] | null;
 };
 
-function pickSpecs(input: ProductSpecsInput): ProductSpecsInput {
+function pickSpecs(input: ProductSpecsInput) {
+  const builtIn = isSeriesKey(input.series) ? input.series : null;
   return {
-    series: input.series,
+    series: builtIn,
+    groupKey: builtIn ? null : input.series,
     connector: input.connector,
     ports: input.ports,
     mpoPorts: input.mpoPorts,
@@ -83,7 +86,7 @@ const selection = {
   published: tables.products.published,
   sortOrder: tables.products.sortOrder,
   priceCents: tables.productPrices.amountCents,
-  series: tables.products.series,
+  series: sql<string | null>`coalesce(${tables.products.groupKey}, ${tables.products.series}::text)`,
   connector: tables.products.connector,
   ports: tables.products.ports,
   mpoPorts: tables.products.mpoPorts,

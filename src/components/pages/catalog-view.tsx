@@ -9,7 +9,7 @@ import { applyFilters, parseFilters } from "@/lib/catalog-filter";
 import { connectorsInUse } from "@/lib/connectors";
 import { pageUrl } from "@/lib/page-meta";
 import { itemListJsonLd, serializeJsonLd } from "@/lib/seo";
-import { SERIES_KEYS, seriesName } from "@/lib/series";
+import { builtInGroups, listGroups, type Group } from "@/lib/groups";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -26,23 +26,33 @@ export function CatalogView({
       <section className="mb-8 max-w-2xl sm:mb-12">
         <h1>{t.title}</h1>
         <p className="mt-3 text-lg text-secondary">{t.intro}</p>
-        <nav aria-label={t.seriesNav} className="mt-4 flex flex-wrap gap-2">
-          {SERIES_KEYS.map((key) => (
-            <Link
-              key={key}
-              href={localePath(lang, `/series/${key}`)}
-              className="pill"
-            >
-              {seriesName(key, lang)}
-            </Link>
-          ))}
-        </nav>
+        {/* The built-in series are in the static HTML; added groups stream in. */}
+        <Suspense fallback={<GroupNav lang={lang} groups={builtInGroups(lang)} />}>
+          <AllGroupNav lang={lang} />
+        </Suspense>
       </section>
       <Suspense fallback={<GridSkeleton />}>
         <Catalog lang={lang} searchParams={searchParams} />
       </Suspense>
     </main>
   );
+}
+
+function GroupNav({ lang, groups }: { lang: Lang; groups: Group[] }) {
+  return (
+    <nav aria-label={getDict(lang).catalog.seriesNav} className="mt-4 flex flex-wrap gap-2">
+      {groups.map((g) => (
+        <Link key={g.key} href={localePath(lang, `/series/${g.key}`)} className="pill">
+          {g.name}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+async function AllGroupNav({ lang }: { lang: Lang }) {
+  await connection();
+  return <GroupNav lang={lang} groups={await listGroups(lang)} />;
 }
 
 // Runs at request time (so the build needs no database); the product list
@@ -56,15 +66,15 @@ async function Catalog({
 }) {
   await connection();
   const t = getDict(lang).catalog;
-  const all = await listPublicProducts();
+  const [all, groups] = await Promise.all([listPublicProducts(), listGroups(lang)]);
   if (all.length === 0) {
     return <p>{t.empty}</p>;
   }
-  const filters = parseFilters(await searchParams);
+  const filters = parseFilters(await searchParams, groups.map((g) => g.key));
   const products = applyFilters(all, filters);
   return (
     <>
-      <CatalogFiltersForm filters={filters} lang={lang} connectors={connectorsInUse(all)} />
+      <CatalogFiltersForm filters={filters} lang={lang} connectors={connectorsInUse(all)} groups={groups} />
       <p className="mb-4 text-sm text-secondary" aria-live="polite">
         {t.shown(products.length, all.length)}
       </p>

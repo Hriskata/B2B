@@ -9,6 +9,7 @@ import { VariantPicker } from "@/components/variant-picker";
 import { ProductSpecs } from "@/components/product-specs";
 import { getDict, localePath, type Lang } from "@/i18n";
 import { getPublicProduct, listPublicProducts } from "@/lib/catalog";
+import { groupName } from "@/lib/groups";
 import { getEnv } from "@/lib/env";
 import { alternatesFor, pageUrl } from "@/lib/page-meta";
 import { productImageSrc } from "@/lib/product-image-file";
@@ -79,7 +80,7 @@ export async function ProductView({
           <p className="whitespace-pre-line text-secondary">
             {productDescription(product, lang)}
           </p>
-          <ProductSpecs product={product} lang={lang} />
+          <ProductSpecs product={product} lang={lang} groupName={await groupName(product.series, lang)} />
           <p className="text-sm text-secondary">{t.product.inquiryNote}</p>
           {/* Adds the model to the inquiry list on /inquiry (in the page language). */}
           {product.layoutVariants.length > 0 ? (

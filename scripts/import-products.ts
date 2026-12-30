@@ -62,6 +62,7 @@ async function main() {
     for (const p of parsed.products) {
       const specs = {
         series: p.series,
+        groupKey: null,
         connector: p.connector,
         ports: p.ports,
         mpoPorts: p.mpoPorts,

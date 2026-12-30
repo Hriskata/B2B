@@ -4,7 +4,6 @@ import { commonSpecRows } from "@/lib/catalog-facts";
 import { ADAPTER_TYPES, PIGTAILS, adapterColorsOf } from "@/lib/adapter-options";
 import { fiberTypesOf, polishesOf } from "@/lib/fiber-variants";
 import { formatFibers } from "@/lib/product-options";
-import { seriesName } from "@/lib/series";
 
 export function specSummary(p: PublicProduct, lang: Lang): string | null {
   const t = getDict(lang).specs;
@@ -23,9 +22,12 @@ export function specSummary(p: PublicProduct, lang: Lang): string | null {
 export function ProductSpecs({
   product: p,
   lang,
+  groupName,
 }: {
   product: PublicProduct;
   lang: Lang;
+  // The name of the model's series or added group.
+  groupName: string | null;
 }) {
   const dict = getDict(lang);
   const t = dict.specs;
@@ -43,7 +45,7 @@ export function ProductSpecs({
     if (value) rows.push([label, value]);
   };
   add(t.sku, p.sku);
-  add(t.series, seriesName(p.series, lang));
+  add(t.series, groupName);
   add(t.connector, p.connector);
   add(t.ports, p.ports !== null ? nf.format(p.ports) : null);
   add(t.mpoPorts, p.mpoPorts !== null ? nf.format(p.mpoPorts) : null);

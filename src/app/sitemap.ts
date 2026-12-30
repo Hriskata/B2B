@@ -4,7 +4,7 @@ import { localePath, LANGS } from "@/i18n";
 import { listProductDates, listPublicProducts } from "@/lib/catalog";
 import { productImageSrc } from "@/lib/product-image-file";
 import { getEnv } from "@/lib/env";
-import { SERIES_KEYS } from "@/lib/series";
+import { listGroups } from "@/lib/groups";
 
 // Public pages only, and no prices: it is built from PublicProduct. The legal
 // pages are left out until their real text exists. Every page is listed in
@@ -14,7 +14,7 @@ const STATIC_PATHS = ["/", "/products", "/about", "/contacts", "/faq"];
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   const root = getEnv().APP_URL.replace(/\/$/, "");
-  const [products, dates] = await Promise.all([listPublicProducts(), listProductDates()]);
+  const [products, dates, groups] = await Promise.all([listPublicProducts(), listProductDates(), listGroups("bg")]);
   // When a page last changed: a product page by its own row, the catalog and
   // a series page by their newest model (search engines, AI ones included,
   // prefer fresh pages). Pages with fixed text have no date.
@@ -31,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       path,
       lastModified: path === "/products" ? newest(products.map((p) => p.slug)) : undefined,
     })),
-    ...SERIES_KEYS.map((key) => ({
+    ...groups.map(({ key }) => ({
       path: `/series/${key}`,
       lastModified: newest(products.filter((p) => p.series === key).map((p) => p.slug)),
     })),

@@ -29,7 +29,9 @@ import { parseFiberGrades } from "@/lib/fiber-variants";
 import { getEnv } from "@/lib/env";
 import { failure, MESSAGES, success, type FormState } from "@/lib/form-state";
 import { parsePriceToCents } from "@/lib/money";
-import { SERIES_KEYS } from "@/lib/series";
+import { initialFormState } from "@/lib/form-state";
+import { createGroup, deleteGroup } from "@/lib/admin/groups";
+import { groupExists } from "@/lib/groups";
 import { emailSchema, field, firstErrors } from "@/lib/validation";
 
 // Every action here asks the SERVER whether the logged-in admin holds the
@@ -125,7 +127,7 @@ export async function saveProductAction(prev: FormState, formData: FormData): Pr
     if (n === "invalid") fieldErrors[key] = `${label}: цяло число от 1 до 99999 или празно.`;
     else counts[key] = n;
   }
-  const series = values.series === "" ? null : (SERIES_KEYS.find((k) => k === values.series) ?? "invalid");
+  const series = values.series === "" ? null : (await groupExists(values.series)) ? values.series : "invalid";
   if (series === "invalid") fieldErrors.series = "Изберете серия от списъка.";
   const splice = triState(values.splice);
   const frontDoor = triState(values.frontDoor);
@@ -202,6 +204,32 @@ export async function saveProductAction(prev: FormState, formData: FormData): Pr
   if (result === "not_found") return failure(prev, "Продуктът не е намерен.");
   refresh();
   return success(prev, "Промените са запазени.");
+}
+
+export async function createGroupAction(prev: FormState, formData: FormData): Promise<FormState> {
+  const auth = await authorize("edit_catalog");
+  if (!auth.ok) return failure(prev, NO_PERMISSION);
+  const values = { nameBg: field(formData, "nameBg").trim(), nameEn: field(formData, "nameEn").trim() };
+  const fieldErrors: Record<string, string> = {};
+  for (const [key, value] of Object.entries(values)) {
+    if (value.length < 2 || value.length > 60) fieldErrors[key] = "Име от 2 до 60 знака.";
+  }
+  if (Object.keys(fieldErrors).length > 0) return failure(prev, MESSAGES.invalidInput, { fieldErrors, values });
+  const result = await createGroup({ id: auth.admin.id, email: auth.admin.email }, values);
+  if (result !== "ok") {
+    const message =
+      result === "taken" ? "Вече има група с такова английско име." : "Английското име трябва да е с латински букви.";
+    return failure(prev, MESSAGES.invalidInput, { fieldErrors: { nameEn: message }, values });
+  }
+  refresh();
+  return success(initialFormState, "Групата е добавена и вече е на сайта.");
+}
+
+export async function deleteGroupAction(formData: FormData): Promise<void> {
+  const auth = await authorize("edit_catalog");
+  if (!auth.ok) return;
+  await deleteGroup({ id: auth.admin.id, email: auth.admin.email }, field(formData, "key"));
+  refresh();
 }
 
 // Plain form actions (no state): used by buttons in the customers list.

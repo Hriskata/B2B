@@ -10,7 +10,7 @@ import { listPublicProducts, type PublicProduct } from "@/lib/catalog";
 import { getEnv } from "@/lib/env";
 import { productImageSrc } from "@/lib/product-image-file";
 import { organizationJsonLd, serializeJsonLd } from "@/lib/seo";
-import { SERIES_KEYS, seriesName } from "@/lib/series";
+import { listGroups } from "@/lib/groups";
 import { SITE } from "@/lib/site";
 
 const SECTION = "mt-16 sm:mt-24";
@@ -163,7 +163,7 @@ async function NumbersAndSeries({ lang }: { lang: Lang }) {
   await connection();
   const dict = getDict(lang);
   const t = dict.home;
-  const products = await listPublicProducts();
+  const [products, groups] = await Promise.all([listPublicProducts(), listGroups(lang)]);
   const fibers = products.flatMap((p) => (p.fibers === null ? [] : [p.fibers]));
   const density = products.flatMap((p) => (p.fibersPerRu === null ? [] : [p.fibersPerRu]));
   if (products.length === 0 || fibers.length === 0) return null;
@@ -178,7 +178,7 @@ async function NumbersAndSeries({ lang }: { lang: Lang }) {
     [nf.format(Math.max(...fibers)), t.stats.panel],
   ];
 
-  const series = SERIES_KEYS.flatMap((key) => {
+  const series = groups.flatMap(({ key, name }) => {
     const models = products.filter((p) => p.series === key);
     if (models.length === 0) return [];
     // The picture of the densest model that has one.
@@ -192,7 +192,7 @@ async function NumbersAndSeries({ lang }: { lang: Lang }) {
       .join(", ");
     const facts = [fiberRange(models, t.fibersUnit), units].filter(Boolean).join(" · ");
     const count = t.modelCount(models.length);
-    return [{ key, name: seriesName(key, lang), picture, facts, count }];
+    return [{ key, name, picture, facts, count }];
   });
 
   return (

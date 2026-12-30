@@ -8,7 +8,7 @@ import { specSummary } from "@/components/product-specs";
 import { getDict, type Lang } from "@/i18n";
 import { listPublicProducts, type PublicProduct } from "./catalog";
 import { productImageName, productImagePath } from "./product-image-file";
-import { seriesName } from "./series";
+import { groupName } from "./groups";
 import { SITE } from "./site";
 
 // Pictures shown when a page is shared (Open Graph: LinkedIn, Facebook,
@@ -105,7 +105,7 @@ export async function productOgImage(p: PublicProduct, lang: Lang): Promise<Imag
   const t = getDict(lang);
   const [picture, fontList] = await Promise.all([productPicture(p.sku), loadFonts()]);
   const summary = specSummary(p, lang);
-  const series = seriesName(p.series, lang);
+  const series = await groupName(p.series, lang);
   const facts = [p.connector, p.sku].filter(Boolean).join(" · ");
 
   return new ImageResponse(

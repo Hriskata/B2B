@@ -42,11 +42,11 @@ function posInt(value: string | undefined): number | null {
   return n > 0 ? n : null;
 }
 
-export function parseFilters(query: Query): CatalogFilters {
+export function parseFilters(query: Query, groups: readonly string[] = SERIES_KEYS): CatalogFilters {
   const ru = posInt(first(query, "ru"));
   const splice = first(query, "splice");
   return {
-    series: oneOf(first(query, "series"), SERIES_KEYS),
+    series: oneOf(first(query, "series"), groups),
     connector: oneOf(first(query, "connector"), CONNECTORS),
     fiberType: oneOf(first(query, "fiber"), FIBER_TYPES),
     polish: oneOf(first(query, "polish"), POLISHES),

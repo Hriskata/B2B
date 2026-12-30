@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { getAdminProduct } from "@/lib/admin/products";
 import { requireAdmin } from "@/lib/auth/current";
 import { centsToInput } from "@/lib/money";
+import { listGroups } from "@/lib/groups";
 import { can } from "@/lib/permissions";
 import { ProductForm } from "../product-form";
 
@@ -34,6 +35,7 @@ async function Content({
     <>
       <h1 className="mb-6">{product.name}</h1>
       <ProductForm
+      groups={await listGroups("bg")}
         canEdit={can(admin.role, "edit_catalog")}
         initial={{
           id: product.id,

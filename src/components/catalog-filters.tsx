@@ -7,7 +7,7 @@ import {
   hasActiveFilters,
 } from "@/lib/catalog-filter";
 import { FIBER_TYPES, POLISHES } from "@/lib/fiber-variants";
-import { SERIES_KEYS, seriesName } from "@/lib/series";
+import type { Group } from "@/lib/groups";
 
 const control = "input text-sm";
 
@@ -17,7 +17,9 @@ export function CatalogFiltersForm({
   filters,
   lang,
   connectors,
+  groups,
 }: {
+  groups: Group[];
   filters: CatalogFilters;
   lang: Lang;
   // Only the connectors some model really has (no empty choices).
@@ -36,9 +38,9 @@ export function CatalogFiltersForm({
             className={control}
           >
             <option value="">{t.all}</option>
-            {SERIES_KEYS.map((key) => (
-              <option key={key} value={key}>
-                {seriesName(key, lang)}
+            {groups.map((g) => (
+              <option key={g.key} value={g.key}>
+                {g.name}
               </option>
             ))}
           </select>

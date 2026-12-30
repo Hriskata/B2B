@@ -139,6 +139,8 @@ describe("checkMigrations", () => {
       "0015_known_warbound:2",
       "0019_old_spot:1",
       "0019_old_spot:4",
+      // The foreign key on the new, empty products.group_key (0020).
+      "0020_noisy_white_tiger:10",
     ]);
   });
 });

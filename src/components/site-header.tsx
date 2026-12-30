@@ -3,8 +3,7 @@ import { Suspense } from "react";
 import { logoutAction } from "@/app/(bg)/(auth)/login/actions";
 import { getCurrentUser } from "@/lib/auth/current";
 import { getDict, localePath, type Lang } from "@/i18n";
-import { SERIES_KEYS } from "@/lib/series";
-import { CatalogMenu } from "./catalog-menu";
+import { BuiltInCatalogMenu, FullCatalogMenu } from "./catalog-menu-groups";
 import { SiteLogo } from "./site-logo";
 import { LanguageSwitch } from "./language-switch";
 
@@ -23,10 +22,10 @@ export function SiteHeader({ lang }: { lang: Lang }) {
           >
             <SiteLogo priority />
           </Link>
-          {/* The menu reads the current address. Most pages have it in their
-              HTML (it opens without JavaScript, see catalog-menu.tsx); on a
-              product page it streams in, and until then "Products" is a plain
-              link to the catalog. */}
+          {/* The menu reads the current address, and the added groups come from
+              the database. Both stream in; until then "Products" is a plain link
+              to the catalog. The inner fallback has the built-in series, so the
+              menu works before the added ones arrive. */}
           <Suspense
             fallback={
               <Link href={localePath(lang, "/products")} className="t-small">
@@ -34,15 +33,9 @@ export function SiteHeader({ lang }: { lang: Lang }) {
               </Link>
             }
           >
-            <CatalogMenu
-              label={t.products}
-              listLabel={t.seriesList}
-              all={{ href: localePath(lang, "/products"), label: t.allProducts }}
-              groups={SERIES_KEYS.map((key) => ({
-                href: localePath(lang, `/series/${key}`),
-                label: getDict(lang).series[key],
-              }))}
-            />
+            <Suspense fallback={<BuiltInCatalogMenu lang={lang} />}>
+              <FullCatalogMenu lang={lang} />
+            </Suspense>
           </Suspense>
           <Link
             href={localePath(lang, "/about")}

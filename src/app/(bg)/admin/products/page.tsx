@@ -5,7 +5,7 @@ import { listAdminProducts } from "@/lib/admin/products";
 import { requireAdmin } from "@/lib/auth/current";
 import { formatMoney } from "@/lib/money";
 import { can } from "@/lib/permissions";
-import { isSeriesKey, SERIES_KEYS, seriesName } from "@/lib/series";
+import { listGroups } from "@/lib/groups";
 
 export const metadata: Metadata = { title: "Продукти (админ)" };
 
@@ -30,11 +30,11 @@ async function Content({
   const raw = (await searchParams).series;
   // "none" lists the models without a series; its tab shows only if there are any.
   const groups = [
-    ...SERIES_KEYS.map((key) => ({ key: key as string, label: seriesName(key)! })),
+    ...(await listGroups("bg")).map((g) => ({ key: g.key, label: g.name })),
     { key: "none", label: "Без серия" },
   ].map((g) => ({
     ...g,
-    products: all.filter((p) => (isSeriesKey(p.series) ? p.series : "none") === g.key),
+    products: all.filter((p) => (p.series ?? "none") === g.key),
   }));
   const current = groups.find((g) => g.key === raw);
   const products = current ? current.products : all;
@@ -49,11 +49,16 @@ async function Content({
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1>Продукти и цени</h1>
-        {editor && (
-          <Link href="/admin/products/new" className="btn btn-primary">
-            Нов продукт
+        <div className="flex flex-wrap gap-3">
+          <Link href="/admin/products/groups" className="btn btn-tonal">
+            Групи
           </Link>
-        )}
+          {editor && (
+            <Link href="/admin/products/new" className="btn btn-primary">
+              Нов продукт
+            </Link>
+          )}
+        </div>
       </div>
       <nav aria-label="Серии продукти" className="mb-6 flex flex-wrap gap-2">
         {tabs.map((t) => (
